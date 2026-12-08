@@ -27,6 +27,22 @@ func test_the_board_shows_rows_and_your_place() -> void:
 	assert_eq(boards.status_label.text, "Slow down.")
 
 
+func test_a_level_board_offers_to_race_each_run() -> void:
+	var graph := LevelGraph.read()
+	var boards := LeaderboardScreen.new(graph)
+	add_child_autofree(boards)
+	await boards.show_board(1)
+	var first := { "place": 1, "player": { "displayName": "Mo" }, "ticks": 300, "runId": "r1" }
+	boards.show_result(ApiResult.make(200, { "entries": [first], "me": null }))
+	assert_eq(boards.table.columns, 4)
+	assert_eq(boards.table.get_child_count(), 8, "the headings and one row with its Race button")
+	watch_signals(boards)
+	(boards.table.get_child(7) as Button).pressed.emit()
+	var level := LeaderboardScreen.level_ids(graph)[0]
+	assert_signal_emitted_with_parameters(boards, "race_pressed", [level, "r1", "Mo"])
+	assert_eq(LeaderboardScreen.run_id("junk"), "")
+
+
 func test_the_boards_list_the_adventure_levels_by_name() -> void:
 	var graph := LevelGraph.read()
 	var ids := LeaderboardScreen.level_ids(graph)

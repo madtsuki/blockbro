@@ -3,8 +3,9 @@ extends Node2D
 ## Plays one level: steps the sim at 60 Hz through a RunRecorder and puts the views where the sim's
 ## bodies are. The engine's physics interpolation smooths the views between ticks; teleports reset
 ## it. Input comes through the Input Map (PlayInput); the debug action (F1) shows the overlay and
-## hitboxes, the restart action (R, gamepad Y) starts the level again. The game flow (autoload
-## `Game`) puts one in for each level of an adventure run; on its own it plays `level_id`.
+## hitboxes, the restart action (R, gamepad Y) starts the level again. A ghost (GDD §9d), when
+## `ghost_log` is set, races beside the player. The game flow (autoload `Game`) puts one in for
+## each level of an adventure run; on its own it plays `level_id`.
 
 ## A key opened a door: the run is over.
 signal cleared(exit: int, ticks: int)
@@ -20,6 +21,10 @@ const FALL_SHAKE := 5.0
 const SHAKE_SETTLE := 24.0
 ## A block or key landing at least this fast (sub-pixels a tick) shakes the screen.
 const HARD_LANDING := 4 * SimConst.SUBPIXEL
+## How see-through the ghost is, and how far (pixels) it may move in a tick before it counts as a
+## teleport (a portal, a fall) that its smoothing must not draw.
+const GHOST_ALPHA := 0.4
+const GHOST_JUMP_PX := 2.0 * SimConst.TILE_PX
 
 ## The level played when nothing else is started.
 @export var level_id := "playground"
@@ -31,7 +36,15 @@ var character: CharacterDef
 ## True: once cleared, the restart action plays the level again. False in an adventure run, which
 ## moves on to the next level instead.
 var replay_after_clear := true
+## A run to race, set before the level starts; null for none. Raced again on every restart.
+var ghost_log: RunLog
+## Whose run `ghost_log` is, and its time, for the screen.
+var ghost_label := ""
+var ghost_ticks := 0
+## The ghost being raced; null without `ghost_log`, or when this build cannot replay it.
+var ghost: Ghost
 var recorder: RunRecorder
+var ghost_view := EntityView.new()
 var player_view := EntityView.new()
 var item_views: Array[EntityView] = []
 var gate_views: Array[EntityView] = []
@@ -54,6 +67,9 @@ var _shake := 0.0
 func _init() -> void:
 	add_child(_tiles)
 	add_child(_views)
+	ghost_view.modulate.a = GHOST_ALPHA
+	ghost_view.visible = false
+	add_child(ghost_view)
 	player_view.setup(EntityView.PLAYER, Vector2.ZERO, ViewPalette.PLAYER)
 	add_child(player_view)
 	_camera.zoom = Vector2(ZOOM, ZOOM)
@@ -112,6 +128,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func start(world: SimWorld, tuning: Tuning, id: String) -> void:
 	level_id = id
 	recorder = RunRecorder.start(Sim.new(world, tuning), id, run_seed)
+	ghost = null
+	if ghost_log != null:
+		ghost = Ghost.from_log(ghost_log, recorder.sim, ghost_label, ghost_ticks)
 	_tiles.show_world(world)
 	_build_views(world, tuning)
 	var tile := SimConst.TILE_PX
@@ -191,6 +210,9 @@ func _build_views(world: SimWorld, tuning: Tuning) -> void:
 	var body := ViewPalette.PLAYER if character == null else character.colour
 	player_view.setup(EntityView.PLAYER, size, body)
 	player_view.trim = Color.TRANSPARENT if character == null else character.trim
+	ghost_view.setup(EntityView.PLAYER, size, body)
+	ghost_view.trim = player_view.trim
+	ghost_view.visible = ghost != null
 	_camera.position = size / 2
 
 
@@ -255,6 +277,13 @@ func _sync() -> void:
 		button_views[i].set_look(state.buttons_down[i])
 	for i: int in powerup_views.size():
 		powerup_views[i].visible = state.powerup_wait[i] == 0
+	if ghost != null:
+		ghost.advance_to(state.clock_ticks())
+		var was := ghost_view.position
+		ghost_view.position = _px(ghost.position())
+		ghost_view.set_look(false, ghost.facing())
+		if was.distance_to(ghost_view.position) > GHOST_JUMP_PX:
+			ghost_view.reset_physics_interpolation()
 
 
 func _show_cleared(exit: int, ticks: int) -> void:
@@ -272,7 +301,7 @@ func _may_restart() -> bool:
 
 
 func _all_views() -> Array[Node2D]:
-	var views: Array[Node2D] = [player_view]
+	var views: Array[Node2D] = [player_view, ghost_view]
 	for child: Node in _views.get_children():
 		views.append(child as Node2D)
 	return views

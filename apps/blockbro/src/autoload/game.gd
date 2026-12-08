@@ -1,7 +1,8 @@
 class_name GameFlow
 extends Node
 ## The flow between screens (autoload `Game`): the main menu, character select, an adventure run
-## from Dawn through the doors the player takes to The End, the pause menu and the results. The
+## from Dawn through the doors the player takes to The End, a practice race against a board's run
+## (GDD §9d), the pause menu and the results. The
 ## screen shown is this node's child; a level's state stays in its Play node's sim. Screens are
 ## built in code (src/ui/).
 
@@ -9,7 +10,7 @@ extends Node
 const NEXT_LEVEL_DELAY := 1.0
 
 var graph: LevelGraph
-## The adventure run being played, or null.
+## The adventure run being played, or null (also in a practice race).
 var run: AdventureRun
 ## The screen shown: MainMenu, CharacterSelect, OptionsScreen, Play or ResultsScreen. Null before
 ## the first.
@@ -32,7 +33,10 @@ func _process(_delta: float) -> void:
 	if play == null or play.recorder == null or hud == null:
 		return
 	var state := play.recorder.state
-	var ticks := state.level_ticks()
+	var ticks := state.clock_ticks()
+	if run == null:
+		hud.show_race(_level_name, ticks, _against())
+		return
 	var running := state.result == SimConst.RUNNING
 	hud.show_times(_level_name, ticks, run.total_ticks + (ticks if running else 0))
 
@@ -68,6 +72,7 @@ func open_leaderboards() -> void:
 	_leave_run()
 	var boards := LeaderboardScreen.new(_graph())
 	boards.back_pressed.connect(open_menu)
+	boards.race_pressed.connect(race_board_run)
 	_show(boards)
 
 
@@ -96,6 +101,44 @@ func start_adventure() -> void:
 	hud = RunHud.new()
 	add_child(hud)
 	_play_level()
+
+
+## Fetches a board's level run and races it (GDD §9d); says why on the boards when it cannot.
+func race_board_run(level_id: String, run_id: String, player_name: String) -> void:
+	var boards := screen as LeaderboardScreen
+	if boards != null:
+		boards.status_label.text = "Loading the run…"
+	var result := await Api.level_run_log(run_id)
+	if screen != boards:
+		return
+	if not result.is_ok():
+		if boards != null:
+			boards.status_label.text = result.message()
+		return
+	var run_log := RunLog.from_ndjson(str(result.body.get("log", "")))
+	var level_run: Variant = result.body.get("levelRun")
+	var ticks := 0
+	if typeof(level_run) == TYPE_DICTIONARY:
+		ticks = int((level_run as Dictionary).get("ticks", 0))
+	race(level_id, run_log, player_name, ticks)
+
+
+## Practice `level_id` against `run_log` as a ghost, outside an adventure run: R plays again, the
+## pause menu leads back. A clear may become your best run's ghost; nothing is uploaded.
+func race(level_id: String, run_log: RunLog, label: String, ticks: int) -> void:
+	_leave_run()
+	_level_name = _graph().info(level_id).name if _graph().has_level(level_id) else level_id
+	hud = RunHud.new()
+	add_child(hud)
+	play = Play.new()
+	play.level_id = level_id
+	play.character = Characters.by_id(Settings.character)
+	play.ghost_log = run_log
+	play.ghost_label = label
+	play.ghost_ticks = ticks
+	play.cleared.connect(_on_practice_cleared)
+	hud.show_tip("")
+	_show(play)
 
 
 ## Moves on after a cleared level: to the next level, or to the results at the end of the run.
@@ -151,6 +194,10 @@ func _play_level() -> void:
 	play.level_id = run.level
 	play.character = Characters.by_id(Settings.character)
 	play.replay_after_clear = false
+	if Settings.ghost:
+		play.ghost_log = GhostStore.load_best(run.level)
+		play.ghost_label = "Your best"
+		play.ghost_ticks = GhostStore.best_ticks(run.level)
 	play.cleared.connect(_on_cleared)
 	tips = Tips.new(Settings.tips_seen)
 	play.stepped.connect(_on_stepped)
@@ -178,12 +225,26 @@ func _on_cleared(exit: int, ticks: int) -> void:
 		play.restart()
 		return
 	var run_log := play.recorder.finish(RunLog.RESULT_CLEARED)
+	GhostStore.save_if_best(level, run_log, ticks)
 	Api.record_clear(_run_key, level, exit, ticks, run_log.to_ndjson())
 	if run.is_over():
 		Api.finish_run(_run_key)
 		_run_key = ""
 	_next_pending = true
 	get_tree().create_timer(NEXT_LEVEL_DELAY, false).timeout.connect(advance)
+
+
+func _on_practice_cleared(_exit: int, ticks: int) -> void:
+	if play != null:
+		GhostStore.save_if_best(play.level_id, play.recorder.finish(RunLog.RESULT_CLEARED), ticks)
+
+
+## What a practice race is against: the ghost's name and time.
+func _against() -> String:
+	if play == null or play.ghost == null:
+		return "No ghost: this run is from another version of the level"
+	var time := "" if play.ghost.ticks <= 0 else "  %s" % UiKit.clock(play.ghost.ticks)
+	return "vs %s%s" % [play.ghost.label, time]
 
 
 func _show_results() -> void:

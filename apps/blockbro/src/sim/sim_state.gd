@@ -86,6 +86,14 @@ func level_ticks() -> int:
 	return cleared_tick - started_tick
 
 
+## The level clock: ticks since the first play input (0 before it), stopping at the door. Read
+## only by the screen and ghosts; the sim never uses it.
+func clock_ticks() -> int:
+	if started_tick < 0:
+		return 0
+	return (cleared_tick if result == SimConst.CLEARED else tick) - started_tick
+
+
 ## An independent copy.
 func copy() -> SimState:
 	return SimState.from_dict(to_dict())

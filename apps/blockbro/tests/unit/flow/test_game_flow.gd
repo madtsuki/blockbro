@@ -6,12 +6,16 @@ extends GutTest
 
 const TEST_SETTINGS := "user://test_settings.cfg"
 const TEST_QUEUE := "user://test_game_queue.json"
+const TEST_GHOSTS := "user://test_game_ghosts"
+const Fixtures := preload("res://tests/helpers/sim_fixtures.gd")
 
 var _saved_path := ""
 var _saved_character := ""
 var _saved_xp := 0
 var _saved_queue: RunQueue
 var _saved_tips: PackedStringArray = []
+var _saved_ghost := true
+var _saved_ghosts := ""
 
 
 func before_each() -> void:
@@ -25,6 +29,10 @@ func before_each() -> void:
 	Settings.tips_seen = PackedStringArray()
 	_saved_queue = Api.queue
 	Api.queue = RunQueue.new(TEST_QUEUE)
+	_saved_ghost = Settings.ghost
+	Settings.ghost = true
+	_saved_ghosts = GhostStore.root
+	GhostStore.root = TEST_GHOSTS
 	Game.graph = _rooms()
 
 
@@ -36,6 +44,9 @@ func after_each() -> void:
 	Settings.xp = _saved_xp
 	Settings.tips_seen = _saved_tips
 	Api.queue = _saved_queue
+	Settings.ghost = _saved_ghost
+	GhostStore.root = _saved_ghosts
+	Fixtures.remove_folder(TEST_GHOSTS)
 	for path: String in [TEST_SETTINGS, TEST_QUEUE]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -157,6 +168,45 @@ func test_settings_are_saved_on_the_device() -> void:
 	assert_eq(fresh.character, "violet")
 	assert_eq(fresh.xp, 1234)
 	fresh.free()
+
+
+func test_a_cleared_level_becomes_its_ghost() -> void:
+	Game.start_adventure()
+	assert_null(Game.play.ghost, "no best run yet")
+	Game.play.cleared.emit(1, 600)
+	assert_eq(GhostStore.best_ticks("playground"), 600)
+	Game.start_adventure()
+	assert_not_null(Game.play.ghost)
+	assert_eq(Game.play.ghost.label, "Your best")
+	Settings.ghost = false
+	Game.start_adventure()
+	assert_null(Game.play.ghost_log, "the option turns it off")
+
+
+func test_racing_a_board_run_is_practice() -> void:
+	Game.start_adventure()
+	var run_log := Game.play.recorder.snapshot()
+	Game.race("playground", run_log, "Mo", 300)
+	assert_null(Game.run)
+	assert_true(Game.screen is Play)
+	assert_true(Game.play.replay_after_clear)
+	assert_not_null(Game.play.ghost)
+	await wait_physics_frames(1)
+	assert_eq(Game.hud.total_label.text, "vs Mo  0:05.00")
+	Game.play.cleared.emit(1, 250)
+	assert_eq(GhostStore.best_ticks("playground"), 250, "a practice clear can be your best")
+	Game.pause()
+	Game.pause_menu.menu_pressed.emit()
+	assert_true(Game.screen is MainMenu)
+	assert_null(Game.hud)
+
+
+func test_a_board_run_that_cannot_be_fetched_says_why() -> void:
+	Game.open_leaderboards()
+	var boards := Game.screen as LeaderboardScreen
+	await Game.race_board_run("playground", "r1", "Mo")
+	assert_eq(Game.screen, boards)
+	assert_eq(boards.status_label.text, "Can't reach the BlockBro server.")
 
 
 func _rooms() -> LevelGraph:

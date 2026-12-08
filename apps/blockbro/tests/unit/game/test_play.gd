@@ -64,9 +64,41 @@ func test_restart_starts_a_new_run_of_the_same_level() -> void:
 	assert_eq(_play.recorder.run_log.level_id(), "playground")
 
 
+func test_a_ghost_races_beside_the_player_by_the_level_clock() -> void:
+	_play.start(Fixtures.world(DOOR_ROOM), Fixtures.tuning(), "door_room")
+	assert_false(_play.ghost_view.visible, "no ghost without a run to race")
+	_clear_door_room()
+	_play.ghost_log = _play.recorder.finish(RunLog.RESULT_CLEARED)
+	_play.ghost_label = "Your best"
+	_play.restart()
+	assert_not_null(_play.ghost)
+	assert_true(_play.ghost_view.visible)
+	var start := _play.ghost_view.position
+	_hold(0, 30)
+	assert_eq(_play.ghost_view.position, start, "the ghost waits for the player's first move")
+	for _i: int in 20:
+		_play.tick(SimConst.RIGHT)
+		assert_eq(_play.ghost_view.position, _play.player_view.position)
+	assert_eq(_play.ghost_view.facing, 1)
+
+
+func test_a_ghost_from_another_level_is_not_drawn() -> void:
+	_play.ghost_log = Fixtures.recorded(60).snapshot()
+	_play.start(Fixtures.world(DOOR_ROOM), Fixtures.tuning(), "door_room")
+	assert_null(_play.ghost)
+	assert_false(_play.ghost_view.visible)
+
+
 func test_mask_text_names_the_bits() -> void:
 	assert_eq(PlayInput.mask_text(0), "NONE")
 	assert_eq(PlayInput.mask_text(SimConst.RIGHT | SimConst.JUMP), "RIGHT+JUMP")
+
+
+func _clear_door_room() -> void:
+	_hold(SimConst.RIGHT, 20)
+	_hold(SimConst.RIGHT | SimConst.ACT, 1)
+	_hold(SimConst.RIGHT, 100)
+	_hold(SimConst.ACT, 1)
 
 
 func _hold(mask: int, ticks: int) -> void:

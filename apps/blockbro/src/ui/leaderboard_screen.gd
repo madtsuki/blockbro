@@ -1,9 +1,11 @@
 class_name LeaderboardScreen
 extends Control
 ## The leaderboards: the whole adventure, or one level, each player's best time. The signed-in
-## player's own place shows under the list wherever it is.
+## player's own place shows under the list wherever it is. Each level run can be raced as a ghost.
 
 signal back_pressed
+## Race `run_id`, a run of `level_id` by `player_name`, as a ghost.
+signal race_pressed(level_id: String, run_id: String, player_name: String)
 
 const ADVENTURE := ""
 const ROWS := 20
@@ -90,13 +92,19 @@ func show_result(result: ApiResult) -> void:
 		status_label.text = result.message()
 		return
 	var entries: Array = result.body.get("entries", [])
+	var level := _boards[_shown]
+	table.columns = 3 if level == ADVENTURE else 4
 	status_label.text = "No times yet. Be the first!" if entries.is_empty() else ""
 	if not entries.is_empty():
-		for heading: String in ["Place", "Player", "Time"]:
+		for heading: String in ["Place", "Player", "Time", ""].slice(0, table.columns):
 			table.add_child(UiKit.label(heading))
 	for entry: Variant in entries:
-		for cell: String in LeaderboardScreen.cells(entry):
+		var row := LeaderboardScreen.cells(entry)
+		for cell: String in row:
 			table.add_child(UiKit.label(cell))
+		if level != ADVENTURE:
+			var race := race_pressed.emit.bind(level, LeaderboardScreen.run_id(entry), row[1])
+			table.add_child(UiKit.button("Race", race))
 	var me: Variant = result.body.get("me")
 	if typeof(me) == TYPE_DICTIONARY:
 		var mine := LeaderboardScreen.cells(me)
@@ -116,6 +124,13 @@ static func cells(entry: Variant) -> Array[String]:
 	if typeof(values.get("ticks")) == TYPE_INT:
 		ticks = values["ticks"]
 	return ["#%s" % values.get("place", "?"), player_name, UiKit.clock(ticks)]
+
+
+## The run behind a leaderboard entry, or "".
+static func run_id(entry: Variant) -> String:
+	if typeof(entry) != TYPE_DICTIONARY:
+		return ""
+	return str((entry as Dictionary).get("runId", ""))
 
 
 func _clear() -> void:

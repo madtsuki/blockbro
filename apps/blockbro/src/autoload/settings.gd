@@ -24,6 +24,8 @@ var character := Characters.DEFAULT
 var xp := 0
 ## Verbs the player has learnt, so their tips do not show again (Tips).
 var tips_seen: PackedStringArray = []
+## Race a ghost of your best run of each level (GDD §9d).
+var ghost := true
 var master_volume := 100
 var music_volume := 80
 var effects_volume := 100
@@ -49,6 +51,7 @@ func read() -> void:
 	xp = _int(file, PLAYER, "xp", 0, 1 << 40)
 	var tips: Variant = file.get_value(PLAYER, "tips_seen", PackedStringArray())
 	tips_seen = tips if typeof(tips) == TYPE_PACKED_STRING_ARRAY else PackedStringArray()
+	ghost = file.get_value(PLAYER, "ghost", true) != false
 	master_volume = _int(file, AUDIO, "master_volume", master_volume, 100)
 	music_volume = _int(file, AUDIO, "music_volume", music_volume, 100)
 	effects_volume = _int(file, AUDIO, "effects_volume", effects_volume, 100)
@@ -63,6 +66,7 @@ func save() -> void:
 	file.set_value(PLAYER, "character", character)
 	file.set_value(PLAYER, "xp", xp)
 	file.set_value(PLAYER, "tips_seen", tips_seen)
+	file.set_value(PLAYER, "ghost", ghost)
 	for bus: StringName in BUSES:
 		var field: String = BUSES[bus]
 		file.set_value(AUDIO, field, get(field))

@@ -10,7 +10,8 @@ var _screen: OptionsScreen
 
 
 func before_each() -> void:
-	for field: String in ["path", "master_volume", "music_volume", "shake", "reduced_motion"]:
+	var fields := ["path", "master_volume", "music_volume", "shake", "reduced_motion", "ghost"]
+	for field: String in fields:
 		_saved[field] = Settings.get(field)
 	_saved["text_size"] = Settings.text_size
 	_saved["tips_seen"] = Settings.tips_seen
@@ -100,3 +101,12 @@ func test_tips_can_show_again() -> void:
 	_screen.tips_button.pressed.emit()
 	assert_true(Settings.tips_seen.is_empty())
 	assert_true(_screen.tips_button.disabled)
+
+
+func test_the_ghost_can_be_turned_off() -> void:
+	Settings.ghost = true
+	var options := OptionsScreen.new()
+	add_child_autofree(options)
+	assert_true(options.ghost_button.button_pressed)
+	options.ghost_button.toggled.emit(false)
+	assert_false(Settings.ghost)

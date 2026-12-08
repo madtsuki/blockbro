@@ -44,6 +44,12 @@ func show_times(level_name: String, level_ticks: int, run_ticks: int) -> void:
 	total_label.text = "Run %s" % UiKit.clock(run_ticks)
 
 
+## A practice race (GDD §9d): the level's clock, and the run being raced instead of a run total.
+func show_race(level_name: String, level_ticks: int, against: String) -> void:
+	level_label.text = "%s  %s" % [level_name, UiKit.clock(level_ticks)]
+	total_label.text = against
+
+
 ## Shows `text` as the tip, or hides the tip when it is "".
 func show_tip(text: String) -> void:
 	tip_label.text = text

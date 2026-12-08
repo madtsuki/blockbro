@@ -112,3 +112,12 @@ static func recorded(ticks: int) -> RunRecorder:
 			mask = RANDOM_MASKS[SimRng.below(rng, RANDOM_MASKS.size())]
 		recorder.step(mask)
 	return recorder
+
+
+## Deletes a test's folder of files, if it is there.
+static func remove_folder(path: String) -> void:
+	if not DirAccess.dir_exists_absolute(path):
+		return
+	for file: String in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(file))
+	DirAccess.remove_absolute(path)

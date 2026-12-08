@@ -140,6 +140,12 @@ func adventure_leaderboard(limit: int = 20, offset: int = 0) -> ApiResult:
 	return result
 
 
+## A level run a board lists, with its log, to race as a ghost: `{ "levelRun", "log" }`.
+func level_run_log(run_id: String) -> ApiResult:
+	var result := await request("GET", "/v1/level-runs/%s/log" % run_id.uri_encode(), null, false)
+	return result
+
+
 ## Starts a run in the queue; returns its key for `record_clear`, `finish_run` and `abandon_run`.
 func begin_run() -> String:
 	return queue.begin_run()

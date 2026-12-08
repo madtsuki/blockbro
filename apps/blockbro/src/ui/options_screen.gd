@@ -13,6 +13,7 @@ const SLIDER_WIDTH := 280
 var sliders: Dictionary[String, HSlider] = { }
 var text_size_button := OptionButton.new()
 var reduced_motion_button := CheckButton.new()
+var ghost_button := CheckButton.new()
 ## Action to the button showing (and changing) its controls.
 var control_buttons: Dictionary[StringName, Button] = { }
 var reset_button: Button
@@ -132,6 +133,10 @@ func _display_tab() -> Control:
 	reduced_motion_button.toggled.connect(_set_reduced_motion)
 	grid.add_child(reduced_motion_button)
 	_add_slider(grid, "Screen shake", "shake")
+	grid.add_child(_row_label("Ghost of your best run"))
+	ghost_button.button_pressed = Settings.ghost
+	ghost_button.toggled.connect(_set_ghost)
+	grid.add_child(ghost_button)
 	return grid
 
 
@@ -201,6 +206,10 @@ func _choose_text_size(index: int) -> void:
 
 func _set_reduced_motion(on: bool) -> void:
 	Settings.reduced_motion = on
+
+
+func _set_ghost(on: bool) -> void:
+	Settings.ghost = on
 
 
 func _save_controls() -> void:

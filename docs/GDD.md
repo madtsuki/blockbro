@@ -239,6 +239,23 @@ screens). A verb done before its tip shows counts as learnt, so players who know
 little. An ignored tip hides after 10 seconds and rests for 30 before it shows again. Learnt verbs
 are kept on the device; Options → Controls → "Show tips again" forgets them.
 
+## 9d. Ghosts
+
+A ghost is a recorded run drawn see-through beside the player, replayed from its run log in the
+player's own sim (`src/runlog/ghost.gd`), so it moves exactly as that run did. The race is by the
+level clock: the ghost waits at its start until the player first moves, then keeps pace tick for
+tick, and stays at the door once its run is over. The clock under the level name counts from the
+first move.
+
+- **Your best:** each level's fastest clear is kept on the device (`GhostStore`), and the next run
+  of that level races it. Options → Display → "Ghost of your best run" turns it off.
+- **A board's run:** on a level's leaderboard, **Race** fetches that run's log from the server and
+  plays the level as practice: no adventure, nothing uploaded, R to go again, the pause menu to
+  leave. A practice clear can still become your best.
+
+A run recorded on another version of the level, other tuning or another sim cannot be replayed
+faithfully, so it has no ghost; any clear replaces such a kept run.
+
 ## 10. Milestones
 
 See docs/MIGRATION.md.
@@ -246,8 +263,8 @@ See docs/MIGRATION.md.
 ## 13. Persistence
 
 Server-held, versioned in `packages/db` migrations: players, runs (with logs), best times,
-adventure progress, XP and stats. Device-held: options, bindings, chosen character, an offline
-queue of runs to upload, and the account's bearer token.
+adventure progress, XP and stats. Device-held: options, bindings, chosen character, each level's
+best run for its ghost (§9d), an offline queue of runs to upload, and the account's bearer token.
 
 Accounts start as guests (docs/MIGRATION.md D6): the first launch gets a generated pseudonym, a
 bearer token and a recovery code, which the game shows once and which restores the account on
