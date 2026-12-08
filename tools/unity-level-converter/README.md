@@ -25,7 +25,10 @@ small values on one line, each row of `rows` on its own line; files that would n
 written. The script runs the TypeScript sources with Node's type stripping (Node 22.18 or newer).
 
 `pnpm --filter @blockbro/unity-level-converter test` runs the unit tests (small hand-written YAML
-fixtures in `test/`).
+fixtures in `test/`) and checks the committed levels (`test/generated-levels.test.ts`): every level
+against the format and the door graph, and its object counts against the levels table in
+[docs/ASSETS.md](../../docs/ASSETS.md). After a conversion, commit `levels/*.json` and
+`data/levels.json` together.
 
 ## What it reads
 
