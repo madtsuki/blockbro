@@ -61,7 +61,8 @@ browser?
 | 1.4 `phase-1/determinism-spike` | Web export preset (single-threaded), a test page that replays a log in the browser and prints hashes, a Playwright check that they match the native headless run over 10,000 ticks of random input |
 
 Done when: the spike passes on CI, or fails and D1 is revisited with what failed. Record the result
-in `docs/DECISION.md` (the greenlight memo).
+in `docs/DECISION.md` (the greenlight memo). **Passed 2026-12-07**: 10,000 ticks, 167 hashes equal,
+see [DECISION.md](DECISION.md).
 
 ## Phase 2: every mechanic in the sim, drawn
 
@@ -126,7 +127,7 @@ and find themselves on a leaderboard.
 | PR | Contents |
 | --- | --- |
 | 6.1 `phase-6/website` | `apps/website` with Kensai's setup (Next.js, Tailwind CSS v4, shadcn/ui), tokens from `packages/brand`, landing page, credits and licences page, privacy page |
-| 6.2 `phase-6/play` | CI exports the game and copies it into `public/play/`; the `/play` page with a click-to-play gate; cache headers; `/api/*` rewritten to the server |
+| 6.2 `phase-6/play` | CI exports the game and copies it into `public/play/`; the `/play` page with a click-to-play gate; cache headers; `/api/*` rewritten to the server; the determinism spike also runs in Firefox and WebKit (DECISION.md) |
 | 6.3 `phase-6/leaderboards` | Leaderboard and player pages |
 | 6.4 `phase-6/release` | Vercel production deploy, the domain (D9), an itch.io page fed by the same export, release workflow from changesets |
 

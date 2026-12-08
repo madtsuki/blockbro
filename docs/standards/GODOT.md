@@ -204,6 +204,8 @@ From [exporting for the web](https://docs.godotengine.org/en/stable/tutorials/ex
   `optimize=size_extra` shrinks it further.
   [Optimizing for size](https://docs.godotengine.org/en/stable/engine_details/development/compiling/optimizing_for_size.html)
 - Serve `.wasm` as `application/wasm` and keep the entry file named `index.html`.
+- **`JavaScriptBridge.eval` returns a JS boolean as an int** (`true` comes back as `1`, seen on
+  4.7.2), so `== true` never matches. Have the JS return a string and compare that.
 
 ## GodotSteam (phase 8)
 
