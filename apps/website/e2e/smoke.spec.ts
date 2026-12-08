@@ -63,7 +63,9 @@ test("the leaderboards page lists every board, and says when the server is away"
   await expect(page).toHaveURL(/board=dawn/);
   await expect(page.getByRole("heading", { level: 2, name: "Dawn" })).toBeVisible();
   if (!process.env.BLOCKBRO_API_URL) {
-    await expect(page.getByRole("alert")).toContainText("can’t reach the game server");
+    await expect(
+      page.getByRole("alert").filter({ hasText: "can’t reach the game server" }),
+    ).toBeVisible();
   }
 });
 
