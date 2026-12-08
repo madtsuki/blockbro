@@ -21,7 +21,7 @@ theme, characters, names, art and levels are BlockBro's own.
 | Players per simulation | 1 |
 | Hidden information matters? | No |
 | What outlives a session | Progression: XP and player level, best times, leaderboard places, adventure progress, unlocked characters. Options and key bindings on the device |
-| Who owns the sim (engine physics inside?) | Us. The sim is pure GDScript with integer maths; Godot physics is not used for gameplay *(proposed)* |
+| Who owns the sim (engine physics inside?) | Us. The sim is pure GDScript with integer maths; Godot physics is not used for gameplay (decided 2026-12-07, MIGRATION.md D1) |
 | Join in progress | Not applicable |
 | Platforms and main controller | Web first (desktop and phone browsers), then desktop builds for Steam. Keyboard, gamepad and touch |
 | Business model | Open question: free on the web, paid on Steam, cosmetics only? See §14 |
@@ -30,10 +30,10 @@ theme, characters, names, art and levels are BlockBro's own.
 | Choice | Ours | Why (and what the Default would have been) |
 | --- | --- | --- |
 | Sync model | None | Single-player |
-| Record of truth | A level run is its input log (header + input changes), *proposed* | Same as the Default at the scale of one level. It makes leaderboard times verifiable, gives replays and ghosts for free, and turns every bug report into a test |
+| Record of truth | A level run is its input log (header + input changes), decided with D1 | Same as the Default at the scale of one level. It makes leaderboard times verifiable, gives replays and ghosts for free, and turns every bug report into a test |
 | Replay / reproduction method | Input log + deterministic sim | The Unity version trusted a client timer, so times could be faked |
 | Bug-report bundle | The run log up to the report marker, with build, sim, tuning and level hashes | An agent replays it to the tick with the CLI |
-| Determinism level | Per level run, bit-identical on desktop and web, *proposed* | The Default is full cross-platform determinism; ours is the same within a level. Proven by the phase 1 spike before content work |
+| Determinism level | Per level run, bit-identical on desktop and web, decided with D1 | The Default is full cross-platform determinism; ours is the same within a level. Proven by the phase 1 spike before content work |
 | What persists, where | Device: options, bindings, chosen character. Server: account, runs, best times, XP, adventure progress | Server-held because leaderboards and cross-device play need it ([persistence](#13-persistence)) |
 | Retention for uploaded logs | Personal bests and leaderboard runs: while they stand. Other runs and reports: 90 days, *proposed* | Enough to reproduce reports; erasure by player id |
 

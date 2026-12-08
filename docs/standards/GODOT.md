@@ -120,7 +120,8 @@ BlockBro's gameplay does not use Godot physics bodies (decision D1 in
 deterministic. Godot physics is still fine for cosmetic things (particles, debris that never affects
 play).
 
-If D1 goes the other way, these rules apply instead
+Kept for reference, for anything that does use physics bodies (cosmetic effects, or a future
+feature that revisits D1)
 ([physics introduction](https://docs.godotengine.org/en/stable/tutorials/physics/physics_introduction.html),
 [CharacterBody2D](https://docs.godotengine.org/en/stable/tutorials/physics/using_character_body_2d.html),
 [RigidBody2D](https://docs.godotengine.org/en/stable/classes/class_rigidbody2d.html),

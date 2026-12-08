@@ -29,7 +29,7 @@ ticked here and written into the GDD.
 
 | # | Decision | Recommendation | Blocks |
 | --- | --- | --- | --- |
-| D1 | Gameplay physics: our own deterministic integer sim, or Godot physics bodies | **Our own sim.** Blocks never rotate in Unity (rotation was frozen), so axis-aligned boxes on a tile grid are enough. It gives verifiable leaderboard times, replays, ghosts and headless tests. Godot physics would feel closer to Unity on day one but cannot replay the same run on another machine | Phase 1 |
+| D1 | Gameplay physics: our own deterministic integer sim, or Godot physics bodies | **Decided 2026-12-07: our own sim.** Blocks never rotate in Unity (rotation was frozen), so axis-aligned boxes on a tile grid are enough. It gives verifiable leaderboard times, replays, ghosts and headless tests. Godot physics would feel closer to Unity on day one but cannot replay the same run on another machine | Phase 1 |
 | D2 | Level art while ours is drawn | Start with a CC0 tileset as a stopgap so levels can be ported and played; replace with our own tileset (from `tileset_bricks.psd`) and backgrounds in phase 9 | Phase 3 |
 | D3 | Licence for our own art and whether layered sources are public | Our art under CC BY-SA 4.0 or "all rights reserved, free to use in BlockBro forks"; pick one. Keep PSD sources private unless there is a reason to share them | Phase 2 (first committed art) |
 | D4 | Where the Unity music and sound effects came from | Find the source and licence; if unknown, replace them | Phase 5 |
@@ -46,7 +46,7 @@ ticked here and written into the GDD.
 | 0.1 `foundation` | Monorepo (pnpm, Turborepo, changesets), CI, `AGENTS.md`, `.agents/` rules and skills, Godot and TypeScript standards, the GDD draft, issue and pull request templates |
 | 0.2 `plan` | This plan and the asset inventory |
 
-Done when: both merged; decisions D1 and D7 answered.
+Done when: both merged; decisions D1 (decided: our own sim) and D7 answered.
 
 ## Phase 1: Godot project and the deterministic core (Gate 1)
 
