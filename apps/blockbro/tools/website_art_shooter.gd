@@ -17,9 +17,30 @@ const SHOTS: Array[Dictionary] = [
 		"shift": 0.1,
 		"feet": 0.8,
 	},
-	{ "name": "grab", "size": Vector2i(960, 640), "zoom": 3.5, "act": "carry", "frame": "player", "feet": 0.74 },
-	{ "name": "climb", "size": Vector2i(960, 640), "zoom": 3.5, "act": "climb", "frame": "player", "feet": 0.74 },
-	{ "name": "door", "size": Vector2i(960, 640), "zoom": 3.5, "act": "idle", "frame": "door", "feet": 0.74 },
+	{
+		"name": "grab",
+		"size": Vector2i(960, 640),
+		"zoom": 3.5,
+		"act": "carry",
+		"frame": "player",
+		"feet": 0.74,
+	},
+	{
+		"name": "climb",
+		"size": Vector2i(960, 640),
+		"zoom": 3.5,
+		"act": "climb",
+		"frame": "player",
+		"feet": 0.74,
+	},
+	{
+		"name": "door",
+		"size": Vector2i(960, 640),
+		"zoom": 3.5,
+		"act": "idle",
+		"frame": "door",
+		"feet": 0.74,
+	},
 ]
 ## Height of each idle frame in the strip, and of the door picture.
 const FIGURE_HEIGHT := 320
@@ -99,7 +120,9 @@ func _shoot(shot: Dictionary) -> Dictionary:
 	var file_name := "%s.jpg" % shot["name"]
 	image.save_jpg(_out.path_join(file_name), 0.88)
 	# Where the player's middle is in the picture, so the website can keep it in view when cropping.
-	var on_screen := play.player_view.get_global_transform_with_canvas() * (play.player_view.size / 2)
+	var on_screen := play.player_view.get_global_transform_with_canvas() * (
+		play.player_view.size / 2
+	)
 	view.queue_free()
 	return {
 		"src": file_name,
@@ -209,7 +232,9 @@ func _idle_strip() -> Dictionary:
 		image.decompress()
 		image.convert(Image.FORMAT_RGBA8)
 		images.append(image)
-		used = image.get_used_rect() if used.size == Vector2i.ZERO else used.merge(image.get_used_rect())
+		used = image.get_used_rect() if used.size == Vector2i.ZERO else used.merge(
+			image.get_used_rect()
+		)
 	var width := roundi(used.size.x * float(FIGURE_HEIGHT) / used.size.y)
 	var strip := Image.create_empty(width * images.size(), FIGURE_HEIGHT, false, Image.FORMAT_RGBA8)
 	for i: int in images.size():
