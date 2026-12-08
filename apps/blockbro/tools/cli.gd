@@ -19,12 +19,22 @@ const MASK_NAMES := {
 	"ACT": SimConst.ACT,
 	"REPORT": SimConst.REPORT,
 }
+## What `step --random` picks from.
+const RANDOM_MASKS := [
+	0,
+	SimConst.LEFT,
+	SimConst.RIGHT,
+	SimConst.JUMP,
+	SimConst.LEFT | SimConst.JUMP,
+	SimConst.RIGHT | SimConst.JUMP,
+]
 ## ASCII observation window, in tiles, centred on the player; keeps the output under about 3 KB.
 const VIEW_COLS := 48
 const VIEW_ROWS := 24
 const USAGE := """usage: cli.gd -- <verb> [options]   (every verb takes --log <path>)
   level new --level <id> [--seed <n>]  start a run on levels/<id>.txt
   step [--ticks <n>] [--inputs <spec>] advance, holding the current mask or following <spec>
+  step --ticks <n> --random <seed>     advance n ticks of seeded random input
   act --mask <mask> [--ticks <n>]      hold <mask> for n ticks (default 1)
   observe [--format json|ascii]        the current state
   replay load <path>                   make <path> the session and check its hashes
@@ -141,6 +151,19 @@ static func parse_inputs(spec: String) -> PackedInt32Array:
 	return masks
 
 
+## `ticks` masks of seeded random play: a new mask from RANDOM_MASKS every 8 ticks.
+static func random_inputs(input_seed: int, ticks: int) -> PackedInt32Array:
+	var masks := PackedInt32Array()
+	var rng := SimRng.seed_state(input_seed)
+	var mask := 0
+	for tick: int in ticks:
+		if tick % 8 == 0:
+			rng = SimRng.next_state(rng)
+			mask = RANDOM_MASKS[SimRng.below(rng, RANDOM_MASKS.size())]
+		masks.append(mask)
+	return masks
+
+
 ## The current state as a dictionary: tick, hash, held mask, player in sub-pixels and pixels.
 static func observation(recorder: RunRecorder) -> Dictionary:
 	var player := recorder.state.player
@@ -207,13 +230,16 @@ static func _step(options: Dictionary, log_path: String) -> Outcome:
 	if session.has("error"):
 		return Outcome.error(str(session["error"]))
 	var recorder: RunRecorder = session["recorder"]
+	var ticks := maxi(1, int(str(options.get("ticks", "1"))))
 	var masks := PackedInt32Array()
 	if options.has("inputs"):
 		masks = parse_inputs(str(options["inputs"]))
 		if masks.is_empty():
 			return Outcome.error("bad --inputs; expected like RIGHT*30,RIGHT+JUMP*12")
+	elif options.has("random"):
+		masks = random_inputs(int(str(options["random"])), ticks)
 	else:
-		for _n: int in maxi(1, int(options.get("ticks", "1"))):
+		for _n: int in ticks:
 			masks.append(recorder.held_mask)
 	return _play(recorder, masks, log_path)
 

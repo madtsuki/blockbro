@@ -29,6 +29,9 @@ it writes a `.uid` file next to each script; commit them.
 | Format check and lint | `pnpm --filter @blockbro/game format:check`, `… lint` |
 | Sim guard: banned APIs in `src/sim/` | `pnpm --filter @blockbro/game check:sim` |
 | Agent CLI (from the repo root) | `pnpm -s game:cli help` |
+| Web export to `export/web/` (needs the 4.7.2 export templates) | `pnpm --filter @blockbro/game export:web` |
+| Serve the web export on http://127.0.0.1:8060 | `pnpm --filter @blockbro/game serve:web` |
+| Browser determinism check (`SPIKE_LOG` = a native run log) | `pnpm --filter @blockbro/game spike:web` |
 
 Every command fails on `SCRIPT ERROR`, `Parse Error` or `ERROR:` in Godot's output, not only on
 its exit code.

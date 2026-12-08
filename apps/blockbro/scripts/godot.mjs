@@ -4,15 +4,19 @@
 // Headless Godot 4.4-4.7 can exit 0 after a script error, so the exit code alone is not trusted
 // (docs/standards/GODOT.md, "Tools"). Output lines matching ERROR_PATTERNS fail the run.
 //
-// Usage: node scripts/godot.mjs <import|test|check-sim|cli|run> [-- extra args]
+// Usage: node scripts/godot.mjs <import|test|check-sim|cli|export-web|run> [-- extra args]
 // The Godot binary comes from $GODOT_BIN, else `godot` on PATH.
 
 import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const godotBin = process.env.GODOT_BIN || "godot";
+// The web export goes to export/web/ inside the project; export/.gdignore keeps Godot from
+// importing its own build output.
+const webOut = resolve(projectDir, "export/web/index.html");
 
 const ERROR_PATTERNS = [/SCRIPT ERROR/, /Parse Error/, /^\s*ERROR:/, /USER ERROR/];
 
@@ -24,12 +28,18 @@ const commands = {
   test: ["--script", "res://addons/gut/gut_cmdln.gd", "-gexit", ...extra],
   "check-sim": ["--script", "res://tools/check_sim.gd"],
   cli: ["--script", "res://tools/cli.gd", "--", ...extra],
+  "export-web": ["--export-release", "Web", webOut],
   run: [...extra],
 };
 
 if (!(command in commands)) {
   console.error(`usage: godot.mjs <${Object.keys(commands).join("|")}> [-- args]`);
   process.exit(2);
+}
+
+if (command === "export-web") {
+  mkdirSync(dirname(webOut), { recursive: true });
+  writeFileSync(resolve(projectDir, "export/.gdignore"), "");
 }
 
 // The CLI's output is JSON for agents, so it skips the engine's version header.

@@ -87,3 +87,37 @@ jobs:
       - name: Show what the formatter would change
         if: ${{ !cancelled() && steps.format.outcome == 'failure' }}
         run: pnpm --filter @blockbro/game format && git diff
+
+  # The determinism spike (docs/MIGRATION.md 1.4): a native build records 10,000 ticks of seeded
+  # random input; the web build replays that log in Chromium and must reach every recorded hash.
+  web-spike:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6 # v2.4.3
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: true
+      - run: pnpm --filter @blockbro/game addons
+      - run: pnpm --filter @blockbro/game godot:import
+      - run: pnpm --filter @blockbro/game export:web
+      - name: Record a native run log
+        run: |
+          log="$RUNNER_TEMP/spike.ndjson"
+          pnpm -s game:cli level new --level sandbox --seed 1 --log "$log" > /dev/null
+          pnpm -s game:cli step --ticks 10000 --random 42 --log "$log" > "$RUNNER_TEMP/step.json"
+          tail -n 1 "$log"
+          echo "SPIKE_LOG=$log" >> "$GITHUB_ENV"
+      - run: pnpm --filter @blockbro/game exec playwright install --with-deps chromium
+      - run: pnpm --filter @blockbro/game spike:web

@@ -4,13 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "postinstall": "node -e \"require('node:fs').writeFileSync('node_modules/.gdignore', '')\"",
     "addons": "node scripts/addons.mjs",
     "godot:import": "node scripts/godot.mjs import",
     "format": "node scripts/format.mjs",
     "format:check": "node scripts/format.mjs --check",
     "lint": "node scripts/format.mjs --lint",
-    "test": "node scripts/godot.mjs test",
     "check:sim": "node scripts/godot.mjs check-sim",
-    "cli": "node scripts/godot.mjs cli"
+    "test": "node scripts/godot.mjs test",
+    "cli": "node scripts/godot.mjs cli",
+    "export:web": "node scripts/godot.mjs export-web",
+    "serve:web": "node scripts/serve-web.mjs",
+    "spike:web": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }

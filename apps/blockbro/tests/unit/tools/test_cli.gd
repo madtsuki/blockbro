@@ -71,6 +71,18 @@ func test_replay_load_seek_and_diff() -> void:
 	assert_eq(different["mask_a"], "JUMP")
 
 
+func test_random_steps_are_repeatable() -> void:
+	_ok(["level", "new", "--level", "sandbox"])
+	var first := _ok(["step", "--ticks", "300", "--random", "42"])
+	_ok(["level", "new", "--level", "sandbox"])
+	var second := _ok(["step", "--ticks", "300", "--random", "42"])
+	var a: Dictionary = first["observation"]
+	var b: Dictionary = second["observation"]
+	assert_eq(int(a["tick"]), 300)
+	assert_eq(a["hash"], b["hash"])
+	assert_eq(Cli.random_inputs(42, 300).size(), 300)
+
+
 func test_masks_and_specs() -> void:
 	assert_eq(Cli.parse_mask("right+jump"), SimConst.RIGHT | SimConst.JUMP)
 	assert_eq(Cli.parse_mask("NONE"), 0)
