@@ -14,11 +14,7 @@ func test_sim_folder_is_clean() -> void:
 
 func test_flags_floats_and_engine_apis() -> void:
 	var lines := PackedStringArray(
-		[
-			"var v := Vector2(1, 2)",
-			"var f: float = 0.5",
-			"var t := Time.get_ticks_msec()",
-		],
+		["var v := Vector2(1, 2)", "var f: float = 0.5", "var t := Time.get_ticks_msec()"],
 	)
 	var problems := CheckSim.scan_source("\n".join(lines), "x.gd", _bases)
 	assert_eq(problems.size(), 4, str(problems))

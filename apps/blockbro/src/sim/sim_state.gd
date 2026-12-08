@@ -22,12 +22,7 @@ func random_below(n: int) -> int:
 
 
 func to_dict() -> Dictionary:
-	return {
-		"tick": tick,
-		"rng": rng,
-		"prev_mask": prev_mask,
-		"player": player.to_dict(),
-	}
+	return { "tick": tick, "rng": rng, "prev_mask": prev_mask, "player": player.to_dict() }
 
 
 static func from_dict(values: Dictionary) -> SimState:

@@ -5,7 +5,7 @@ const Fixtures := preload("res://tests/helpers/sim_fixtures.gd")
 ## The hash after GOLDEN_TICKS of seeded input on the COURSE level with data/tuning.json. When it
 ## changes on purpose (a rule or tuning change), bump SimConst.VERSION for rule changes and update
 ## this value in the same commit, saying why.
-const GOLDEN_HASH := "0000000000000000"
+const GOLDEN_HASH := "ba12ff7456d54067"
 const GOLDEN_TICKS := 1200
 
 

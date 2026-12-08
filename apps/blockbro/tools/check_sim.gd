@@ -122,14 +122,7 @@ const BANNED := [
 	},
 	{
 		"why": "the clock is not part of the rules: use SimState.tick",
-		"words": [
-			"Time",
-			"OS",
-			"Engine",
-			"delta",
-			"_process",
-			"_physics_process",
-		],
+		"words": ["Time", "OS", "Engine", "delta", "_process", "_physics_process"],
 	},
 	{
 		"why": "devices are outside the sim: use the input mask passed to step",
@@ -154,11 +147,11 @@ const BANNED := [
 		],
 	},
 ]
-const FLOAT_LITERAL := "(?<![\w.])\d[\d_]*(\.\d|e[+-]?\d)"
-const GLOBAL_SEED := "(?<![\w.])seed\s*\("
-const STRING_LITERAL := "\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'"
-const EXTENDS := "^\s*extends\s+(\w+)"
-const CLASS_NAME := "(?m)^class_name\s+(\w+)"
+const FLOAT_LITERAL := "(?<![\\w.])\\d[\\d_]*(\\.\\d|e[+-]?\\d)"
+const GLOBAL_SEED := "(?<![\\w.])seed\\s*\\("
+const STRING_LITERAL := "\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'"
+const EXTENDS := "^\\s*extends\\s+(\\w+)"
+const CLASS_NAME := "(?m)^class_name\\s+(\\w+)"
 
 
 func _init() -> void:
@@ -236,7 +229,7 @@ static func _rules() -> Array[Array]:
 	var rules: Array[Array] = []
 	for group: Dictionary in BANNED:
 		var words: Array = group["words"]
-		var pattern := "\b(?:%s)\b" % "|".join(PackedStringArray(words))
+		var pattern := "\\b(?:%s)\\b" % "|".join(PackedStringArray(words))
 		rules.append([RegEx.create_from_string(pattern), group["why"]])
 	rules.append([RegEx.create_from_string(FLOAT_LITERAL), "float literal: use ints"])
 	rules.append([RegEx.create_from_string(GLOBAL_SEED), "global RNG seed: use SimRng"])

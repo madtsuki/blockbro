@@ -21,25 +21,11 @@ const LEDGE := [
 	"############",
 ]
 ## The spawn is in the air, four tiles above the floor.
-const DROP := [
-	"#P...#",
-	"#....#",
-	"#....#",
-	"#....#",
-	"######",
-]
+const DROP := ["#P...#", "#....#", "#....#", "#....#", "######"]
 ## A ceiling one tile above the spawn.
-const LOW_CEILING := [
-	"#######",
-	"#.....#",
-	"#P....#",
-	"#######",
-]
+const LOW_CEILING := ["#######", "#.....#", "#P....#", "#######"]
 ## No floor: the player falls out of the level.
-const PIT := [
-	"#P.#",
-	"#..#",
-]
+const PIT := ["#P.#", "#..#"]
 ## Platforms, a pit and walls, for runs of random input.
 const COURSE := [
 	"#..........................#",

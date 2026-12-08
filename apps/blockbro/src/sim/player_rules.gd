@@ -5,13 +5,13 @@ class_name PlayerRules
 
 ## Advances `player` by one tick. `pressed` holds the bits that went down this tick.
 static func step(
-		player: SimPlayer,
-		world: SimWorld,
-		tuning: Tuning,
-		mask: int,
-		pressed: int,
-		tick: int,
-		events: Array[SimEvent],
+	player: SimPlayer,
+	world: SimWorld,
+	tuning: Tuning,
+	mask: int,
+	pressed: int,
+	tick: int,
+	events: Array[SimEvent],
 ) -> void:
 	var w := tuning.player_width_px * SimConst.SUBPIXEL
 	var h := tuning.player_height_px * SimConst.SUBPIXEL

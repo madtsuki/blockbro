@@ -9,7 +9,7 @@ func test_matches_xorshift32_reference_values() -> void:
 	s = SimRng.next_state(s)
 	assert_eq(s, 67634689)
 	s = SimRng.next_state(s)
-	assert_eq(s, 2379063493)
+	assert_eq(s, 2647435461)
 
 
 func test_seed_zero_still_moves() -> void:
