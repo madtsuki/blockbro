@@ -31,9 +31,10 @@ request on a desktop.
 | Gap | Why | When |
 | --- | --- | --- |
 | Windows icon and version info | Setting them needs `rcedit` (`application/modify_resources` is off) | With the art pass (D2, phase 9): install rcedit in CI, then turn it on |
-| macOS on Apple Silicon natively | The build is x86_64 (runs under Rosetta 2); a universal build needs ETC2/ASTC texture import on | Phase 9, with the art |
 | Signing and notarization | Needs an Apple Developer ID and a Windows code-signing certificate; unsigned builds warn on first launch (macOS: right-click → Open) | Before a store launch (D8). Steam's own builds need no Windows signing |
 | Linux Arm | Few players; Steam Deck is x86_64 | On demand |
 
-The macOS build is signed ad hoc so Gatekeeper treats it as one app; that is not a Developer ID
-signature.
+The macOS build is universal (Intel and Apple Silicon), the only kind Godot ships templates for;
+that needs ETC2/ASTC texture import on (`rendering/textures/vram_compression/import_etc2_astc`)
+beside the default S3TC/BPTC. It is signed ad hoc so Gatekeeper treats it as one app; that is not a
+Developer ID signature.
