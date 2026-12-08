@@ -1,20 +1,20 @@
 class_name PlayerRules
 ## How the player runs and jumps in one tick. Forgiveness from docs/GDD.md §6: coyote time, a jump
-## buffer and variable jump height (releasing JUMP while rising cuts the jump short).
+## buffer and variable jump height (releasing JUMP while rising cuts the jump short). The player
+## collides as its body: the hitbox plus a carried item above the head.
 
 
-## Advances `player` by one tick. `pressed` holds the bits that went down this tick.
+## Advances the player by one tick. `pressed` holds the bits that went down this tick.
 static func step(
-	player: SimPlayer,
+	state: SimState,
 	world: SimWorld,
 	tuning: Tuning,
 	mask: int,
 	pressed: int,
-	tick: int,
 	events: Array[SimEvent],
 ) -> void:
-	var w := tuning.player_width_px * SimConst.SUBPIXEL
-	var h := tuning.player_height_px * SimConst.SUBPIXEL
+	var player := state.player
+	var tick := state.tick
 	var was_on_ground := player.on_ground
 
 	_run(player, tuning, mask)
@@ -34,21 +34,27 @@ static func step(
 
 	player.vy = mini(player.vy + tuning.gravity, tuning.max_fall_speed)
 
-	var new_x := TileCollision.move_x(world, player.x, player.y, w, h, player.vx)
-	if new_x != player.x + player.vx:
+	var solids := SimSpace.player_solids(state)
+	var body := SimSpace.body_rect(state, tuning)
+	var bx := body.position.x
+	var by := body.position.y
+	var new_x := TileCollision.move_x(world, bx, by, body.size.x, body.size.y, player.vx, solids)
+	if new_x != bx + player.vx:
 		player.vx = 0
-	player.x = new_x
+	player.x += new_x - bx
+	bx = new_x
 
-	var new_y := TileCollision.move_y(world, player.x, player.y, w, h, player.vy)
-	if new_y != player.y + player.vy:
+	var new_y := TileCollision.move_y(world, bx, by, body.size.x, body.size.y, player.vy, solids)
+	if new_y != by + player.vy:
 		if player.vy > 0 and not was_on_ground:
 			events.append(SimEvent.new(tick, SimEvent.PLAYER_LANDED, { "speed": player.vy }))
 		player.vy = 0
-	player.y = new_y
+	player.y += new_y - by
 	if player.vy >= 0:
 		player.jumping = false
+	SimSpace.place_carried(state, tuning)
 
-	player.on_ground = TileCollision.hits_solid(world, player.x, player.y + 1, w, h)
+	player.on_ground = TileCollision.on_ground(world, SimSpace.body_rect(state, tuning), solids)
 	if player.on_ground:
 		player.coyote = tuning.coyote_ticks
 	elif not was_on_ground and player.coyote > 0:

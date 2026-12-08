@@ -6,6 +6,13 @@ func test_sandbox_loads() -> void:
 	var world := LevelLibrary.load_world("sandbox")
 	assert_true(world.is_valid(), str(world.errors))
 	assert_has(LevelLibrary.ids(), "sandbox")
+	assert_eq(world.items.size(), 5, "the sandbox has blocks to play with")
+
+
+func test_every_level_file_loads() -> void:
+	for id: String in LevelLibrary.ids():
+		var world := LevelLibrary.load_world(id)
+		assert_true(world.is_valid(), "%s: %s" % [id, world.errors])
 
 
 func test_unknown_level_lists_the_known_ones() -> void:

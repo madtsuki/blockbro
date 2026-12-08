@@ -15,6 +15,8 @@ var jumping := false
 var coyote := 0
 ## Ticks left in which a JUMP press waits for the ground.
 var jump_buffer := 0
+## Index into SimState.items of the item held above the head, or -1.
+var carrying := -1
 
 
 func to_dict() -> Dictionary:
@@ -28,6 +30,7 @@ func to_dict() -> Dictionary:
 		"jumping": jumping,
 		"coyote": coyote,
 		"jump_buffer": jump_buffer,
+		"carrying": carrying,
 	}
 
 
@@ -42,4 +45,5 @@ static func from_dict(values: Dictionary) -> SimPlayer:
 	player.jumping = values["jumping"]
 	player.coyote = values["coyote"]
 	player.jump_buffer = values["jump_buffer"]
+	player.carrying = values["carrying"]
 	return player

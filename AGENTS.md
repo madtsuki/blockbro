@@ -62,7 +62,7 @@ apps/
       net/             typed HTTP client for apps/server
       persist/         device-only options, bindings, offline run queue
       autoload/        the few global singletons
-    levels/            one scene per level (ASCII rooms, <id>.txt, until the phase 3 converter)
+    levels/            one JSON file per level (docs/LEVEL_FORMAT.md)
     data/              tuning.json, levels.json (graph, target times)
     assets/            art, audio, fonts; a LICENSE.md in every folder
     tools/             cli.gd (agent verbs), check_sim.gd, level tools

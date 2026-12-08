@@ -27,12 +27,15 @@ const RANDOM_MASKS := [
 	SimConst.JUMP,
 	SimConst.LEFT | SimConst.JUMP,
 	SimConst.RIGHT | SimConst.JUMP,
+	SimConst.ACT,
+	SimConst.RIGHT | SimConst.ACT,
+	SimConst.LEFT | SimConst.JUMP | SimConst.ACT,
 ]
 ## ASCII observation window, in tiles, centred on the player; keeps the output under about 3 KB.
 const VIEW_COLS := 48
 const VIEW_ROWS := 24
 const USAGE := """usage: cli.gd -- <verb> [options]   (every verb takes --log <path>)
-  level new --level <id> [--seed <n>]  start a run on levels/<id>.txt
+  level new --level <id> [--seed <n>]  start a run on levels/<id>.json
   step [--ticks <n>] [--inputs <spec>] advance, holding the current mask or following <spec>
   step --ticks <n> --random <seed>     advance n ticks of seeded random input
   act --mask <mask> [--ticks <n>]      hold <mask> for n ticks (default 1)
@@ -167,6 +170,11 @@ static func random_inputs(input_seed: int, ticks: int) -> PackedInt32Array:
 ## The current state as a dictionary: tick, hash, held mask, player in sub-pixels and pixels.
 static func observation(recorder: RunRecorder) -> Dictionary:
 	var player := recorder.state.player
+	var items: Array[Dictionary] = []
+	for item: SimItem in recorder.state.items:
+		var values := item.to_dict()
+		values["px"] = [Fixed.to_px(item.x), Fixed.to_px(item.y)]
+		items.append(values)
 	return {
 		"level": recorder.run_log.level_id(),
 		"tick": recorder.state.tick,
@@ -174,10 +182,12 @@ static func observation(recorder: RunRecorder) -> Dictionary:
 		"mask": mask_text(recorder.held_mask),
 		"player": player.to_dict(),
 		"player_px": [Fixed.to_px(player.x), Fixed.to_px(player.y)],
+		"items": items,
 	}
 
 
-## The level around the player as text: `#` solid, `.` empty, `@` player.
+## The level around the player as text: `#` solid, `.` empty, `@` player, `B` block (`b` while
+## carried).
 static func ascii(recorder: RunRecorder) -> String:
 	var world := recorder.sim.world
 	var player := recorder.state.player
@@ -198,17 +208,33 @@ static func ascii(recorder: RunRecorder) -> String:
 		"tick %d  hash %s  mask %s" % [state.tick, state.state_hash(), mask],
 		"player px (%d, %d)  v (%d, %d)  %s" % px,
 	]
+	var marks := _item_marks(state)
 	for row: int in range(first_row, mini(first_row + VIEW_ROWS, world.height)):
 		var line := ""
 		for col: int in range(first_col, mini(first_col + VIEW_COLS, world.width)):
+			var cell := Vector2i(col, row)
 			if col >= left and col <= right and row >= top and row <= bottom:
 				line += "@"
+			elif marks.has(cell):
+				line += str(marks[cell])
 			elif world.is_solid(col, row):
 				line += "#"
 			else:
 				line += "."
 		lines.append(line)
 	return "\n".join(lines)
+
+
+## The tile each item's centre is in, mapped to its ASCII mark. Later items win a shared tile.
+static func _item_marks(state: SimState) -> Dictionary:
+	var marks := { }
+	for item: SimItem in state.items:
+		var tile := Vector2i(
+			Fixed.div_floor(item.x + (item.w >> 1), SimConst.TILE),
+			Fixed.div_floor(item.y + (item.h >> 1), SimConst.TILE),
+		)
+		marks[tile] = "b" if item.carried else "B"
+	return marks
 
 
 static func _level_new(options: Dictionary, log_path: String) -> Outcome:

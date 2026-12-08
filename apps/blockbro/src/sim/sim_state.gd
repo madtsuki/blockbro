@@ -8,6 +8,8 @@ var rng := SimRng.ZERO_SEED
 ## The input mask of the previous tick, to tell a press from a hold.
 var prev_mask := 0
 var player := SimPlayer.new()
+## Blocks, in SimWorld.items order.
+var items: Array[SimItem] = []
 
 
 ## The next random 32-bit value; advances the run's RNG.
@@ -22,7 +24,16 @@ func random_below(n: int) -> int:
 
 
 func to_dict() -> Dictionary:
-	return { "tick": tick, "rng": rng, "prev_mask": prev_mask, "player": player.to_dict() }
+	var item_dicts: Array[Dictionary] = []
+	for item: SimItem in items:
+		item_dicts.append(item.to_dict())
+	return {
+		"tick": tick,
+		"rng": rng,
+		"prev_mask": prev_mask,
+		"player": player.to_dict(),
+		"items": item_dicts,
+	}
 
 
 static func from_dict(values: Dictionary) -> SimState:
@@ -32,6 +43,8 @@ static func from_dict(values: Dictionary) -> SimState:
 	state.prev_mask = values["prev_mask"]
 	var player_values: Dictionary = values["player"]
 	state.player = SimPlayer.from_dict(player_values)
+	for item_values: Dictionary in values["items"]:
+		state.items.append(SimItem.from_dict(item_values))
 	return state
 
 

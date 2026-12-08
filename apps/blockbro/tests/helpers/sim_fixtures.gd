@@ -1,6 +1,6 @@
 extends RefCounted
 ## Worlds and helpers shared by the sim tests. Rows use SimWorld's ASCII: `#` solid, `.` empty,
-## `P` spawn.
+## `P` spawn, `B` block.
 
 ## A 16-tile room with a floor and walls; the spawn stands on the floor.
 const FLAT := [
@@ -37,6 +37,17 @@ const COURSE := [
 	"#P...........#.............#",
 	"##########...########..#####",
 ]
+## COURSE with blocks: on the floor, stacked, and on a platform.
+const BLOCK_COURSE := [
+	"#..........................#",
+	"#..........................#",
+	"#...........####...........#",
+	"#.......B..................#",
+	"#......###.........###.....#",
+	"#...............B..........#",
+	"#P..B...........BB.........#",
+	"##########...########..#####",
+]
 const RANDOM_MASKS := [
 	0,
 	SimConst.LEFT,
@@ -44,6 +55,9 @@ const RANDOM_MASKS := [
 	SimConst.JUMP,
 	SimConst.LEFT | SimConst.JUMP,
 	SimConst.RIGHT | SimConst.JUMP,
+	SimConst.ACT,
+	SimConst.RIGHT | SimConst.ACT,
+	SimConst.LEFT | SimConst.JUMP | SimConst.ACT,
 ]
 
 

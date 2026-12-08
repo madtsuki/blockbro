@@ -1,12 +1,13 @@
 class_name LevelLibrary
-## Finds levels by id. Until the Unity level converter lands (docs/MIGRATION.md, phase 3), levels
-## are ASCII rooms in res://levels/<id>.txt: SimWorld's format, one row per line, top row first.
+## Finds levels by id. A level is a JSON file in res://levels/<id>.json (docs/LEVEL_FORMAT.md):
+## terrain as ASCII rows plus the entities placed in it, in pixels.
 
 const LEVEL_DIR := "res://levels"
+const EXTENSION := "json"
 
 
 static func path_for(id: String) -> String:
-	return "%s/%s.txt" % [LEVEL_DIR, id]
+	return "%s/%s.%s" % [LEVEL_DIR, id, EXTENSION]
 
 
 static func has_level(id: String) -> bool:
@@ -17,7 +18,7 @@ static func has_level(id: String) -> bool:
 static func ids() -> PackedStringArray:
 	var found: PackedStringArray = []
 	for file: String in DirAccess.get_files_at(LEVEL_DIR):
-		if file.ends_with(".txt"):
+		if file.get_extension() == EXTENSION:
 			found.append(file.get_basename())
 	found.sort()
 	return found
@@ -26,12 +27,19 @@ static func ids() -> PackedStringArray:
 ## The level as a SimWorld. Check `is_valid()`; `errors` says what is wrong.
 static func load_world(id: String) -> SimWorld:
 	if not has_level(id):
-		var missing := SimWorld.new()
-		missing.errors.append("no level %s (levels: %s)" % [id, ", ".join(ids())])
-		return missing
-	var rows: PackedStringArray = []
-	for line: String in FileAccess.get_file_as_string(path_for(id)).split("\n"):
-		var row := line.strip_edges()
-		if not row.is_empty():
-			rows.append(row)
-	return SimWorld.from_ascii(rows)
+		return _failed("no level %s (levels: %s)" % [id, ", ".join(ids())])
+	var parsed := JsonInts.parse(FileAccess.get_file_as_string(path_for(id)))
+	if parsed.has("error"):
+		return _failed("%s: %s" % [path_for(id), parsed["error"]])
+	if typeof(parsed["value"]) != TYPE_DICTIONARY:
+		return _failed("%s: not a JSON object" % path_for(id))
+	var world := SimWorld.from_level(parsed["value"])
+	for i: int in world.errors.size():
+		world.errors[i] = "%s: %s" % [id, world.errors[i]]
+	return world
+
+
+static func _failed(message: String) -> SimWorld:
+	var world := SimWorld.new()
+	world.errors.append(message)
+	return world

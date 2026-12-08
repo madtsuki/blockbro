@@ -75,8 +75,13 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
 - **Player.** Runs, jumps and falls on the tile grid; falling out of the bottom of a level puts
   the player back at the spawn *(proposed: or restarts the level)*. Events: `player_jumped`,
   `player_landed`, `player_fell`.
-- **Blocks.** Solid boxes that fall, stack and do not rotate. Can be carried (one at a time),
-  thrown and stood on. Events: `block_picked`, `block_thrown`, `block_landed`.
+- **Blocks.** Solid 32 px boxes that fall, slide to a stop, stack and do not rotate; they cannot
+  be pushed. Act picks up the nearest block within reach in front of the player, if nothing rests
+  on it and it fits above the head; carrying makes the player's body taller. Act again throws it:
+  running throws far and flat, in the air throws high, standing still sets it down at the feet in
+  front (throws keep the player's own speed). A falling block can land on the player's head. A
+  block that falls out of the level comes back where the level placed it. Events: `block_picked`,
+  `block_thrown` (`how`: run, jump, drop), `block_landed`, `block_respawned`.
 - **Keys and doors.** A key has a number (Unity: the first `true` in a list of bools); a door opens
   for the key numbers it lists. Each level has up to three doors (`door1..door3`), each leading to a
   different next level. Events: `key_picked`, `door_opened`, `level_cleared`.

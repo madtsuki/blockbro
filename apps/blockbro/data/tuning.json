@@ -13,5 +13,13 @@
   "jump_speed": 1620,
   "jump_cut_pct": 50,
   "coyote_ticks": 6,
-  "jump_buffer_ticks": 6
+  "jump_buffer_ticks": 6,
+  "pickup_reach_px": 12,
+  "throw_run_min_speed": 384,
+  "throw_run_vx": 640,
+  "throw_run_vy": 512,
+  "throw_jump_vx": 256,
+  "throw_jump_vy": 768,
+  "item_ground_decel": 64,
+  "item_air_decel": 4
 }

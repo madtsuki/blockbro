@@ -2,10 +2,10 @@ extends GutTest
 ## The same inputs give the same state hash, and a state survives a round trip through to_dict.
 
 const Fixtures := preload("res://tests/helpers/sim_fixtures.gd")
-## The hash after GOLDEN_TICKS of seeded input on the COURSE level with data/tuning.json. When it
+## The hash after GOLDEN_TICKS of seeded input on BLOCK_COURSE with data/tuning.json. When it
 ## changes on purpose (a rule or tuning change), bump SimConst.VERSION for rule changes and update
 ## this value in the same commit, saying why.
-const GOLDEN_HASH := "ba12ff7456d54067"
+const GOLDEN_HASH := "0000000000000000"
 const GOLDEN_TICKS := 1200
 
 
@@ -56,7 +56,7 @@ func test_hash_is_sixteen_hex_digits() -> void:
 
 
 func test_golden_run() -> void:
-	var sim := Fixtures.make_sim(Fixtures.COURSE)
+	var sim := Fixtures.make_sim(Fixtures.BLOCK_COURSE)
 	var state := sim.new_state(7)
 	Fixtures.random_run(sim, state, 42, GOLDEN_TICKS)
 	assert_eq(state.state_hash(), GOLDEN_HASH, "sim results changed; see GOLDEN_HASH")

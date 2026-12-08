@@ -1,58 +1,62 @@
 class_name SimWorld
-## A level as the sim sees it: a grid of solid and empty tiles and a spawn point. Read-only during
-## a run. Built from a level scene (phase 3) or from ASCII rows (tests and the agent CLI).
+## A level as the sim sees it: a grid of solid and empty tiles, the spawn point and the entities
+## placed in it. Read-only during a run. Built from a level file (docs/LEVEL_FORMAT.md, through
+## LevelLibrary) or from ASCII rows (tests and quick experiments).
 ##
 ## Outside the grid, columns to the left and right are solid walls; rows above and below are empty,
 ## so a player can jump above the top and fall out of the bottom.
 
 const EMPTY := 0
 const SOLID := 1
-## ASCII rows: `#` solid, `.` empty, `P` the spawn tile (empty).
+const FORMAT := 1
+## Terrain characters, in ASCII rows and in level files.
 const CHAR_SOLID := "#"
 const CHAR_EMPTY := "."
+## The spawn tile: the player starts with its feet on the middle of the tile's bottom edge.
 const CHAR_SPAWN := "P"
+## ASCII rows only: a block centred in the tile.
+const CHAR_BLOCK := "B"
 
 ## Size in tiles.
-var width: int
-var height: int
+var width := 0
+var height := 0
 ## Row-major, `width * height` entries of EMPTY or SOLID.
 var tiles: PackedByteArray = []
-## The tile the player starts in, standing on its bottom edge.
-var spawn_tile := Vector2i.ZERO
-## Why the rows could not be read. Empty when valid.
+## Where the player's feet start (bottom centre of its hitbox), in pixels.
+var spawn := Vector2i.ZERO
+## Blocks, in level order. A run's SimState.items follow the same order.
+var items: Array[SimEntity] = []
+## Why the level could not be read. Empty when valid.
 var errors: Array[String] = []
 
 
-## Reads ASCII rows, top row first. Check `is_valid()` before using the result.
+## Reads ASCII rows, top row first: `#` solid, `.` empty, `P` spawn, `B` block. Check `is_valid()`.
 static func from_ascii(rows: PackedStringArray) -> SimWorld:
 	var world := SimWorld.new()
-	world.height = rows.size()
-	world.width = 0 if rows.is_empty() else rows[0].length()
-	if world.width == 0:
-		world.errors.append("the level has no tiles")
-		return world
-	var grid := PackedByteArray()
-	grid.resize(world.width * world.height)
-	var spawns := 0
-	for y: int in world.height:
-		var row := rows[y]
-		if row.length() != world.width:
-			world.errors.append("row %d has %d tiles, expected %d" % [y, row.length(), world.width])
-			continue
-		for x: int in world.width:
-			var cell := row[x]
-			if cell == CHAR_SOLID:
-				grid[y * world.width + x] = SOLID
-			elif cell == CHAR_EMPTY or cell == CHAR_SPAWN:
-				grid[y * world.width + x] = EMPTY
-				if cell == CHAR_SPAWN:
-					world.spawn_tile = Vector2i(x, y)
-					spawns += 1
-			else:
-				world.errors.append("unknown tile '%s' at %d,%d" % [cell, x, y])
-	world.tiles = grid
+	var spawns := world.fill_rows(rows, true)
 	if spawns != 1:
 		world.errors.append("expected one %s, found %d" % [CHAR_SPAWN, spawns])
+	return world
+
+
+## Reads a parsed level file (docs/LEVEL_FORMAT.md). Numbers must already be ints
+## (JsonInts.parse). Check `is_valid()`.
+static func from_level(values: Dictionary) -> SimWorld:
+	var world := SimWorld.new()
+	if values.get("format") != FORMAT:
+		world.errors.append("format must be %d" % FORMAT)
+		return world
+	var rows := PackedStringArray()
+	for row: Variant in world.list_of(values, "rows"):
+		rows.append(str(row))
+	var spawns := world.fill_rows(rows, false)
+	if values.has("spawn"):
+		spawns += 1
+		world.spawn = world.point_of(values["spawn"], "spawn")
+	if spawns != 1:
+		world.errors.append("expected one spawn (P or `spawn`), found %d" % spawns)
+	for value: Variant in world.list_of(values, "blocks"):
+		world.add_block(world.point_of(value, "block"))
 	return world
 
 
@@ -68,8 +72,10 @@ func is_solid(tx: int, ty: int) -> bool:
 	return tiles[ty * width + tx] == SOLID
 
 
-## The level as ASCII rows, the inverse of `from_ascii`.
+## The terrain as ASCII rows with `P` on the spawn tile: the inverse of `from_ascii` for levels
+## with no entities.
 func to_rows() -> PackedStringArray:
+	var spawn_tile := spawn_tile_of(spawn)
 	var rows: PackedStringArray = []
 	for y: int in height:
 		var row := ""
@@ -86,4 +92,75 @@ func to_rows() -> PackedStringArray:
 
 ## Short hash of the level's content, for run log headers.
 func content_hash() -> String:
-	return JSON.stringify({ "rows": Array(to_rows()) }, "", true).sha256_text().left(16)
+	var entities: Array[Dictionary] = []
+	for entity: SimEntity in items:
+		entities.append(entity.to_dict())
+	var content := { "rows": Array(to_rows()), "spawn": [spawn.x, spawn.y], "items": entities }
+	return JSON.stringify(content, "", true).sha256_text().left(16)
+
+
+## The tile a feet point stands in.
+static func spawn_tile_of(feet: Vector2i) -> Vector2i:
+	return Vector2i(
+		Fixed.div_floor(feet.x, SimConst.TILE_PX),
+		Fixed.div_floor(feet.y - 1, SimConst.TILE_PX),
+	)
+
+
+## Reader helper: fills the grid from `rows`; with `with_entities`, also reads entity characters.
+## Returns how many spawn tiles it saw.
+func fill_rows(rows: PackedStringArray, with_entities: bool) -> int:
+	height = rows.size()
+	width = 0 if rows.is_empty() else rows[0].length()
+	if width == 0:
+		errors.append("the level has no tiles")
+		return 0
+	var grid := PackedByteArray()
+	grid.resize(width * height)
+	var spawns := 0
+	var half := SimConst.TILE_PX >> 1
+	for y: int in height:
+		var row := rows[y]
+		if row.length() != width:
+			errors.append("row %d has %d tiles, expected %d" % [y, row.length(), width])
+			continue
+		for x: int in width:
+			var cell := row[x]
+			grid[y * width + x] = SOLID if cell == CHAR_SOLID else EMPTY
+			var centre := Vector2i(x * SimConst.TILE_PX + half, y * SimConst.TILE_PX + half)
+			if cell == CHAR_SOLID or cell == CHAR_EMPTY:
+				continue
+			if cell == CHAR_SPAWN:
+				spawn = Vector2i(centre.x, (y + 1) * SimConst.TILE_PX)
+				spawns += 1
+			elif with_entities and cell == CHAR_BLOCK:
+				add_block(centre)
+			else:
+				errors.append("unknown tile '%s' at %d,%d" % [cell, x, y])
+	tiles = grid
+	return spawns
+
+
+## Reader helper: a block centred on `at` (pixels).
+func add_block(at: Vector2i) -> void:
+	var size := SimConst.BLOCK_PX
+	items.append(SimEntity.new(SimEntity.BLOCK, at.x, at.y, size, size))
+
+
+## Reader helper: `values[key]` as a list; missing means empty.
+func list_of(values: Dictionary, key: String) -> Array:
+	var value: Variant = values.get(key, [])
+	if typeof(value) != TYPE_ARRAY:
+		errors.append("%s must be a list" % key)
+		return []
+	return value
+
+
+## Reader helper: an `[x, y]` pair of ints.
+func point_of(value: Variant, what: String) -> Vector2i:
+	if typeof(value) == TYPE_ARRAY:
+		var pair: Array = value
+		if pair.size() == 2 and typeof(pair[0]) == TYPE_INT and typeof(pair[1]) == TYPE_INT:
+			return Vector2i(pair[0], pair[1])
+	errors.append("%s position must be [x, y] in whole pixels, got %s" % [what, str(value)])
+	return Vector2i.ZERO
