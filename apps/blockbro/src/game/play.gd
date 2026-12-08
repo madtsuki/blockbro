@@ -47,6 +47,9 @@ func _init() -> void:
 	player_view.setup(EntityView.PLAYER, Vector2.ZERO, ViewPalette.PLAYER)
 	add_child(player_view)
 	_camera.zoom = Vector2(ZOOM, ZOOM)
+	# Physics interpolation moves the camera with the player at physics ticks; idle processing would
+	# make the engine switch it over with a warning.
+	_camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	player_view.add_child(_camera)
 	_hitboxes.visible = false
 	add_child(_hitboxes)
