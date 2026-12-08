@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/blockbro/levels/*.json",
+        "$TURBO_ROOT$/apps/blockbro/data/levels.json",
+        "$TURBO_ROOT$/docs/ASSETS.md"
+      ]
+    }
+  }
+}

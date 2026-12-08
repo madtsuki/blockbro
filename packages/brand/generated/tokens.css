@@ -1,0 +1,118 @@
+/* Generated from packages/brand/src/tokens.ts by `pnpm --filter @blockbro/brand generate`. Do not edit. */
+:root {
+  /* Palette: raw colours sampled from the sprites. Prefer the colour roles below. */
+  --bb-palette-ink: #1c1210;
+  --bb-palette-cocoa: #5b4033;
+  --bb-palette-cream: #fff6e8;
+  --bb-palette-paper: #fffdf9;
+  --bb-palette-sand: #f4dfbf;
+  --bb-palette-cap-red: #c8231b;
+  --bb-palette-cap-shadow: #850000;
+  --bb-palette-wood: #9a5a32;
+  --bb-palette-wood-dark: #4b260f;
+  --bb-palette-brick: #3b1c16;
+  --bb-palette-gold: #f2c14e;
+  --bb-palette-sky: #8fd3f4;
+  --bb-palette-cobalt: #1f5fbf;
+  --bb-palette-leaf: #2f7d3a;
+  --bb-palette-alarm: #9b1c13;
+  --bb-palette-alarm-wash: #fde4de;
+  --bb-palette-dusk: #e2c9b0;
+
+  /* Colour roles */
+  --bb-color-background: #fff6e8;
+  --bb-color-foreground: #1c1210;
+  --bb-color-card: #fffdf9;
+  --bb-color-card-foreground: #1c1210;
+  --bb-color-popover: #fffdf9;
+  --bb-color-popover-foreground: #1c1210;
+  --bb-color-muted: #f4dfbf;
+  --bb-color-muted-foreground: #5b4033;
+  --bb-color-primary: #c8231b;
+  --bb-color-primary-foreground: #fffdf9;
+  --bb-color-primary-pressed: #850000;
+  --bb-color-secondary: #f2c14e;
+  --bb-color-secondary-foreground: #1c1210;
+  --bb-color-accent: #8fd3f4;
+  --bb-color-accent-foreground: #1c1210;
+  --bb-color-destructive: #9b1c13;
+  --bb-color-destructive-foreground: #fffdf9;
+  --bb-color-destructive-surface: #fde4de;
+  --bb-color-success: #2f7d3a;
+  --bb-color-success-foreground: #fffdf9;
+  --bb-color-link: #1f5fbf;
+  --bb-color-border: #1c1210;
+  --bb-color-input: #1c1210;
+  --bb-color-ring: #1f5fbf;
+  --bb-color-night: #3b1c16;
+  --bb-color-night-foreground: #fff6e8;
+  --bb-color-night-muted: #e2c9b0;
+  --bb-color-night-ring: #f2c14e;
+
+  /* Keys and doors 1-9: the colour, and the colour of the number drawn on it */
+  --bb-key-1: #d55e00;
+  --bb-key-1-number: #1c1210;
+  --bb-key-2: #0072b2;
+  --bb-key-2-number: #fffdf9;
+  --bb-key-3: #f0e442;
+  --bb-key-3-number: #1c1210;
+  --bb-key-4: #009e73;
+  --bb-key-4-number: #1c1210;
+  --bb-key-5: #56b4e9;
+  --bb-key-5-number: #1c1210;
+  --bb-key-6: #e69f00;
+  --bb-key-6-number: #1c1210;
+  --bb-key-7: #cc79a7;
+  --bb-key-7-number: #1c1210;
+  --bb-key-8: #3d3d3d;
+  --bb-key-8-number: #fffdf9;
+  --bb-key-9: #f2f2f2;
+  --bb-key-9-number: #1c1210;
+
+  /* Font */
+  --bb-font-family: "Fredoka", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --bb-font-weight-regular: 400;
+  --bb-font-weight-semibold: 600;
+  --bb-font-weight-bold: 700;
+
+  /* Font sizes and line heights */
+  --bb-text-xs: 0.75rem;
+  --bb-text-xs-line-height: 1rem;
+  --bb-text-sm: 0.875rem;
+  --bb-text-sm-line-height: 1.25rem;
+  --bb-text-base: 1rem;
+  --bb-text-base-line-height: 1.5rem;
+  --bb-text-lg: 1.25rem;
+  --bb-text-lg-line-height: 1.75rem;
+  --bb-text-xl: 1.5rem;
+  --bb-text-xl-line-height: 2rem;
+  --bb-text-2xl: 2rem;
+  --bb-text-2xl-line-height: 2.5rem;
+  --bb-text-3xl: 2.5rem;
+  --bb-text-3xl-line-height: 3rem;
+  --bb-text-4xl: 3.5rem;
+  --bb-text-4xl-line-height: 3.75rem;
+  --bb-text-5xl: 4.5rem;
+  --bb-text-5xl-line-height: 4.75rem;
+
+  /* Corner radii */
+  --bb-radius-sm: 6px;
+  --bb-radius-md: 10px;
+  --bb-radius-lg: 16px;
+  --bb-radius-xl: 24px;
+  --bb-radius-full: 9999px;
+
+  /* Spacing unit: Tailwind's p-4 is four units */
+  --bb-space-unit: 0.25rem;
+
+  /* Border widths */
+  --bb-border-thin: 2px;
+  --bb-border-thick: 3px;
+  --bb-border-chunky: 4px;
+
+  /* Hard drop shadows */
+  --bb-shadow-sm: 0 2px 0 0 #1c1210;
+  --bb-shadow-md: 0 4px 0 0 #1c1210;
+  --bb-shadow-lg: 0 6px 0 0 #1c1210;
+  --bb-shadow-xl: 0 8px 0 0 #1c1210;
+}

@@ -1,0 +1,90 @@
+@import "tailwindcss";
+/* BlockBro's tokens (packages/brand): --bb- variables, and the Tailwind theme over them. Every
+   colour, size, radius and shadow used below comes from there. */
+@import "@blockbro/brand/tokens.css";
+@import "@blockbro/brand/theme.css";
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  ::selection {
+    background: var(--bb-color-secondary);
+    color: var(--bb-color-secondary-foreground);
+  }
+  /* A thick, visible focus ring on everything, a gap away from the control. */
+  :focus-visible {
+    outline: var(--bb-border-thick) solid var(--bb-color-ring);
+    outline-offset: 3px;
+  }
+  .night :focus-visible {
+    outline-color: var(--bb-color-night-ring);
+  }
+}
+
+/** Dark bands (the footer): light text, and focus rings in gold. */
+@utility night {
+  background-color: var(--bb-color-night);
+  color: var(--bb-color-night-foreground);
+}
+
+/** Lettering like the game's logo on its store icon: the fill sits on a thick ink outline. */
+@utility outlined-text {
+  -webkit-text-stroke: 0.16em var(--bb-color-border);
+  paint-order: stroke fill;
+  text-shadow: 0 0.07em 0 var(--bb-color-border);
+}
+
+/**
+ * A strip of --frames animation frames side by side (components/IdleStrip.tsx), in a box one frame
+ * wide: it slides one frame at a time, the whole loop taking --loop.
+ */
+@utility strip-frames {
+  width: calc(var(--frames) * 100%);
+  animation: strip-frames var(--loop) steps(var(--frames)) infinite;
+}
+
+@keyframes strip-frames {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/** One of the 2 stacked idle frames (--frame: 0 or 1), each shown for 600ms in turn. */
+@utility idle-frame {
+  animation: idle-frame 1.2s steps(1, end) infinite;
+  animation-delay: calc(var(--frame) * 600ms - 1.2s);
+  opacity: 0;
+}
+
+@keyframes idle-frame {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Without motion, the first frame stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .idle-frame {
+    animation: none;
+  }
+  .idle-frame:first-child {
+    opacity: 1;
+  }
+  .strip-frames {
+    animation: none;
+  }
+}

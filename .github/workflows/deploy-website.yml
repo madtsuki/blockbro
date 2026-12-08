@@ -1,0 +1,219 @@
+# Builds what Vercel cannot, because it needs Godot, and deploys it prebuilt (docs/DEPLOY.md):
+# - `deploy`: the website with the game's web export in /play. A push to main deploys production;
+#   a pull request from this repository gets a preview. Its Git deployments are off
+#   (apps/website/vercel.json).
+# - `server`: the production server with the run verifier build (docs/VERIFY.md), on a push to
+#   main. Its previews still come from Vercel's Git integration (apps/server/vercel.json).
+# - `itch`: the web build on itch.io (docs/RELEASE.md).
+# Without their settings, the jobs say so and stop without failing.
+name: deploy-website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - apps/blockbro/**
+      - apps/website/**
+      - packages/brand/**
+      - pnpm-lock.yaml
+      - .github/workflows/deploy-website.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || 'production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GODOT_VERSION: 4.7.2
+  VERCEL_CLI: vercel@68.7.0
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_WEBSITE_PROJECT_ID }}
+      TARGET: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+    steps:
+      - id: ready
+        name: Check the Vercel settings
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice::Website deploy skipped: set the VERCEL_TOKEN secret and the VERCEL_ORG_ID and VERCEL_WEBSITE_PROJECT_ID variables (docs/DEPLOY.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.ready.outputs.ok == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.ready.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.ready.outputs.ok == 'true'
+        uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6 # v2.4.3
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: true
+      - if: steps.ready.outputs.ok == 'true'
+        name: Export the game for the web
+        env:
+          BLOCKBRO_ASSETS_DEPLOY_KEY: ${{ secrets.BLOCKBRO_ASSETS_DEPLOY_KEY }}
+        run: |
+          pnpm --filter @blockbro/game addons
+          bash scripts/private-assets-ci.sh
+          pnpm --filter @blockbro/game godot:import
+          pnpm --filter @blockbro/game export:web
+          test -f apps/blockbro/export/web/index.html
+      - if: steps.ready.outputs.ok == 'true'
+        name: Build the website with the export
+        run: |
+          pnpm dlx "$VERCEL_CLI" pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+          if [ "$TARGET" = production ]; then
+            pnpm dlx "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
+          else
+            pnpm dlx "$VERCEL_CLI" build --token="$VERCEL_TOKEN"
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        name: Deploy
+        run: |
+          if [ "$TARGET" = production ]; then
+            url=$(pnpm dlx "$VERCEL_CLI" deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          else
+            url=$(pnpm dlx "$VERCEL_CLI" deploy --prebuilt --token="$VERCEL_TOKEN")
+          fi
+          echo "Deployed $TARGET: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  # The production server with the game's run verifier in apps/server/verifier/ (docs/VERIFY.md).
+  # Needs the VERCEL_TOKEN secret and the VERCEL_ORG_ID and VERCEL_SERVER_PROJECT_ID variables.
+  # `vercel build` runs the server's build command, migrations included, with Production's
+  # variables from `vercel pull`.
+  server:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_SERVER_PROJECT_ID }}
+    steps:
+      - id: ready
+        name: Check the Vercel settings
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice::Server deploy skipped: set the VERCEL_TOKEN secret and the VERCEL_ORG_ID and VERCEL_SERVER_PROJECT_ID variables (docs/DEPLOY.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.ready.outputs.ok == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.ready.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.ready.outputs.ok == 'true'
+        uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6 # v2.4.3
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: true
+      - if: steps.ready.outputs.ok == 'true'
+        name: Export the run verifier into the server
+        run: |
+          pnpm --filter @blockbro/game addons
+          pnpm --filter @blockbro/game godot:import
+          pnpm --filter @blockbro/game export:verifier
+          mkdir -p apps/server/verifier
+          cp apps/blockbro/export/verifier/blockbro-verifier.x86_64 apps/blockbro/export/verifier/blockbro-verifier.pck apps/server/verifier/
+          # It starts and answers: no log at that path is the caller's fault, so "unverifiable".
+          bin=apps/server/verifier/blockbro-verifier.x86_64
+          "$bin" --headless -- --verify /nonexistent --level dawn --exit 1 --ticks 1 | grep '^verdict: .*"unverifiable"'
+      - if: steps.ready.outputs.ok == 'true'
+        name: Build and deploy the server
+        run: |
+          pnpm dlx "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
+          pnpm dlx "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
+          url=$(pnpm dlx "$VERCEL_CLI" deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "Deployed the server: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  # The same web build on itch.io, calling the server directly (itch.io cannot forward /api), on
+  # every push to main or by hand. Needs the BUTLER_API_KEY secret and the ITCH_GAME
+  # ("user/game") and BLOCKBRO_PUBLIC_API_URL variables, and the itch.io hosts in the server's
+  # CORS_ALLOWED_ORIGINS (docs/RELEASE.md).
+  itch:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      ITCH_GAME: ${{ vars.ITCH_GAME }}
+      BLOCKBRO_GAME_API_URL: ${{ vars.BLOCKBRO_PUBLIC_API_URL }}
+      BUTLER_VERSION: 15.32.0
+    steps:
+      - id: ready
+        name: Check the itch.io settings
+        run: |
+          if [ -z "$BUTLER_API_KEY" ] || [ -z "$ITCH_GAME" ] || [ -z "$BLOCKBRO_GAME_API_URL" ]; then
+            echo "::notice::itch.io upload skipped: set the BUTLER_API_KEY secret and the ITCH_GAME and BLOCKBRO_PUBLIC_API_URL variables (docs/RELEASE.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.ready.outputs.ok == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.ready.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.ready.outputs.ok == 'true'
+        uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6 # v2.4.3
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: true
+      - if: steps.ready.outputs.ok == 'true'
+        name: Export the game for itch.io
+        env:
+          BLOCKBRO_ASSETS_DEPLOY_KEY: ${{ secrets.BLOCKBRO_ASSETS_DEPLOY_KEY }}
+        run: |
+          pnpm --filter @blockbro/game addons
+          bash scripts/private-assets-ci.sh
+          pnpm --filter @blockbro/game godot:import
+          pnpm --filter @blockbro/game export:web
+          test -f apps/blockbro/export/web/index.html
+      - if: steps.ready.outputs.ok == 'true'
+        name: Upload with butler
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/butler.zip" \
+            "https://broth.itch.zone/butler/linux-amd64/${BUTLER_VERSION}/archive/default"
+          unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          version=$(node -p "require('./apps/blockbro/package.json').version")
+          "$RUNNER_TEMP/butler/butler" push apps/blockbro/export/web "$ITCH_GAME:html5" --userversion "$version"
+          echo "Pushed $version to https://itch.io (${ITCH_GAME}:html5)" >> "$GITHUB_STEP_SUMMARY"

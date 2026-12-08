@@ -1,0 +1,9 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/blockbro/tools/cli.gd", "$TURBO_ROOT$/apps/blockbro/scripts/godot.mjs"]
+    }
+  }
+}

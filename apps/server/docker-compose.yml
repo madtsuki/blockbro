@@ -1,0 +1,16 @@
+# Local Postgres for `pnpm --filter @blockbro/server dev`. Tests do not need it (they use PGlite).
+# Postgres 17, the version Neon and PGlite run.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: blockbro
+      POSTGRES_PASSWORD: blockbro
+      POSTGRES_DB: blockbro
+    ports:
+      - "5432:5432"
+    volumes:
+      - blockbro-db:/var/lib/postgresql/data
+
+volumes:
+  blockbro-db:

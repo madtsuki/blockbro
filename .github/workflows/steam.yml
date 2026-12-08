@@ -1,0 +1,207 @@
+# Steam builds (docs/STEAM.md): Windows, macOS and Linux exported with GodotSteam's templates,
+# the Linux build boot-checked, then uploaded to the app's depots with SteamCMD. Runs when a
+# release lands (the game's changelog changes on main) and by hand. A pull request that changes
+# this workflow runs it up to the boot check and never uploads. Without the Steam settings it also
+# stops after the boot check, without failing, so the templates can be tried before Steam is set up.
+name: steam
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/blockbro/CHANGELOG.md]
+  pull_request:
+    paths: [.github/workflows/steam.yml]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Steam branch to set the build live on (none leaves it for Steamworks)
+        type: choice
+        options: [beta, none]
+        default: beta
+
+permissions:
+  contents: read
+
+concurrency:
+  group: steam
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2
+  # GodotSteam 4.24 for Godot 4.7.2 and Steamworks SDK 1.65. The archive is too big for Codeberg,
+  # so GodotSteam keeps it on its GitHub release for now; GODOTSTEAM_TEMPLATES_URL overrides the
+  # address, and the sha256 must still match.
+  GODOTSTEAM_ARCHIVE: godotsteam-g472-s165-gs424-templates.tar.xz
+  GODOTSTEAM_SHA256: 195f7af8ff81f66d174c6d8cadce6fc2063838ae907fbc6999696884f9995df9
+  GODOTSTEAM_URL: ${{ vars.GODOTSTEAM_TEMPLATES_URL || 'https://github.com/GodotSteam/GodotSteam/releases/download/v4.24/godotsteam-g472-s165-gs424-templates.tar.xz' }}
+  STEAM_APP_ID: "2506350"
+  STEAM_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || 'beta' }}
+
+jobs:
+  depot:
+    runs-on: ubuntu-latest
+    env:
+      STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+      STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+      DEPOT_WINDOWS: ${{ vars.STEAM_DEPOT_WINDOWS }}
+      DEPOT_MACOS: ${{ vars.STEAM_DEPOT_MACOS }}
+      DEPOT_LINUX: ${{ vars.STEAM_DEPOT_LINUX }}
+      BLOCKBRO_GAME_API_URL: ${{ vars.BLOCKBRO_PUBLIC_API_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6 # v2.4.3
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godotsteam
+          key: godotsteam-${{ env.GODOTSTEAM_SHA256 }}
+      - name: Get GodotSteam's templates
+        run: |
+          archive="$HOME/godotsteam/$GODOTSTEAM_ARCHIVE"
+          if [ ! -f "$archive" ]; then
+            mkdir -p "$HOME/godotsteam"
+            curl -sSfL -o "$archive" "$GODOTSTEAM_URL"
+          fi
+          echo "$GODOTSTEAM_SHA256  $archive" | sha256sum -c -
+          root="$RUNNER_TEMP/godotsteam"
+          mkdir -p "$root"
+          tar -xJf "$archive" -C "$root"
+          echo "Files in the archive:"
+          (cd "$root" && find . -type f | sort)
+      # The archive's layout (GodotSteam 4.24): one folder per system, each with its release
+      # template and the Steam API library to ship beside the game. The macOS template carries its
+      # own library inside the app.
+      - name: Pick the templates and Steam's libraries
+        run: |
+          root="$RUNNER_TEMP/godotsteam"
+          {
+            echo "WINDOWS_TEMPLATE=$root/win64/godotsteam.472.template.win64.exe"
+            echo "WINDOWS_STEAM_API=$root/win64/steam_api64.dll"
+            echo "LINUX_TEMPLATE=$root/linux64/godotsteam.472.template.x86_64"
+            echo "LINUX_STEAM_API=$root/linux64/libsteam_api.so"
+            echo "MACOS_TEMPLATE=$root/macos/macos.zip"
+          } > "$RUNNER_TEMP/godotsteam.env"
+          while IFS='=' read -r _ file; do
+            if [ ! -f "$file" ]; then
+              echo "GodotSteam templates: no $file; the archive's files are listed above" >&2
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/godotsteam.env"
+          chmod +x "$root/linux64/godotsteam.472.template.x86_64"
+          tee -a "$GITHUB_ENV" < "$RUNNER_TEMP/godotsteam.env"
+      - name: Export with GodotSteam
+        env:
+          BLOCKBRO_ASSETS_DEPLOY_KEY: ${{ secrets.BLOCKBRO_ASSETS_DEPLOY_KEY }}
+        run: |
+          pnpm --filter @blockbro/game addons
+          bash scripts/private-assets-ci.sh
+          pnpm --filter @blockbro/game godot:import
+          BLOCKBRO_RELEASE_TEMPLATE="$WINDOWS_TEMPLATE" pnpm --filter @blockbro/game export:windows
+          BLOCKBRO_RELEASE_TEMPLATE="$MACOS_TEMPLATE" pnpm --filter @blockbro/game export:macos
+          BLOCKBRO_RELEASE_TEMPLATE="$LINUX_TEMPLATE" pnpm --filter @blockbro/game export:linux
+          out=apps/blockbro/export
+          content="$RUNNER_TEMP/steam/content"
+          mkdir -p "$content/windows" "$content/macos" "$content/linux"
+          cp "$out/windows/BlockBro.exe" "$WINDOWS_STEAM_API" "$content/windows/"
+          cp "$out/linux/BlockBro.x86_64" "$LINUX_STEAM_API" "$content/linux/"
+          unzip -q "$out/macos/BlockBro.zip" -d "$content/macos"
+          if ! find "$content/macos" -name 'libsteam_api.dylib' | grep -q .; then
+            echo "The macOS build has no libsteam_api.dylib; GodotSteam's macOS template should carry it" >&2
+            exit 1
+          fi
+          {
+            echo "### Steam builds"
+            echo "| Depot | Files |"
+            echo "| --- | --- |"
+            for system in windows macos linux; do
+              echo "| $system | $(cd "$content/$system" && find . -type f | sort | sed 's|^\./||' | head -8 | paste -sd ' ' -) |"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      # With no Steam client the build says `steam: not running`: GodotSteam is in it, it started,
+      # and it carried on without Steam. A build without GodotSteam says nothing about Steam.
+      - name: Boot the Linux build
+        run: |
+          build="$RUNNER_TEMP/steam/content/linux/BlockBro.x86_64"
+          timeout 120 "$build" --headless --quit-after 300 > "$RUNNER_TEMP/boot.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/boot.txt"
+          if grep -E "SCRIPT ERROR|Parse Error|^ERROR:|USER ERROR" "$RUNNER_TEMP/boot.txt"; then exit 1; fi
+          if ! grep -q "steam: not running" "$RUNNER_TEMP/boot.txt"; then
+            echo "The build did not try Steam: is GodotSteam's template in it?" >&2
+            exit 1
+          fi
+      - id: ready
+        name: Check the Steam settings
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            echo "::notice::Pull requests build and boot-check the Steam builds but never upload them."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$STEAM_USERNAME" ] || [ -z "$STEAM_CONFIG_VDF" ] || [ -z "$DEPOT_WINDOWS" ] || [ -z "$DEPOT_MACOS" ] || [ -z "$DEPOT_LINUX" ]; then
+            echo "::notice::Steam upload skipped: set the STEAM_USERNAME and STEAM_CONFIG_VDF secrets and the STEAM_DEPOT_WINDOWS, STEAM_DEPOT_MACOS and STEAM_DEPOT_LINUX variables (docs/STEAM.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        name: Install SteamCMD
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lib32gcc-s1
+          mkdir -p "$HOME/Steam/config"
+          curl -sSfL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$HOME/Steam"
+          "$HOME/Steam/steamcmd.sh" +quit > /dev/null
+      # The build account's saved session (config.vdf), so SteamCMD signs in without a password or
+      # a Steam Guard code. Sessions expire; docs/STEAM.md says how to make a new one.
+      - if: steps.ready.outputs.ok == 'true'
+        name: Write the build script
+        run: |
+          echo "$STEAM_CONFIG_VDF" | base64 -d > "$HOME/Steam/config/config.vdf"
+          version=$(node -p "require('./apps/blockbro/package.json').version")
+          steam="$RUNNER_TEMP/steam"
+          mkdir -p "$steam/output"
+          live=""
+          if [ "$STEAM_BRANCH" != none ]; then
+            live="\"SetLive\" \"$STEAM_BRANCH\""
+          fi
+          depot() {
+            printf '    "%s" { "FileMapping" { "LocalPath" "%s/*" "DepotPath" "." "Recursive" "1" } }\n' "$1" "$2"
+          }
+          {
+            echo '"AppBuild"'
+            echo '{'
+            echo "  \"AppID\" \"$STEAM_APP_ID\""
+            echo "  \"Desc\" \"BlockBro $version (${GITHUB_SHA::7})\""
+            echo "  \"ContentRoot\" \"$steam/content\""
+            echo "  \"BuildOutput\" \"$steam/output\""
+            echo "  $live"
+            echo '  "Depots"'
+            echo '  {'
+            depot "$DEPOT_WINDOWS" windows
+            depot "$DEPOT_MACOS" macos
+            depot "$DEPOT_LINUX" linux
+            echo '  }'
+            echo '}'
+          } > "$steam/app_build.vdf"
+          cat "$steam/app_build.vdf"
+      - if: steps.ready.outputs.ok == 'true'
+        name: Upload to Steam
+        run: |
+          "$HOME/Steam/steamcmd.sh" +login "$STEAM_USERNAME" +run_app_build "$RUNNER_TEMP/steam/app_build.vdf" +quit | tee "$RUNNER_TEMP/steamcmd.txt"
+          if ! grep -q "Successfully finished AppID $STEAM_APP_ID build" "$RUNNER_TEMP/steamcmd.txt"; then
+            echo "SteamCMD did not finish the build; see its output above" >&2
+            exit 1
+          fi
+          grep "Successfully finished AppID" "$RUNNER_TEMP/steamcmd.txt" >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        name: Forget the Steam session
+        run: rm -f "$HOME/Steam/config/config.vdf"

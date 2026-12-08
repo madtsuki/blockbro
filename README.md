@@ -6,8 +6,9 @@ key that opens the next door. Every level is timed, and the fastest runs go on t
 BlockBro started as a Unity game. This repository is its rewrite in **Godot 4**, playable in the
 browser first and on desktop later.
 
-> **Status:** the rewrite is starting. Nothing is playable here yet. The plan lives in
-> [docs/MIGRATION.md](docs/MIGRATION.md) once it lands.
+> **Status:** the rewrite is starting. Nothing is playable here yet. The plan is in
+> [docs/MIGRATION.md](docs/MIGRATION.md) and every Unity asset is accounted for in
+> [docs/ASSETS.md](docs/ASSETS.md).
 
 ## Layout
 

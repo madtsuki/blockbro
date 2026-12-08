@@ -1,0 +1,42 @@
+name: Bug
+description: Something went wrong in a level. Attach the run log so it can be replayed to the tick.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: level
+    attributes:
+      label: Level
+      description: The level name shown in the pause menu.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Run log
+      description: From the pause menu, use Report (or Copy run log) and attach the file here.
+  - type: input
+    id: tick
+    attributes:
+      label: Tick of the report marker
+      description: In the log's file name or its marker line. If you didn't press Report, roughly when it happened (m:ss).
+  - type: dropdown
+    id: device
+    attributes:
+      label: Controls
+      options: [Keyboard, Gamepad, Touch, Other]
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where you played
+      options: [Browser on a computer, Browser on a phone or tablet, Desktop build, Other]
+  - type: input
+    id: build
+    attributes:
+      label: Build (from the pause menu)
+      description: Version and hash, for example 0.3.0+cd7786e.

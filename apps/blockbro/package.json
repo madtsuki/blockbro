@@ -1,0 +1,29 @@
+{
+  "name": "@blockbro/game",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "node -e \"require('node:fs').writeFileSync('node_modules/.gdignore', '')\"",
+    "addons": "node scripts/addons.mjs",
+    "private-assets": "node scripts/private-assets.mjs",
+    "website-art": "node scripts/godot.mjs website-art",
+    "godot:import": "node scripts/godot.mjs import",
+    "format": "node scripts/format.mjs",
+    "format:check": "node scripts/format.mjs --check",
+    "lint": "node scripts/format.mjs --lint",
+    "check:sim": "node scripts/godot.mjs check-sim",
+    "test": "node scripts/godot.mjs test",
+    "cli": "node scripts/godot.mjs cli",
+    "export:web": "node scripts/godot.mjs export-web",
+    "export:verifier": "node scripts/godot.mjs export-verifier",
+    "export:windows": "node scripts/godot.mjs export-windows",
+    "export:macos": "node scripts/godot.mjs export-macos",
+    "export:linux": "node scripts/godot.mjs export-linux",
+    "serve:web": "node scripts/serve-web.mjs",
+    "spike:web": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

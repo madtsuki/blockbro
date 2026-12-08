@@ -1,0 +1,39 @@
+{
+  "name": "@blockbro/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "turbo run build --filter=@blockbro/server^... --output-logs=errors-only && pnpm --filter @blockbro/db migrate:dev && tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "verify-run": "node scripts/verify-run.mjs"
+  },
+  "dependencies": {
+    "@blockbro/contracts": "workspace:*",
+    "@blockbro/db": "workspace:*",
+    "@fastify/cors": "^11.4.3",
+    "@types/pg": "^8.23.1",
+    "@vercel/functions": "^3.12.1",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@blockbro/config": "workspace:*",
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "^22.19.13",
+    "eslint": "^9.39.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

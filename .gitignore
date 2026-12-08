@@ -8,16 +8,18 @@ build/
 coverage/
 *.tsbuildinfo
 .vercel/
+# Next.js rewrites it on every dev and build run
+next-env.d.ts
 
 # Godot 4: the editor cache is rebuilt from the project files
 .godot/
-.import/
 *.translation
 apps/blockbro/export/
+# The run verifier build, copied in by CI before a server deploy (docs/VERIFY.md)
+apps/server/verifier/
 apps/website/public/play/
 
-# Godot export presets can hold signing keys; commit a copy with secrets stripped instead
-apps/blockbro/export_credentials.cfg
+apps/blockbro/android/
 
 # Environment and secrets
 .env
@@ -51,3 +53,12 @@ Thumbs.db
 logs/
 playwright-report/
 test-results/
+
+# Third-party Godot addons, installed at pinned commits by apps/blockbro/scripts/addons.mjs
+apps/blockbro/addons/gut/
+
+# The original art and audio, copied in from the PRIVATE repository madtsuki/blockbro-assets by
+# apps/blockbro/scripts/private-assets.mjs, and the website's pictures from them, copied in by
+# apps/website/scripts/copy-art.mjs. Never commit them (docs/PRIVATE_ASSETS.md).
+apps/blockbro/assets/private/
+apps/website/public/art/
