@@ -161,6 +161,7 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | MCP server for the agent CLI (stdio; client config in §5) | `pnpm -s mcp` | 7 |
 | Run verifier: export it, then judge a run log ([docs/VERIFY.md](docs/VERIFY.md)) | `pnpm --filter @blockbro/game export:verifier`; `godot --headless --path apps/blockbro -- --verify <log> --level <id> --exit <n> --ticks <n>` | 7 |
 | Web export, serve it, browser determinism check | `pnpm --filter @blockbro/game export:web`, `… serve:web`, `… spike:web` | 1 |
+| Desktop builds ([docs/DESKTOP.md](docs/DESKTOP.md)) | `pnpm --filter @blockbro/game export:windows`, `… export:macos`, `… export:linux` | 8 |
 | Convert the Unity levels ([tools/unity-level-converter](tools/unity-level-converter/README.md)) | `pnpm --filter @blockbro/unity-level-converter convert -- --unity <BlockBro-old> --out apps/blockbro` | 3 |
 | Build the shared packages (the server and tests import their `dist/`) | `pnpm build` | 4 |
 | Copy the game's level graph into the API contracts | `pnpm --filter @blockbro/contracts sync-levels` | 4 |

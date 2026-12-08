@@ -164,6 +164,39 @@ jobs:
             echo "| Firefox | ${FIREFOX:-not run} |"
             echo "| WebKit | ${WEBKIT:-not run} |"
           } >> "$GITHUB_STEP_SUMMARY"
+      # Desktop builds (docs/DESKTOP.md): Windows, macOS and Linux from the same templates. The Linux
+      # build boots headless to the main menu; all three are kept for a week as the run's artifacts,
+      # so a pull request can be tried on a desktop.
+      - name: Export the desktop builds
+        id: desktop
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        run: |
+          pnpm --filter @blockbro/game export:windows
+          pnpm --filter @blockbro/game export:macos
+          pnpm --filter @blockbro/game export:linux
+          out=apps/blockbro/export
+          {
+            echo "### Desktop builds"
+            echo "| Build | Size |"
+            echo "| --- | --- |"
+            for file in "$out/windows/BlockBro.exe" "$out/macos/BlockBro.zip" "$out/linux/BlockBro.x86_64"; do
+              echo "| $(basename "$file") | $(( $(stat -c%s "$file") / 1048576 )) MiB |"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          timeout 120 "$out/linux/BlockBro.x86_64" --headless --quit-after 300 > "$RUNNER_TEMP/boot.txt" 2>&1
+          cat "$RUNNER_TEMP/boot.txt"
+          if grep -E "SCRIPT ERROR|Parse Error|^ERROR:|USER ERROR" "$RUNNER_TEMP/boot.txt"; then exit 1; fi
+      - name: Keep the desktop builds
+        if: ${{ !cancelled() && steps.desktop.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blockbro-desktop-${{ github.sha }}
+          path: |
+            apps/blockbro/export/windows/
+            apps/blockbro/export/macos/
+            apps/blockbro/export/linux/
+          retention-days: 7
+          if-no-files-found: error
       # The run verifier for apps/server (docs/VERIFY.md): export it, then replay the native log
       # with it twice (a cold start, then a warm one). Sizes and times go in the job summary.
       - name: Export and time the run verifier

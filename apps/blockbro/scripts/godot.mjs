@@ -4,11 +4,12 @@
 // Headless Godot 4.4-4.7 can exit 0 after a script error, so the exit code alone is not trusted
 // (docs/standards/GODOT.md, "Tools"). Output lines matching ERROR_PATTERNS fail the run.
 //
-// Usage: node scripts/godot.mjs <import|test|check-sim|cli|export-web|export-verifier|run> [-- args]
+// Usage: node scripts/godot.mjs <import|test|check-sim|cli|run|export-...> [-- args]
 // The Godot binary comes from $GODOT_BIN, else `godot` on PATH.
 //
-// export-web with $BLOCKBRO_GAME_API_URL set bakes that server URL into the build
-// (`blockbro/api/base_url`), for hosts that do not forward /api to the server, such as itch.io.
+// The export-* commands build a preset of export_presets.cfg into export/ (EXPORTS below). With
+// $BLOCKBRO_GAME_API_URL set, the player builds call that server (`blockbro/api/base_url`): for
+// hosts that do not forward /api to the server, such as itch.io, and for desktop builds.
 // project.godot is put back afterwards.
 
 import { spawn } from "node:child_process";
@@ -18,11 +19,17 @@ import { fileURLToPath } from "node:url";
 
 const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const godotBin = process.env.GODOT_BIN || "godot";
-// The web export goes to export/web/ inside the project; export/.gdignore keeps Godot from
-// importing its own build output.
-const webOut = resolve(projectDir, "export/web/index.html");
-// The run verifier for apps/server (docs/VERIFY.md): a headless Linux build and its .pck.
-const verifierOut = resolve(projectDir, "export/verifier/blockbro-verifier.x86_64");
+// Builds go to export/ inside the project; export/.gdignore keeps Godot from importing them.
+// `player`: a build players run, which may have the server URL baked in.
+const EXPORTS = {
+  "export-web": { preset: "Web", out: "export/web/index.html", player: true },
+  // The run verifier for apps/server (docs/VERIFY.md): a headless Linux build and its .pck.
+  "export-verifier": { preset: "Verifier", out: "export/verifier/blockbro-verifier.x86_64", player: false },
+  // Desktop builds (docs/DESKTOP.md).
+  "export-windows": { preset: "Windows Desktop", out: "export/windows/BlockBro.exe", player: true },
+  "export-macos": { preset: "macOS", out: "export/macos/BlockBro.zip", player: true },
+  "export-linux": { preset: "Linux", out: "export/linux/BlockBro.x86_64", player: true },
+};
 
 const ERROR_PATTERNS = [/SCRIPT ERROR/, /Parse Error/, /^\s*ERROR:/, /USER ERROR/];
 
@@ -34,9 +41,10 @@ const commands = {
   test: ["--script", "res://addons/gut/gut_cmdln.gd", "-gexit", ...extra],
   "check-sim": ["--script", "res://tools/check_sim.gd"],
   cli: ["--script", "res://tools/cli.gd", "--", ...extra],
-  "export-web": ["--export-release", "Web", webOut],
-  "export-verifier": ["--export-release", "Verifier", verifierOut],
   run: [...extra],
+  ...Object.fromEntries(
+    Object.entries(EXPORTS).map(([name, { preset, out }]) => [name, ["--export-release", preset, resolve(projectDir, out)]]),
+  ),
 };
 
 if (!(command in commands)) {
@@ -46,13 +54,12 @@ if (!(command in commands)) {
 
 const projectFile = resolve(projectDir, "project.godot");
 let originalProject;
-if (command === "export-verifier") {
-  mkdirSync(dirname(verifierOut), { recursive: true });
+const build = EXPORTS[command];
+if (build !== undefined) {
+  mkdirSync(dirname(resolve(projectDir, build.out)), { recursive: true });
   writeFileSync(resolve(projectDir, "export/.gdignore"), "");
 }
-if (command === "export-web") {
-  mkdirSync(dirname(webOut), { recursive: true });
-  writeFileSync(resolve(projectDir, "export/.gdignore"), "");
+if (build?.player) {
   const apiUrl = process.env.BLOCKBRO_GAME_API_URL?.trim();
   if (apiUrl) {
     if (!/^https?:\/\/[^\s"]+$/.test(apiUrl)) {
@@ -66,7 +73,7 @@ if (command === "export-web") {
       process.exit(2);
     }
     writeFileSync(projectFile, originalProject.replace(setting, `api/base_url="${apiUrl.replace(/\/+$/, "")}"`));
-    console.log(`export-web: the build calls ${apiUrl}`);
+    console.log(`${command}: the build calls ${apiUrl}`);
   }
 }
 

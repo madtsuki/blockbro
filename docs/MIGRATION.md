@@ -166,6 +166,10 @@ Done when: a hand-edited run log with a faster time is rejected by the server.
 Desktop export presets (Windows, macOS, Linux), GodotSteam (GDExtension), Steam login linked to the
 player's account, achievements from events, a Steam depot upload job. Uses the existing Steam app.
 
+| PR | Contents |
+| --- | --- |
+| 8.1 `phase-8/desktop` | Export presets and `export:windows`, `export:macos`, `export:linux`; CI exports all three on every pull request, boots the Linux build headless and keeps the builds as artifacts ([DESKTOP.md](DESKTOP.md)) |
+
 Done when: a desktop build from CI runs through Steam with login and achievements.
 
 ## Phase 9: art and polish (Gate 3)
