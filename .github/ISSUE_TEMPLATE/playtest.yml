@@ -1,0 +1,31 @@
+name: Playtest notes
+description: Notes from a playtest session.
+labels: [playtest]
+body:
+  - type: input
+    id: build
+    attributes:
+      label: Build
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who played, on what
+      description: How many people, whether they had played before, and their device and controls. No names.
+  - type: textarea
+    id: levels
+    attributes:
+      label: Levels played and times
+  - type: textarea
+    id: notes
+    attributes:
+      label: What they did and said
+      description: Where they got stuck, what they tried, what they asked, whether they wanted another go.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Run logs with markers
+      description: Attach the logs of any moment worth replaying.

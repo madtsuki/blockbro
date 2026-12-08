@@ -1,0 +1,178 @@
+# BlockBro: Game Design Document
+
+One player, one block-filled level at a time. You carry blocks, throw them, stack them and stand on
+them to reach a key, then pick the door the key opens. Each door leads to a different next level, so
+every run through the world takes its own path to The End. Levels take ten seconds to a minute once
+solved; the clock runs from the first step, and the fastest runs go on the leaderboard.
+
+Genre references: precision puzzle platformers and block-pushing puzzle games, by principle. The
+theme, characters, names, art and levels are BlockBro's own.
+
+> **Status: draft for review.** This was written from the Unity version (`BlockBro-old`) at the
+> start of the rewrite. Everything marked *proposed* needs a decision before phase 1 ends
+> (docs/MIGRATION.md). Rules follow the madtsuki playbook; where BlockBro differs from its
+> Default, §0 says why.
+
+## 0. Game profile and technical shape
+
+| Question | Answer |
+| --- | --- |
+| Session length | A level run: 10–60 s once solved. An adventure run (Dawn to The End): about 10–20 minutes |
+| Players per simulation | 1 |
+| Hidden information matters? | No |
+| What outlives a session | Progression: XP and player level, best times, leaderboard places, adventure progress, unlocked characters. Options and key bindings on the device |
+| Who owns the sim (engine physics inside?) | Us. The sim is pure GDScript with integer maths; Godot physics is not used for gameplay *(proposed)* |
+| Join in progress | Not applicable |
+| Platforms and main controller | Web first (desktop and phone browsers), then desktop builds for Steam. Keyboard, gamepad and touch |
+| Business model | Open question: free on the web, paid on Steam, cosmetics only? See §14 |
+| Could children play it? | Maybe. No chat, no ads aimed at children, no paid random items |
+
+| Choice | Ours | Why (and what the Default would have been) |
+| --- | --- | --- |
+| Sync model | None | Single-player |
+| Record of truth | A level run is its input log (header + input changes), *proposed* | Same as the Default at the scale of one level. It makes leaderboard times verifiable, gives replays and ghosts for free, and turns every bug report into a test |
+| Replay / reproduction method | Input log + deterministic sim | The Unity version trusted a client timer, so times could be faked |
+| Bug-report bundle | The run log up to the report marker, with build, sim, tuning and level hashes | An agent replays it to the tick with the CLI |
+| Determinism level | Per level run, bit-identical on desktop and web, *proposed* | The Default is full cross-platform determinism; ours is the same within a level. Proven by the phase 1 spike before content work |
+| What persists, where | Device: options, bindings, chosen character. Server: account, runs, best times, XP, adventure progress | Server-held because leaderboards and cross-device play need it ([persistence](#13-persistence)) |
+| Retention for uploaded logs | Personal bests and leaderboard runs: while they stand. Other runs and reports: 90 days, *proposed* | Enough to reproduce reports; erasure by player id |
+
+## 1. Pillars *(proposed)*
+
+1. **Blocks are the toolkit.** Every obstacle is solved by carrying, throwing, stacking or weighing
+   down with blocks. Test: each level's solution replay uses blocks in a way the level teaches.
+2. **Easy to read, satisfying to master.** A first clear is a puzzle; the next fifty are a speedrun.
+   Test: playtesters replay a cleared level to beat their time without being asked.
+3. **Your path through the world.** Two or three doors per level, opened by matching keys, branch
+   the run. Test: two players' runs to The End differ.
+4. **Play in one click.** A link opens the game in a browser; keyboard, gamepad or touch.
+   Test: from link to moving the character in under 10 s on a mid phone.
+
+## 2. The player
+
+| Verb | Does |
+| --- | --- |
+| Move | Run left and right |
+| Jump | Jump; height depends on how long it is held *(proposed)* |
+| Act | Pick up the block or key in front; throw or drop what is carried; open a door with a carried key |
+
+Carrying changes the throw: running throws far and flat, jumping throws high, standing drops at the
+feet (Unity values in §7).
+
+## 3. Winning a level
+
+Carry a key into a door it opens and press Act. The level's time is the number of ticks from the
+first input to the door, at 60 ticks per second. The final level, The End, leads to the run's
+results screen.
+
+**Stalls.** A level can be made unwinnable (a key thrown into a pit). Restart is one button and
+costs only time; the timer keeps counting in an adventure run *(proposed)*.
+
+## 4. Systems
+
+From the Unity version; rules to be re-stated with tuning keys and events in phase 1.
+
+- **Blocks.** Solid boxes that fall, stack and do not rotate. Can be carried (one at a time),
+  thrown and stood on. Events: `block_picked`, `block_thrown`, `block_landed`.
+- **Keys and doors.** A key has a number (Unity: the first `true` in a list of bools); a door opens
+  for the key numbers it lists. Each level has up to three doors (`door1..door3`), each leading to a
+  different next level. Events: `key_picked`, `door_opened`, `level_cleared`.
+- **Buttons and gates.** A button pressed by a block or the player moves its gates 2.5 tiles in a
+  set direction; releasing it moves them back. Events: `button_down`, `button_up`, `gate_moved`.
+- **Portals.** Paired portals move the player to the twin portal (red/blue, green/pink). Events:
+  `portal_used`.
+- **Speed power-up (lolli).** For a few seconds, faster running and 1.5× jump; it respawns after a
+  delay. Events: `powerup_taken`, `powerup_ended`.
+- **Adventure run.** Starts at Dawn, follows the doors chosen, ends at The End. Total time and XP
+  are summed per run.
+- **XP and player level.** XP per level from base XP × difficulty × target time ÷ player time, with a
+  floor; player levels from a threshold table (`player-level.json` in the Unity API).
+- **Characters.** Cosmetic skins with the same hitbox: BlockBro (default), CapBro, Lumberjack, Monkey,
+  Violet, and Stevo (drawn, not yet wired up in Unity).
+- **Free roam.** A mode with no timer or XP, used for testing in Unity. Keep or drop *(open)*.
+
+Dropped from Unity: the request "obfuscation" in `Spaceship.cs` (replaced by server sessions and
+verified runs) and the developer key bindings keyed to machine ids.
+
+## 5. Levels
+
+The Unity world has 31 level scenes. 28 are in the door graph, Vortex is in the graph but no door
+leads to it, and Caves, Mistwood and Portalglade are not in the graph. Full list, object counts
+and links: docs/ASSETS.md and docs/MIGRATION.md.
+
+Level checks (phase 3): every level has a recorded solution that clears it through each of its
+doors; every key and door is reachable; no ledge needs a frame-exact jump.
+
+## 6. Controls
+
+Input mask *(proposed)*: `LEFT RIGHT UP DOWN JUMP ACT REPORT`, one bit each. Pause and restart are
+outside the sim. UP and DOWN are reserved for aiming throws and dropping through platforms.
+
+| Device | Mapping |
+| --- | --- |
+| Keyboard | Arrows or A/D, Space or W to jump, E or J to act, R restart, Esc pause |
+| Gamepad | Stick or D-pad, A jump, X act, Y restart, Start pause |
+| Touch | Left and right buttons on the left thumb, Jump and Act on the right thumb |
+
+Forgiveness *(proposed, from the playbook's feel page)*: coyote time, jump buffer, variable jump
+height, apex hang and corner correction, each a tuning key. The Unity version had none of these.
+
+## 7. Tuning
+
+All numbers will live in `apps/blockbro/data/tuning.json`. The Unity values, kept as a starting
+reference (Unity units and forces, 50 Hz physics):
+
+| Thing | Unity value |
+| --- | --- |
+| Player: mass, gravity scale, linear drag | 5, 9, 7 |
+| Player: move speed, speed with lolli | 17, 20 |
+| Player: jump force | 220 (×1.5 with lolli) |
+| Throw while running (x, y) | 150, 150 |
+| Throw while jumping (x, y) | 65, 20 |
+| Block: mass, linear drag, rotation | 15, 0.5, frozen |
+| Gate travel | 2.5 units |
+
+Target times per level live with the level data; the Unity values were placeholders (most are
+10,000 ms).
+
+## 8. Bots
+
+A puzzle platformer has no opponents, so "bots are players" takes this form:
+
+- **Solution replays**: a recorded human run per level and per door. They are the golden tests and
+  the proof that each level can be cleared.
+- **Fuzzer**: random inputs for thousands of runs; passes when nothing throws, no value leaves its
+  range and no entity leaves the level bounds.
+- **Planner** *(later)*: a search over block positions to find solutions and estimate par times.
+
+## 9. Audio and feel
+
+The Unity version had three sounds (music, jump, running). The rewrite starts from the event list:
+every event in §4 gets a sound and a visual (docs/AUDIO.md, phase 5).
+
+## 9b. Options and accessibility
+
+Master, music and effects volume; key and button remapping; reduced motion; screen shake slider;
+text size; colour-blind-safe key and door colours with a shape or number on each. Saved on the
+device, never in a run log.
+
+## 9c. Teaching
+
+Dawn teaches walk, jump, pick up and throw by layout, with no text walls. A first-time player gets
+one tip per new verb, on the screen where it matters.
+
+## 10. Milestones
+
+See docs/MIGRATION.md.
+
+## 13. Persistence
+
+Server-held, versioned in `packages/db` migrations: players, runs (with logs), best times,
+adventure progress, XP and stats. Device-held: options, bindings, chosen character, an offline
+queue of runs to upload.
+
+## 14. Distribution and money *(open)*
+
+Web first, on the BlockBro website and itch.io; Steam later from the same project. Business model,
+store choice and the pitch are decided at Gate 1 with the playbook's distribution, marketing and
+monetization pages.

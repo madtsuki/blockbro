@@ -7,7 +7,7 @@ BlockBro started as a Unity game. This repository is its rewrite in **Godot 4**,
 browser first and on desktop later.
 
 > **Status:** the rewrite is starting. Nothing is playable here yet. The plan lives in
-> [docs/MIGRATION.md](docs/MIGRATION.md) once it lands.
+> `docs/MIGRATION.md`.
 
 ## Layout
 

@@ -1,0 +1,50 @@
+---
+description: Rules for the Fastify API on Vercel and the shared database package
+globs: "apps/server/**,packages/db/**,packages/contracts/**"
+alwaysApply: false
+paths:
+  - "apps/server/**"
+  - "packages/db/**"
+  - "packages/contracts/**"
+---
+
+# Server
+
+`apps/server` is a Fastify app deployed to Vercel as one function on Fluid compute. The same
+`src/server.ts` entry point runs locally. Postgres is Neon in production (pooled connection
+string) and Docker locally; Drizzle owns the schema in `packages/db`.
+
+## Requests and responses
+
+- Every route parses its body, query and params with a Zod schema from `packages/contracts`. The
+  Godot client's DTOs mirror the same contracts; change both in one pull request.
+- The HTTP status is the truth. Never answer 200 with `status: 404` in the body. Not found is 404,
+  a bad body is 400, a missing or bad token is 401, someone else's resource is 404 (not 403, so ids
+  cannot be probed), a conflict is 409. 500 only for bugs.
+- Numbers travel as JSON numbers, never as locale-formatted strings. (The Unity client sent
+  `float.ToString()`, which writes `12345,6` on a German PC.)
+- REST-style paths and verbs (`POST /runs`, `GET /leaderboards/:level`), versioned under `/v1`.
+
+## Ownership and trust
+
+- Every query that reads or writes a player's data filters by the authenticated player id, on
+  every table it touches, including parent rows looked up by id. (The Unity-era API looked up
+  sessions by id alone, so any player could write to another player's session.)
+- The client is not trusted with results. A run's time and completion come from the server
+  replaying its input log, or are marked unverified (docs/MIGRATION.md, phase 7).
+- Rate-limit writes per player and per IP.
+- CORS: the website's own build calls the same origin. Other hosts of the web build (itch.io) are
+  allowed by an explicit origin list in env, never `*` with credentials.
+
+## Database
+
+- Schema changes are Drizzle migrations in `packages/db/migrations`, generated, reviewed and
+  committed. Never `drizzle-kit push` against a shared database.
+- Times are integer milliseconds or ticks; XP is an integer. No floats for money-like values.
+- Soft delete (`deleted_at`) only where a player can restore something; otherwise delete.
+
+## Secrets and config
+
+- Config is read and validated once in `src/env.ts`. Nothing else reads `process.env`.
+- `.env.example` lists every variable with a safe placeholder. Real values live in Vercel and in
+  local `.env` files that are never committed.

@@ -11,13 +11,11 @@ coverage/
 
 # Godot 4: the editor cache is rebuilt from the project files
 .godot/
-.import/
 *.translation
 apps/blockbro/export/
 apps/website/public/play/
 
-# Godot export presets can hold signing keys; commit a copy with secrets stripped instead
-apps/blockbro/export_credentials.cfg
+apps/blockbro/android/
 
 # Environment and secrets
 .env
