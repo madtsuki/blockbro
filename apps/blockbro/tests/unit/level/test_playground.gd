@@ -38,41 +38,51 @@ func test_the_playground_uses_every_mechanic() -> void:
 
 
 func test_a_bot_clears_the_playground() -> void:
-	var at_block := func() -> bool: return _right() >= 118 * PX
+	var at_block := func() -> bool:
+		return _right() >= 118 * PX
 	if not _until(RIGHT, at_block, 200, "walk to the block"):
 		return
 	_step(RIGHT | ACT)
 	assert_eq(_state.player.carrying, BLOCK, "picked up the block")
-	var at_button := func() -> bool: return _right() >= 236 * PX
+	var at_button := func() -> bool:
+		return _right() >= 236 * PX
 	if not _until(RIGHT, at_button, 200, "carry it to the button"):
 		return
-	var stopped := func() -> bool: return _state.player.vx == 0
+	var stopped := func() -> bool:
+		return _state.player.vx == 0
 	if not _until(0, stopped, 60, "stop"):
 		return
 	_step(ACT)
 	assert_eq(_state.player.carrying, -1, "set the block down")
 	assert_true(_state.buttons_down[0], "the block is on the button")
-	var open := func() -> bool: return _state.gate_y[0] <= -96 * PX
+	var open := func() -> bool:
+		return _state.gate_y[0] <= -96 * PX
 	if not _until(0, open, 200, "wait for the gate"):
 		return
-	var past_block := func() -> bool: return _state.player.x >= 290 * PX
+	var past_block := func() -> bool:
+		return _state.player.x >= 290 * PX
 	if not _until(RIGHT | JUMP, past_block, 200, "jump the block"):
 		return
-	var through := func() -> bool: return _seen.has(SimEvent.PORTAL_USED)
+	var through := func() -> bool:
+		return _seen.has(SimEvent.PORTAL_USED)
 	if not _until(RIGHT, through, 200, "go under the gate and through the portal"):
 		return
-	var boosted := func() -> bool: return _state.player.boost_ticks > 0
+	var boosted := func() -> bool:
+		return _state.player.boost_ticks > 0
 	if not _until(RIGHT, boosted, 120, "take the power-up"):
 		return
-	var run_up := func() -> bool: return _right() >= 690 * PX
+	var run_up := func() -> bool:
+		return _right() >= 690 * PX
 	if not _until(RIGHT, run_up, 60, "run at the ledge"):
 		return
-	var on_ledge := func() -> bool: return _state.player.on_ground and _feet() <= 96 * PX
+	var on_ledge := func() -> bool:
+		return _state.player.on_ground and _feet() <= 96 * PX
 	if not _until(RIGHT | JUMP, on_ledge, 150, "boosted jump onto the ledge"):
 		return
 	if not _pick_key():
 		return
-	var at_door := func() -> bool: return _right() >= 1192 * PX
+	var at_door := func() -> bool:
+		return _right() >= 1192 * PX
 	if not _until(RIGHT, at_door, 300, "carry the key to the door"):
 		return
 	_step(RIGHT | ACT)
