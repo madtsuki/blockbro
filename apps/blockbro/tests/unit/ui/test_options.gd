@@ -13,7 +13,9 @@ func before_each() -> void:
 	for field: String in ["path", "master_volume", "music_volume", "shake", "reduced_motion"]:
 		_saved[field] = Settings.get(field)
 	_saved["text_size"] = Settings.text_size
+	_saved["tips_seen"] = Settings.tips_seen
 	Settings.path = TEST_SETTINGS
+	Settings.tips_seen = PackedStringArray([Tips.MOVE])
 	_screen = OptionsScreen.new()
 	_screen.bindings_path = TEST_BINDINGS
 	add_child_autofree(_screen)
@@ -91,3 +93,10 @@ func test_every_key_number_has_a_shape() -> void:
 		assert_gte(points.size(), 3, "key %d" % number)
 		assert_does_not_have(seen, points, "key %d has its own shape" % number)
 		seen.append(points)
+
+
+func test_tips_can_show_again() -> void:
+	assert_false(_screen.tips_button.disabled)
+	_screen.tips_button.pressed.emit()
+	assert_true(Settings.tips_seen.is_empty())
+	assert_true(_screen.tips_button.disabled)

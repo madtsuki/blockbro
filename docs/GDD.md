@@ -223,7 +223,21 @@ device, never in a run log.
 ## 9c. Teaching
 
 Dawn teaches walk, jump, pick up and throw by layout, with no text walls. A first-time player gets
-one tip per new verb, on the screen where it matters.
+one tip per new verb, on the screen where it matters (`src/flow/tips.gd`), one at a time under the
+run clock:
+
+| Verb | Shows when | Goes when |
+| --- | --- | --- |
+| Walk | A level starts | The player has walked two tiles |
+| Jump | Walking is learnt | The player jumps |
+| Pick up | A block is within three tiles across and two up or down, hands empty | Anything is picked up |
+| Throw | A block is in hand | Anything is thrown or dropped |
+| Use a key | A key is in hand | A door is tried, opened or refused |
+
+Tips name the player's own controls (remapped keys, the gamepad, or the on-screen buttons on touch
+screens). A verb done before its tip shows counts as learnt, so players who know the game see
+little. An ignored tip hides after 10 seconds and rests for 30 before it shows again. Learnt verbs
+are kept on the device; Options → Controls → "Show tips again" forgets them.
 
 ## 10. Milestones
 

@@ -19,6 +19,8 @@ var play: Play
 var hud: RunHud
 ## Shown while the game is paused, or null.
 var pause_menu: PauseMenu
+## The tips for the level being played, or null.
+var tips: Tips
 
 var _level_name := ""
 var _next_pending := false
@@ -150,7 +152,21 @@ func _play_level() -> void:
 	play.character = Characters.by_id(Settings.character)
 	play.replay_after_clear = false
 	play.cleared.connect(_on_cleared)
+	tips = Tips.new(Settings.tips_seen)
+	play.stepped.connect(_on_stepped)
+	hud.show_tip("")
 	_show(play)
+
+
+func _on_stepped(events: Array[SimEvent]) -> void:
+	if tips == null or play == null or hud == null:
+		return
+	var learnt := tips.seen.size()
+	if tips.step(play.recorder.state, events):
+		hud.show_tip(Tips.text(tips.showing))
+	if tips.seen.size() != learnt:
+		Settings.tips_seen = tips.seen
+		Settings.save()
 
 
 func _on_cleared(exit: int, ticks: int) -> void:
@@ -201,6 +217,7 @@ func _leave_run() -> void:
 	_next_pending = false
 	run = null
 	play = null
+	tips = null
 	if hud != null:
 		remove_child(hud)
 		hud.queue_free()

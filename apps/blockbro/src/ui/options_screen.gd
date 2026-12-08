@@ -16,6 +16,7 @@ var reduced_motion_button := CheckButton.new()
 ## Action to the button showing (and changing) its controls.
 var control_buttons: Dictionary[StringName, Button] = { }
 var reset_button: Button
+var tips_button: Button
 var back_button: Button
 ## Tests point this at their own file.
 var bindings_path := BindingsFile.DEFAULT_PATH
@@ -97,6 +98,12 @@ func reset_controls() -> void:
 	_save_controls()
 
 
+## Forgets the verbs learnt, so every tip shows again.
+func show_tips_again() -> void:
+	Settings.tips_seen = PackedStringArray()
+	tips_button.disabled = true
+
+
 ## Saves the settings and goes back.
 func leave() -> void:
 	waiting = &""
@@ -147,6 +154,9 @@ func _controls_tab() -> Control:
 		control_buttons[action] = change
 	reset_button = UiKit.button("Reset controls", reset_controls)
 	column.add_child(reset_button)
+	tips_button = UiKit.button("Show tips again", show_tips_again)
+	tips_button.disabled = Settings.tips_seen.is_empty()
+	column.add_child(tips_button)
 	return scroll
 
 

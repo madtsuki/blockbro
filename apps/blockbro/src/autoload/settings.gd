@@ -22,6 +22,8 @@ const TEXT_SIZES: Array[int] = [100, 125, 150]
 var path := PATH
 var character := Characters.DEFAULT
 var xp := 0
+## Verbs the player has learnt, so their tips do not show again (Tips).
+var tips_seen: PackedStringArray = []
 var master_volume := 100
 var music_volume := 80
 var effects_volume := 100
@@ -45,6 +47,8 @@ func read() -> void:
 	var chosen := str(file.get_value(PLAYER, "character", Characters.DEFAULT))
 	character = chosen if Characters.has(chosen) else Characters.DEFAULT
 	xp = _int(file, PLAYER, "xp", 0, 1 << 40)
+	var tips: Variant = file.get_value(PLAYER, "tips_seen", PackedStringArray())
+	tips_seen = tips if typeof(tips) == TYPE_PACKED_STRING_ARRAY else PackedStringArray()
 	master_volume = _int(file, AUDIO, "master_volume", master_volume, 100)
 	music_volume = _int(file, AUDIO, "music_volume", music_volume, 100)
 	effects_volume = _int(file, AUDIO, "effects_volume", effects_volume, 100)
@@ -58,6 +62,7 @@ func save() -> void:
 	var file := ConfigFile.new()
 	file.set_value(PLAYER, "character", character)
 	file.set_value(PLAYER, "xp", xp)
+	file.set_value(PLAYER, "tips_seen", tips_seen)
 	for bus: StringName in BUSES:
 		var field: String = BUSES[bus]
 		file.set_value(AUDIO, field, get(field))

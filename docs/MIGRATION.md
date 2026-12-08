@@ -132,7 +132,7 @@ and are created by hand following the runbook. The scripted client runs in-proce
 | 5.3 `phase-5/net` | The `Api` autoload: typed API client, offline run queue (sent in order, closes refused or left runs), leaderboard and profile screens (rename, recovery code) |
 | 5.4 `phase-5/options` | Volume buses, control remapping, reduced motion, shake, text size, colour-blind-safe keys and doors |
 | 5.5 `phase-5/audio` | Event → sound table (`docs/AUDIO.md`), buses, sound effects made in code by a small synth (the `Sfx` autoload) until D4 is answered |
-| 5.6 `phase-5/teaching` | Dawn as the tutorial, one tip per new verb |
+| 5.6 `phase-5/teaching` | Dawn as the tutorial, one tip per new verb (walk, jump, pick up, throw, use a key) naming the player's own controls, learnt verbs kept on the device |
 
 Done when: a new player can open the web export, play from Dawn to The End, see their times and XP,
 and find themselves on a leaderboard.

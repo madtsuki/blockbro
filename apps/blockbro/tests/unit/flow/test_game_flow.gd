@@ -11,6 +11,7 @@ var _saved_path := ""
 var _saved_character := ""
 var _saved_xp := 0
 var _saved_queue: RunQueue
+var _saved_tips: PackedStringArray = []
 
 
 func before_each() -> void:
@@ -20,6 +21,8 @@ func before_each() -> void:
 	Settings.path = TEST_SETTINGS
 	Settings.character = Characters.DEFAULT
 	Settings.xp = 0
+	_saved_tips = Settings.tips_seen
+	Settings.tips_seen = PackedStringArray()
 	_saved_queue = Api.queue
 	Api.queue = RunQueue.new(TEST_QUEUE)
 	Game.graph = _rooms()
@@ -31,6 +34,7 @@ func after_each() -> void:
 	Settings.path = _saved_path
 	Settings.character = _saved_character
 	Settings.xp = _saved_xp
+	Settings.tips_seen = _saved_tips
 	Api.queue = _saved_queue
 	for path: String in [TEST_SETTINGS, TEST_QUEUE]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -90,6 +94,20 @@ func test_the_menu_opens_the_leaderboards_and_profile() -> void:
 	boards.back_pressed.emit()
 	(Game.screen as MainMenu).profile_pressed.emit()
 	assert_true(Game.screen is ProfileScreen)
+
+
+func test_a_first_run_shows_the_first_tip() -> void:
+	Game.start_adventure()
+	Game.play.tick(0)
+	assert_true(Game.hud.tip_label.visible)
+	assert_string_contains(Game.hud.tip_label.text, "Walk with")
+
+
+func test_learnt_verbs_show_no_tips() -> void:
+	Settings.tips_seen = PackedStringArray(Tips.ORDER)
+	Game.start_adventure()
+	Game.play.tick(0)
+	assert_false(Game.hud.tip_label.visible)
 
 
 func test_advancing_twice_moves_on_once() -> void:

@@ -8,6 +8,8 @@ extends Node2D
 
 ## A key opened a door: the run is over.
 signal cleared(exit: int, ticks: int)
+## After every tick, with that tick's events.
+signal stepped(events: Array[SimEvent])
 
 ## Pixels on screen per level pixel.
 const ZOOM := 2.0
@@ -157,6 +159,7 @@ func tick(mask: int) -> void:
 				_show_cleared(exit, ticks)
 	overlay.show_state(recorder)
 	_hitboxes.show_state(recorder.sim, recorder.state)
+	stepped.emit(events)
 
 
 ## Throws the camera up to `strength` pixels (scaled by the shake option); it settles by itself.
