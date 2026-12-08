@@ -139,6 +139,7 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | GDScript tests (GUT) and replays | `pnpm --filter @blockbro/game test` | 1 |
 | Agent CLI | `pnpm -s game:cli <verb>` (`help` lists verbs) | 1 |
 | Web export, serve it, browser determinism check | `pnpm --filter @blockbro/game export:web`, `… serve:web`, `… spike:web` | 1 |
+| Convert the Unity levels ([tools/unity-level-converter](tools/unity-level-converter/README.md)) | `pnpm --filter @blockbro/unity-level-converter convert -- --unity <BlockBro-old> --out apps/blockbro` | 3 |
 | Server locally | `pnpm --filter @blockbro/server dev` | 4 |
 | Brand tokens: regenerate the CSS, the game's `data/brand.json` and font | `pnpm --filter @blockbro/brand generate` | 5 |
 | Website locally (with the web build) | `pnpm --filter @blockbro/website dev` | 6 |
