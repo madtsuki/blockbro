@@ -56,7 +56,7 @@ browser?
 | PR | Contents |
 | --- | --- |
 | 1.1 `phase-1/project` | `apps/blockbro` Godot project: `project.godot` (Compatibility renderer, 60 Hz physics ticks, pixel-art defaults, typed-GDScript warnings as errors), `package.json` wrapping Godot, GUT and the formatter for Turborepo (each wrapper fails on `ERROR:` in the log, not only the exit code), an empty main scene. CI: Godot 4.7.2 via setup-godot, import, format check, lint, tests |
-| 1.2 `phase-1/sim-core` | `src/sim/`: fixed-point helpers, `SimState`, `Tuning` from `data/tuning.json`, tile collision, a player that walks and jumps, `hash()`, events. `tools/check-sim.gd` bans engine APIs in `src/sim/` (rules in `.agents/rules/sim.md`). Unit tests |
+| 1.2 `phase-1/sim-core` | `src/sim/`: fixed-point helpers, `SimState`, `Tuning` from `data/tuning.json`, tile collision, a player that walks and jumps, `hash()`, events. `tools/check_sim.gd` bans engine APIs in `src/sim/` (rules in `.agents/rules/sim.md`). Unit tests |
 | 1.3 `phase-1/run-log` | Run log writer and reader (AGENTS.md §4), `replay`, and the agent CLI: `level new`, `step`, `observe` (JSON, ASCII), `act`, `replay load/seek/diff` |
 | 1.4 `phase-1/determinism-spike` | Web export preset (single-threaded), a test page that replays a log in the browser and prints hashes, a Playwright check that they match the native headless run over 10,000 ticks of random input |
 

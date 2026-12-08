@@ -10,6 +10,7 @@
     "format:check": "node scripts/format.mjs --check",
     "lint": "node scripts/format.mjs --lint",
     "test": "node scripts/godot.mjs test",
+    "check:sim": "node scripts/godot.mjs check-sim",
     "cli": "node scripts/godot.mjs cli"
   }
 }

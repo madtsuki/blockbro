@@ -37,7 +37,9 @@ depend on that.
 | `load()` / `preload()` of scenes or textures, file or network I/O | Hidden inputs | Everything arrives through `SimWorld`, tuning and the mask |
 | Iterating an untyped `Dictionary` whose insertion order depends on runtime history | Order must be the same on every run | Typed arrays sorted by id |
 
-`tools/check-sim.gd` (phase 1) fails CI when a banned identifier appears under `src/sim/`.
+`tools/check_sim.gd` fails CI when a banned identifier or a float literal appears under `src/sim/`
+(`pnpm --filter @blockbro/game check:sim`). It cannot see unordered Dictionary iteration; review
+does.
 
 ## Numbers
 

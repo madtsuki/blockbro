@@ -4,7 +4,7 @@
 // Headless Godot 4.4-4.7 can exit 0 after a script error, so the exit code alone is not trusted
 // (docs/standards/GODOT.md, "Tools"). Output lines matching ERROR_PATTERNS fail the run.
 //
-// Usage: node scripts/godot.mjs <import|test|cli|run> [-- extra args]
+// Usage: node scripts/godot.mjs <import|test|check-sim|cli|run> [-- extra args]
 // The Godot binary comes from $GODOT_BIN, else `godot` on PATH.
 
 import { spawn } from "node:child_process";
@@ -22,6 +22,7 @@ const extra = rest[0] === "--" ? rest.slice(1) : rest;
 const commands = {
   import: ["--import"],
   test: ["--script", "res://addons/gut/gut_cmdln.gd", "-gexit", ...extra],
+  "check-sim": ["--script", "res://tools/check_sim.gd"],
   cli: ["--script", "res://tools/cli.gd", "--", ...extra],
   run: [...extra],
 };

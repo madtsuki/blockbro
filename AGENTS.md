@@ -64,7 +64,7 @@ apps/
     levels/            one scene per level
     data/              tuning.json, levels.json (graph, target times)
     assets/            art, audio, fonts; a LICENSE.md in every folder
-    tools/             cli.gd (agent verbs), check-sim.gd, level tools
+    tools/             cli.gd (agent verbs), check_sim.gd, level tools
     tests/             unit/, replays/ (solution and regression run logs)
   server/              Fastify API (package @blockbro/server)
   website/             Next.js site (package @blockbro/website)
@@ -129,6 +129,7 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | Game setup (Godot 4.7.2, formatter, addons) | [apps/blockbro/README.md](apps/blockbro/README.md) | 1 |
 | Open the game in the editor | `godot --editor --path apps/blockbro` | 1 |
 | GDScript format and lint (GDQuest GDScript-formatter) | `pnpm --filter @blockbro/game format`, `… lint` | 1 |
+| Sim guard: banned APIs in `src/sim/` | `pnpm --filter @blockbro/game check:sim` | 1 |
 | GDScript tests (GUT) and replays | `pnpm --filter @blockbro/game test` | 1 |
 | Agent CLI | `pnpm game:cli <verb>` | 1 |
 | Web export | `pnpm --filter @blockbro/game export:web` | 2 |

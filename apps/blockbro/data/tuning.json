@@ -1,0 +1,17 @@
+{
+  "_units": "Values are integers. *_px: pixels. *_ticks: ticks at 60 Hz. *_pct: percent. Speeds: sub-pixels (1/256 px) per tick. Accelerations and gravity: sub-pixels per tick per tick. See src/sim/tuning.gd.",
+  "player_width_px": 20,
+  "player_height_px": 28,
+  "run_max_speed": 768,
+  "run_accel": 64,
+  "run_decel": 96,
+  "run_turn_accel": 128,
+  "air_accel": 48,
+  "air_decel": 24,
+  "gravity": 64,
+  "max_fall_speed": 2048,
+  "jump_speed": 1620,
+  "jump_cut_pct": 50,
+  "coyote_ticks": 6,
+  "jump_buffer_ticks": 6
+}

@@ -72,6 +72,9 @@ costs only time; the timer keeps counting in an adventure run *(proposed)*.
 
 From the Unity version; rules to be re-stated with tuning keys and events in phase 1.
 
+- **Player.** Runs, jumps and falls on the tile grid; falling out of the bottom of a level puts
+  the player back at the spawn *(proposed: or restarts the level)*. Events: `player_jumped`,
+  `player_landed`, `player_fell`.
 - **Blocks.** Solid boxes that fall, stack and do not rotate. Can be carried (one at a time),
   thrown and stood on. Events: `block_picked`, `block_thrown`, `block_landed`.
 - **Keys and doors.** A key has a number (Unity: the first `true` in a list of bools); a door opens
@@ -114,13 +117,16 @@ outside the sim. UP and DOWN are reserved for aiming throws and dropping through
 | Gamepad | Stick or D-pad, A jump, X act, Y restart, Start pause |
 | Touch | Left and right buttons on the left thumb, Jump and Act on the right thumb |
 
-Forgiveness *(proposed, from the playbook's feel page)*: coyote time, jump buffer, variable jump
-height, apex hang and corner correction, each a tuning key. The Unity version had none of these.
+Forgiveness, from the playbook's feel page, each a tuning key: coyote time, jump buffer and
+variable jump height (in the sim since phase 1.2); apex hang and corner correction *(proposed)*.
+The Unity version had none of these.
 
 ## 7. Tuning
 
-All numbers will live in `apps/blockbro/data/tuning.json`. The Unity values, kept as a starting
-reference (Unity units and forces, 50 Hz physics):
+All numbers live in `apps/blockbro/data/tuning.json`, in sim units (pixels, sub-pixels per tick,
+ticks); `src/sim/tuning.gd` lists the keys and their ranges. The phase 1 values are placeholders
+until the feel pass in phase 2. The Unity values, kept as a reference (Unity units and forces,
+50 Hz physics):
 
 | Thing | Unity value |
 | --- | --- |

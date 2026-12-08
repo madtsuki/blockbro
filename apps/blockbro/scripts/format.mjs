@@ -16,7 +16,7 @@ const formatter = process.env.GDSCRIPT_FORMATTER || "gdscript-formatter";
 const mode = process.argv[2] ?? "--write";
 
 // Folders with our GDScript. addons/ holds third-party code and is never formatted or linted.
-const targets = ["src", "tests"];
+const targets = ["src", "tests", "tools"];
 const exclude = ["-x", "addons"];
 
 let args;

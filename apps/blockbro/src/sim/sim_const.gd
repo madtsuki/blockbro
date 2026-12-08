@@ -1,0 +1,22 @@
+class_name SimConst
+## Fixed numbers of the simulation. A change here alters results: bump VERSION and re-record the
+## replays (.agents/rules/sim.md, "Changing the sim").
+
+## Bumped whenever the same inputs would give different results. Written into every run log header.
+const VERSION := 1
+const TICKS_PER_SECOND := 60
+## Sub-pixel units per pixel. Positions and velocities are integers in these units.
+const SUBPIXEL := 256
+const TILE_PX := 32
+## One tile in sub-pixels.
+const TILE := TILE_PX * SUBPIXEL
+
+## Input mask bits, one per control (docs/GDD.md, "Controls").
+const LEFT := 1
+const RIGHT := 2
+const UP := 4
+const DOWN := 8
+const JUMP := 16
+const ACT := 32
+const REPORT := 64
+const ALL_INPUTS := LEFT | RIGHT | UP | DOWN | JUMP | ACT | REPORT
