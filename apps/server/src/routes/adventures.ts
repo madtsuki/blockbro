@@ -42,8 +42,8 @@ async function adventureWithRuns(me: PlayerScope, adventure: AdventureRow) {
 
 /**
  * Adventure runs (GDD §4): start one at the level graph's start, upload each cleared level with
- * its run log and the door taken, and the run follows the doors to the end. Level runs are stored
- * `unverified` until the server replays them (docs/MIGRATION.md phase 7).
+ * its run log and the door taken, and the run follows the doors to the end. The verifier replays
+ * each level run before it counts (docs/VERIFY.md); without one, runs are stored `unverified`.
  */
 export function adventureRoutes(app: FastifyInstance, { db, limiter, runLogMaxBytes, verifier }: RouteContext): void {
   addRoute(app, "startAdventure", async (request) => {
@@ -106,6 +106,9 @@ export function adventureRoutes(app: FastifyInstance, { db, limiter, runLogMaxBy
       header: checked.header,
       end: checked.end,
     });
+    if (verdict.status === "unverified" && verdict.reason !== undefined) {
+      request.log.warn({ levelId: upload.level, reason: verdict.reason }, "level run left unverified");
+    }
 
     const result = await me.transaction(async (scope) => {
       const adventure = assertUploadable(await scope.lockAdventure(adventureId), upload.level);

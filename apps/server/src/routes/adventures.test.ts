@@ -199,3 +199,25 @@ describe("the verifier seam", () => {
     }
   });
 });
+
+describe("a run the verifier could not judge", () => {
+  it("is stored unverified and still advances the adventure", async () => {
+    const verifier: RunVerifier = {
+      verify: () => Promise.resolve({ status: "unverified", reason: "the verifier failed: timed out" }),
+    };
+    const testApp = await createTestApp({ verifier });
+    try {
+      const guest = await createGuest(testApp.app);
+      const { id } = await startAdventure(testApp.app, guest);
+      const response = await upload(testApp.app, guest, id, levelRunUpload("dawn", 1, 812));
+      expect(response.statusCode, response.body).toBe(201);
+      const body = uploadLevelRunResponseSchema.parse(response.json());
+      expect(body.levelRun).toMatchObject({ status: "unverified" });
+      expect(body.adventure).toMatchObject({ currentLevel: "mirage", levelCount: 1 });
+      const [stored] = await testApp.db.select().from(levelRuns).where(eq(levelRuns.adventureId, id));
+      expect(stored).toMatchObject({ status: "unverified", rejectionReason: null });
+    } finally {
+      await testApp.close();
+    }
+  });
+});

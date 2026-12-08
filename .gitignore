@@ -15,6 +15,8 @@ next-env.d.ts
 .godot/
 *.translation
 apps/blockbro/export/
+# The run verifier build, copied in by CI before a server deploy (docs/VERIFY.md)
+apps/server/verifier/
 apps/website/public/play/
 
 apps/blockbro/android/

@@ -40,7 +40,10 @@ string) and Docker locally; Drizzle owns the schema in `packages/db`.
   player's data only through the `PlayerScope` that `authenticate` returns
   (`src/data/playerScope.ts`); a new query goes there, not in the route.
 - The client is not trusted with results. A run's time and completion come from the server
-  replaying its input log, or are marked unverified (docs/MIGRATION.md, phase 7).
+  replaying its input log in the game's verifier build (`src/runs/godotVerifier.ts`,
+  docs/VERIFY.md), or are marked unverified. Only the build's verdict on the run may reject it; a
+  fault of ours (no build, a crash, a timeout, a run from another build) leaves it unverified and
+  logs why.
 - Rate-limit writes per player and per IP: every endpoint `ENDPOINTS` marks `rateLimited` has a
   rule in `RATE_LIMITS` (`src/http/rateLimit.ts`; the compiler checks), taken after
   authentication.

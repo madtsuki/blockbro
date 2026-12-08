@@ -1,8 +1,10 @@
 # Deploying
 
-The server and the website are two Vercel projects from this repository. The server deploys from
-Git; the website is built by GitHub Actions, which can run Godot to export the game, and sent to
-Vercel prebuilt ([the website](#the-website), below).
+The server and the website are two Vercel projects from this repository. Vercel's build machines
+cannot run Godot, so production for both is built by GitHub Actions and sent to Vercel prebuilt:
+the server with the game's run verifier ([production server](#production-server-with-the-run-verifier)),
+the website with the web export ([the website](#the-website)). The server's pull request previews
+still deploy from Git, without the verifier.
 
 `apps/server` runs on Vercel as one function on Fluid compute, with Postgres on Neon. This page is
 the runbook: the one-time setup is done by hand under the project's own accounts (nothing in the
@@ -68,14 +70,44 @@ Previews sit behind Vercel's Deployment Protection. To smoke-test one from a ter
 
 ## Every deploy
 
-A pull request gets a preview; a merge to `main` deploys production. The build, from
-`vercel.json`:
+A pull request gets a preview from Vercel's Git integration; a merge to `main` deploys production
+from GitHub Actions (below). Either way the build, from `vercel.json`:
 
 1. `pnpm install --frozen-lockfile` at the repo root.
 2. `pnpm turbo run build --filter=@blockbro/server`: the shared packages and the server.
 3. `pnpm --filter @blockbro/db migrate`: applies `packages/db/migrations` over the direct
    connection. A production build without a database URL fails; a preview without one skips.
-4. Vercel bundles `src/server.ts` into the function.
+4. Vercel bundles `src/server.ts` into the function, with `verifier/` when CI put it there.
+
+## Production server, with the run verifier
+
+The server replays each uploaded level run in the game's verifier build before it counts
+([VERIFY.md](VERIFY.md)). The `server` job in
+[deploy-website.yml](../.github/workflows/deploy-website.yml), on every push to `main` or by hand,
+exports that build into `apps/server/verifier/`, checks it starts, then runs `vercel pull`,
+`vercel build --prod` (the steps above, migrations included) and `vercel deploy --prebuilt --prod`.
+Vercel's Git deployments of `main` are off for the server (`git.deploymentEnabled` in
+[apps/server/vercel.json](../apps/server/vercel.json)), so production comes only from this job.
+
+One-time setup, by hand, after the Vercel steps above:
+
+1. GitHub → **Settings → Secrets and variables → Actions**: the variable `VERCEL_SERVER_PROJECT_ID`
+   (the server project's ID, under its Settings → General), next to the `VERCEL_TOKEN` secret and
+   the `VERCEL_ORG_ID` variable the website uses. Until all three are set, the job says so and
+   stops without failing, and production is not deployed.
+2. `vercel pull` must be able to read `DATABASE_URL_UNPOOLED` (or `DATABASE_URL`) for Production
+   for the migrations to run in CI: do not mark them **Sensitive**, since Vercel never hands
+   sensitive values back out.
+3. After the first deploy, check the function's log for `Run verifier: …` at start, and upload one
+   run (the smoke test below): it should be stored `verified` or `unverified` with a reason, never
+   fail the upload. Then set `RUN_VERIFIER` = `on` for Production, so a deploy that lost the build
+   refuses to start instead of quietly verifying nothing.
+
+| Variable | Value |
+| --- | --- |
+| `RUN_VERIFIER` | `auto` (default): use the build when it is there; `on`: refuse to start without it; `off`: store runs unverified |
+| `RUN_VERIFIER_TIMEOUT_MS` | Optional; default 30000. A replay that takes longer leaves the run unverified |
+| `RUN_VERIFIER_PATH` | Optional; only when the build is somewhere other than `verifier/` beside the server |
 
 Migrations run before the new code takes traffic, and the previous deployment keeps running
 against the new schema until then (and again after a rollback). So a migration must leave the

@@ -38,6 +38,15 @@ const envSchema = z.object({
   /** Turns on POST /v1/auth/steam. Without it that route does not exist. */
   STEAM_WEB_API_KEY: z.string().min(1).optional(),
   STEAM_APP_ID: wholeNumber(1, 999_999_999).default(STEAM_APP_ID),
+  /**
+   * The game's verifier build (docs/VERIFY.md): `on` needs it, `off` stores every run unverified,
+   * `auto` uses it when the deployment has it.
+   */
+  RUN_VERIFIER: z.enum(["auto", "on", "off"]).default("auto"),
+  /** Where the build is, when not in `verifier/` beside the server. Its `.pck` is beside it. */
+  RUN_VERIFIER_PATH: z.string().min(1).optional(),
+  /** How long one replay may take before the run is left unverified, in milliseconds. */
+  RUN_VERIFIER_TIMEOUT_MS: wholeNumber(100, 120_000).default(30_000),
 });
 
 export type Env = z.infer<typeof envSchema>;

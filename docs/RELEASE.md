@@ -11,7 +11,8 @@ website setup is in [DEPLOY.md](DEPLOY.md).
    copies `@blockbro/game`'s version into `project.godot` (`pnpm version-packages`), which the title
    screen, the pause menu and every run log show.
 3. Merging **Version packages** is the release. That push to `main` deploys:
-   - the server, from Vercel's Git integration (DEPLOY.md);
+   - the server with the run verifier, from the `server` job of
+     [deploy-website.yml](../.github/workflows/deploy-website.yml) (DEPLOY.md, VERIFY.md);
    - the website with the new web export, from [deploy-website.yml](../.github/workflows/deploy-website.yml);
    - the same export to itch.io, from that workflow's `itch` job.
 
@@ -75,6 +76,7 @@ Skipped for Gate 2, with reasons:
 
 - **Accounts beyond guests** (Better Auth, linking to Steam): guests with recovery codes are
   enough to play and to be on the boards (D6).
-- **Verified times**: leaderboards show unverified times until phase 7 replays them on the server.
+- **Verified times**: until the production server runs the verifier ([VERIFY.md](VERIFY.md)),
+  leaderboards show times marked unverified.
 - **Analytics**: none, by design (privacy page). Playtests are watched by hand instead.
 - **Music**: none yet (D4, [AUDIO.md](AUDIO.md)).

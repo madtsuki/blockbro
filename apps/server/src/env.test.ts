@@ -17,6 +17,8 @@ describe("parseEnv", () => {
       CORS_ALLOWED_ORIGINS: [],
       RUN_LOG_MAX_BYTES: 1024 * 1024,
       STEAM_APP_ID: 2506350,
+      RUN_VERIFIER: "auto",
+      RUN_VERIFIER_TIMEOUT_MS: 30_000,
     });
     expect(parseEnv({ DATABASE_URL: "postgresql://user:pass@ep-x-pooler.neon.tech/neondb?sslmode=require" }).DATABASE_URL).toMatch(
       /^postgresql:/,
@@ -28,6 +30,16 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ DATABASE_URL: dsn })).toThrow(/postgres:\/\/ URL/);
     expect(() => parseEnv({ DATABASE_URL: "https://example.com" })).toThrow(ZodError);
     expect(() => parseEnv({})).toThrow(ZodError);
+  });
+
+  it("reads the run verifier settings", () => {
+    expect(parseEnv({ ...URL_ENV, RUN_VERIFIER: "on", RUN_VERIFIER_PATH: "v/b.x86_64", RUN_VERIFIER_TIMEOUT_MS: "5000" })).toMatchObject({
+      RUN_VERIFIER: "on",
+      RUN_VERIFIER_PATH: "v/b.x86_64",
+      RUN_VERIFIER_TIMEOUT_MS: 5000,
+    });
+    expect(() => parseEnv({ ...URL_ENV, RUN_VERIFIER: "yes" })).toThrow(ZodError);
+    expect(() => parseEnv({ ...URL_ENV, RUN_VERIFIER_TIMEOUT_MS: "50" })).toThrow(ZodError);
   });
 
   it("reads PORT as a number and treats empty values as unset", () => {

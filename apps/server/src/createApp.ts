@@ -22,7 +22,7 @@ export interface AppOptions {
   readonly corsAllowedOrigins?: readonly string[];
   /** Turns on POST /v1/auth/steam. */
   readonly steam?: SteamOptions;
-  /** Judges uploaded level runs; until phase 7 every run is stored unverified. */
+  /** Judges uploaded level runs (docs/VERIFY.md); without one every run is stored unverified. */
   readonly verifier?: RunVerifier;
   readonly rateLimits?: RateLimitTable;
 }
