@@ -135,23 +135,22 @@ jobs:
       - name: Show the website page when its smoke test fails
         if: failure()
         run: cat apps/website/test-results/*/error-context.md || true
-      # The spike in Firefox and WebKit (iPhones run WebKit; docs/DECISION.md). They report in the
-      # job summary without failing the job until they have passed here; then they join Chromium.
+      # The spike in WebKit (iPhones run WebKit) and Firefox (docs/DECISION.md). WebKit passed and is
+      # required like Chromium. Headless Firefox has no WebGL here, so it runs headed under Xvfb
+      # and reports in the job summary without failing the job until it has passed.
       - name: Install Firefox and WebKit
         id: browsers
         if: ${{ !cancelled() && steps.export.outcome == 'success' }}
-        continue-on-error: true
         run: pnpm --filter @blockbro/game exec playwright install --with-deps firefox webkit
+      - name: Determinism spike in WebKit
+        id: webkit
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: pnpm --filter @blockbro/game spike:web --project=webkit
       - name: Determinism spike in Firefox
         id: firefox
         if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
         continue-on-error: true
-        run: pnpm --filter @blockbro/game spike:web --project=firefox
-      - name: Determinism spike in WebKit
-        id: webkit
-        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
-        continue-on-error: true
-        run: pnpm --filter @blockbro/game spike:web --project=webkit
+        run: xvfb-run --auto-servernum pnpm --filter @blockbro/game spike:web --project=firefox --headed
       - name: Report the other browsers
         if: ${{ !cancelled() }}
         env:
