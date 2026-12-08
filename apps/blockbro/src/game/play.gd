@@ -133,6 +133,7 @@ func restart() -> void:
 func tick(mask: int) -> void:
 	var events := recorder.step(mask)
 	_sync()
+	Sfx.on_events(events)
 	for event: SimEvent in events:
 		match event.type:
 			SimEvent.PORTAL_USED:

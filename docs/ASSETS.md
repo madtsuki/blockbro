@@ -100,7 +100,8 @@ Until then the website draws code placeholders for BlockBro, the key, the closed
 | `running.flac` | 1.9 MB | Running loop | Same; trim to a short loop |
 | `AudioMixer.mixer` | | Master volume | Godot audio buses: Master, Music, Effects, UI |
 
-Everything else in docs/GDD.md §4 has no sound yet; the event list drives new sounds (phase 5).
+None of these are ported yet. Every sim event in docs/GDD.md §4 has a sound effect the game makes
+in code (phase 5.5, [AUDIO.md](AUDIO.md)); the UI bus was folded into Effects.
 
 ## Levels
 

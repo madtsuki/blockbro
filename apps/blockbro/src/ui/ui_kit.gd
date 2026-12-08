@@ -47,6 +47,7 @@ static func label(text: String) -> Label:
 static func button(text: String, action: Callable) -> Button:
 	var pressed := Button.new()
 	pressed.text = text
+	pressed.pressed.connect(Sfx.play.bind("press"))
 	pressed.pressed.connect(action)
 	return pressed
 

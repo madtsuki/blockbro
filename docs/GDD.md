@@ -197,7 +197,10 @@ A puzzle platformer has no opponents, so "bots are players" takes this form:
 ## 9. Audio and feel
 
 The Unity version had three sounds (music, jump, running). The rewrite starts from the event list:
-every event in §4 gets a sound and a visual (docs/AUDIO.md, phase 5).
+every event in §4 gets a sound and a visual. Sounds are short chiptune-like effects the game makes
+itself, so they stay light on the web and carry no licence questions; landings are louder when hard,
+doors and clears play rising arpeggios, and a refused door buzzes low. The table is
+[AUDIO.md](AUDIO.md). Music comes later.
 
 ## 9b. Options and accessibility
 

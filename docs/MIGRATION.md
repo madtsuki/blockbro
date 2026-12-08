@@ -32,7 +32,7 @@ ticked here and written into the GDD.
 | D1 | Gameplay physics: our own deterministic integer sim, or Godot physics bodies | **Decided 2026-12-07: our own sim.** Blocks never rotate in Unity (rotation was frozen), so axis-aligned boxes on a tile grid are enough. It gives verifiable leaderboard times, replays, ghosts and headless tests. Godot physics would feel closer to Unity on day one but cannot replay the same run on another machine | Phase 1 |
 | D2 | Level art while ours is drawn | Start with a CC0 tileset as a stopgap so levels can be ported and played; replace with our own tileset (from `tileset_bricks.psd`) and backgrounds in phase 9 | Phase 3 |
 | D3 | Licence for our own art and whether layered sources are public | Our art under CC BY-SA 4.0 or "all rights reserved, free to use in BlockBro forks"; pick one. Keep PSD sources private unless there is a reason to share them | Phase 2 (first committed art) |
-| D4 | Where the Unity music and sound effects came from | Find the source and licence; if unknown, replace them | Phase 5 |
+| D4 | Where the Unity music and sound effects came from | Find the source and licence; if unknown, replace them. Until then (5.5) the game makes its own sound effects in code ([AUDIO.md](AUDIO.md)) and has no music, so nothing waits on this | Phase 5 |
 | D5 | Which levels ship | Port all 31 layouts as data (the converter makes it cheap), then curate: fix the four not reachable from Dawn, and cut or rework what playtests say | Phase 3 |
 | D6 | Web login | **Decided 2026-12-07 (4.4): guest accounts first.** `POST /v1/players` returns a bearer token and a recovery code, both stored only as SHA-256; the code restores the account on another device, since the token can be lost with browser storage, especially inside itch.io's iframe. Steam login on desktop when the server has a key. Real accounts with Better Auth like Kensai, and linking a guest to Steam, once the website has account pages | Phase 4 |
 | D7 | GDScript test and format tools | **GUT** for tests (plain GDScript, headless on 4.7) and the **GDQuest GDScript-formatter** for format and lint (gdtoolkit has stalled). Reasons in [standards/GODOT.md](standards/GODOT.md#tools) | Phase 1 |
@@ -131,7 +131,7 @@ and are created by hand following the runbook. The scripted client runs in-proce
 | 5.2 `phase-5/flow` | Autoloads (`Game`, `Settings`; `Api` comes with 5.3), main menu, character select, adventure run (door → next level), pause menu with build version, restart, results screen with XP bar |
 | 5.3 `phase-5/net` | The `Api` autoload: typed API client, offline run queue (sent in order, closes refused or left runs), leaderboard and profile screens (rename, recovery code) |
 | 5.4 `phase-5/options` | Volume buses, control remapping, reduced motion, shake, text size, colour-blind-safe keys and doors |
-| 5.5 `phase-5/audio` | Event → sound table (`docs/AUDIO.md`), buses, the ported or replaced sounds (D4) |
+| 5.5 `phase-5/audio` | Event → sound table (`docs/AUDIO.md`), buses, sound effects made in code by a small synth (the `Sfx` autoload) until D4 is answered |
 | 5.6 `phase-5/teaching` | Dawn as the tutorial, one tip per new verb |
 
 Done when: a new player can open the web export, play from Dawn to The End, see their times and XP,
