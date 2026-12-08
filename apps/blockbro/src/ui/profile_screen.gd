@@ -123,9 +123,9 @@ static func stats_text(stats: Variant) -> String:
 		return ""
 	var values: Dictionary = stats
 	var lines: PackedStringArray = []
-	var finished := ProfileScreen._whole(values.get("adventuresCompleted"))
+	var finished := _whole(values.get("adventuresCompleted"))
 	lines.append("Adventures finished: %d" % finished)
-	lines.append("Levels cleared: %d" % ProfileScreen._whole(values.get("levelsCleared")))
+	lines.append("Levels cleared: %d" % _whole(values.get("levelsCleared")))
 	var best: Variant = values.get("bestAdventureTicks")
 	if typeof(best) == TYPE_INT:
 		lines.append("Best adventure: %s" % UiKit.clock(best))
