@@ -24,6 +24,9 @@ const RANGES := {
 	"jump_cut_pct": [0, 100],
 	"coyote_ticks": [0, SimConst.TICKS_PER_SECOND],
 	"jump_buffer_ticks": [0, SimConst.TICKS_PER_SECOND],
+	"apex_hang_speed": [0, SPEED_LIMIT],
+	"apex_gravity_pct": [1, 100],
+	"corner_correction_px": [0, SimConst.TILE_PX >> 1],
 	"pickup_reach_px": [0, SimConst.TILE_PX * 2],
 	"throw_run_min_speed": [0, SPEED_LIMIT],
 	"throw_run_vx": [0, SPEED_LIMIT],
@@ -53,6 +56,9 @@ var jump_speed: int
 var jump_cut_pct: int
 var coyote_ticks: int
 var jump_buffer_ticks: int
+var apex_hang_speed: int
+var apex_gravity_pct: int
+var corner_correction_px: int
 var pickup_reach_px: int
 var throw_run_min_speed: int
 var throw_run_vx: int

@@ -136,8 +136,16 @@ outside the sim. UP and DOWN are reserved for aiming throws and dropping through
 | Gamepad | Stick or D-pad, A jump, X act, Y restart, Start pause |
 | Touch | Left and right buttons on the left thumb, Jump and Act on the right thumb |
 
-Forgiveness, from the playbook's feel page, each a tuning key: coyote time, jump buffer and
-variable jump height (in the sim since phase 1.2); apex hang and corner correction *(proposed)*.
+Forgiveness, from the playbook's feel page, each a tuning key with a test pinning it:
+
+| Feel | Does | Keys |
+| --- | --- | --- |
+| Coyote time | A jump still works for a few ticks after walking off a ledge | `coyote_ticks` |
+| Jump buffer | A jump pressed just before landing fires on landing | `jump_buffer_ticks` |
+| Variable jump height | Releasing Jump while rising cuts the jump short | `jump_cut_pct` |
+| Apex hang | Gravity is lighter near the top of a jump while Jump is held | `apex_hang_speed`, `apex_gravity_pct` |
+| Corner correction | A rising body that clips a ceiling corner by a few pixels slides past it | `corner_correction_px` |
+
 The Unity version had none of these.
 
 ## 7. Tuning
