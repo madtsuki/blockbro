@@ -5,7 +5,8 @@ extends Control
 ## `window.blockbroSpikeLog`, and leaves the result in `window.blockbroSpikeResult`
 ## (apps/blockbro/e2e/determinism.spec.ts).
 
-const WANTS_SPIKE_JS := "new URLSearchParams(window.location.search).has('spike')"
+# A string, not a boolean: the bridge hands a JS `true` back as the int 1.
+const WANTS_SPIKE_JS := "new URLSearchParams(window.location.search).has('spike') ? 'yes' : 'no'"
 const SPIKE_LOG_JS := "window.blockbroSpikeLog || ''"
 
 @onready var _version_label: Label = %VersionLabel
@@ -13,12 +14,7 @@ const SPIKE_LOG_JS := "window.blockbroSpikeLog || ''"
 
 func _ready() -> void:
 	_version_label.text = "BlockBro %s" % ProjectSettings.get_setting("application/config/version")
-	print("main ready on %s, web: %s" % [OS.get_name(), OS.has_feature("web")])
-	if not OS.has_feature("web"):
-		return
-	var wants_spike: Variant = JavaScriptBridge.eval(WANTS_SPIKE_JS, true)
-	print("spike requested: %s (%s)" % [wants_spike, type_string(typeof(wants_spike))])
-	if str(wants_spike) == "true":
+	if OS.has_feature("web") and str(JavaScriptBridge.eval(WANTS_SPIKE_JS, true)) == "yes":
 		_run_spike.call_deferred()
 
 
