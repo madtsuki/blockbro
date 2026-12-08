@@ -120,46 +120,6 @@ jobs:
           pnpm -s game:cli step --ticks 10000 --random 42 --log "$log" > "$RUNNER_TEMP/step.json"
           tail -n 1 "$log"
           echo "SPIKE_LOG=$log" >> "$GITHUB_ENV"
-      # The run verifier for apps/server (docs/VERIFY.md): export it, then replay the native log
-      # with it twice (a cold start, then a warm one). Sizes and times go in the job summary.
-      - name: Export and time the run verifier
-        id: verifier
-        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
-        run: |
-          pnpm --filter @blockbro/game export:verifier
-          dir=apps/blockbro/export/verifier
-          bin="$dir/blockbro-verifier.x86_64"
-          pck="$dir/blockbro-verifier.pck"
-          size() { echo "$(( $(stat -c%s "$1") / 1024 )) KiB raw, $(( $(gzip -9c "$1" | wc -c) / 1024 )) KiB gzipped"; }
-          run() {
-            start=$(date +%s%N)
-            "$bin" --headless -- --verify "$SPIKE_LOG" --level sandbox --exit 1 --ticks 10000 > "$RUNNER_TEMP/verifier.txt"
-            echo "$(( ($(date +%s%N) - start) / 1000000 )) ms"
-          }
-          cold=$(run)
-          warm=$(run)
-          verdict=$(grep '^verdict: ' "$RUNNER_TEMP/verifier.txt")
-          cat "$RUNNER_TEMP/verifier.txt"
-          {
-            echo "### Run verifier (docs/VERIFY.md)"
-            echo "| Measure | Value |"
-            echo "| --- | --- |"
-            echo "| Binary | $(size "$bin") |"
-            echo "| Pack | $(size "$pck") |"
-            echo "| Replay of 10000 ticks, cold | $cold |"
-            echo "| Replay of 10000 ticks, warm | $warm |"
-            echo "| Verdict | \`${verdict#verdict: }\` |"
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-          test -n "$verdict"
-      # The same build driven by the server's own code (apps/server/src/runs/godotVerifier.ts), as
-      # an upload would be: the random walk does not clear the level, so the verdict is a rejection.
-      - name: The server runs the verifier build
-        if: ${{ !cancelled() && steps.verifier.outcome == 'success' }}
-        run: |
-          pnpm turbo run build --filter=@blockbro/server
-          bin="$PWD/apps/blockbro/export/verifier/blockbro-verifier.x86_64"
-          pnpm -s --filter @blockbro/server verify-run "$bin" "$SPIKE_LOG" sandbox 1 10000 | tee "$RUNNER_TEMP/server-verdict.json"
-          grep -q '"status":"rejected"' "$RUNNER_TEMP/server-verdict.json"
       - run: pnpm --filter @blockbro/game exec playwright install --with-deps chromium
       - run: pnpm --filter @blockbro/game spike:web --project=chromium
       - name: Show the page when the spike fails
@@ -204,3 +164,43 @@ jobs:
             echo "| Firefox | ${FIREFOX:-not run} |"
             echo "| WebKit | ${WEBKIT:-not run} |"
           } >> "$GITHUB_STEP_SUMMARY"
+      # The run verifier for apps/server (docs/VERIFY.md): export it, then replay the native log
+      # with it twice (a cold start, then a warm one). Sizes and times go in the job summary.
+      - name: Export and time the run verifier
+        id: verifier
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        run: |
+          pnpm --filter @blockbro/game export:verifier
+          dir=apps/blockbro/export/verifier
+          bin="$dir/blockbro-verifier.x86_64"
+          pck="$dir/blockbro-verifier.pck"
+          size() { echo "$(( $(stat -c%s "$1") / 1024 )) KiB raw, $(( $(gzip -9c "$1" | wc -c) / 1024 )) KiB gzipped"; }
+          run() {
+            start=$(date +%s%N)
+            "$bin" --headless -- --verify "$SPIKE_LOG" --level sandbox --exit 1 --ticks 10000 > "$RUNNER_TEMP/verifier.txt"
+            echo "$(( ($(date +%s%N) - start) / 1000000 )) ms"
+          }
+          cold=$(run)
+          warm=$(run)
+          verdict=$(grep '^verdict: ' "$RUNNER_TEMP/verifier.txt")
+          cat "$RUNNER_TEMP/verifier.txt"
+          {
+            echo "### Run verifier (docs/VERIFY.md)"
+            echo "| Measure | Value |"
+            echo "| --- | --- |"
+            echo "| Binary | $(size "$bin") |"
+            echo "| Pack | $(size "$pck") |"
+            echo "| Replay of 10000 ticks, cold | $cold |"
+            echo "| Replay of 10000 ticks, warm | $warm |"
+            echo "| Verdict | \`${verdict#verdict: }\` |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          test -n "$verdict"
+      # The same build driven by the server's own code (apps/server/src/runs/godotVerifier.ts), as
+      # an upload would be: the random walk does not clear the level, so the verdict is a rejection.
+      - name: The server runs the verifier build
+        if: ${{ !cancelled() && steps.verifier.outcome == 'success' }}
+        run: |
+          pnpm turbo run build --filter=@blockbro/server
+          bin="$PWD/apps/blockbro/export/verifier/blockbro-verifier.x86_64"
+          pnpm -s --filter @blockbro/server verify-run "$bin" "$SPIKE_LOG" sandbox 1 10000 | tee "$RUNNER_TEMP/server-verdict.json"
+          grep -q '"status":"rejected"' "$RUNNER_TEMP/server-verdict.json"

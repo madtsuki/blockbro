@@ -13,9 +13,10 @@ that replay runs and why.
 3. The server writes the log to a scratch folder and runs the game's **verifier build**:
 
    ```sh
-   blockbro-verifier.x86_64 --headless --main-pack blockbro-verifier.pck -- \
-     --verify run.ndjson --level dawn --exit 1 --ticks 812
+   blockbro-verifier.x86_64 --headless -- --verify run.ndjson --level dawn --exit 1 --ticks 812
    ```
+
+   It finds `blockbro-verifier.pck` beside itself: Godot's release builds refuse `--main-pack`.
 
 4. The build replays the inputs in its own sim (`RunVerification`, the same code the game plays
    with) and prints one line, `verdict: {json}`:

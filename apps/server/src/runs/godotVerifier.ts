@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
 import { constants, existsSync } from "node:fs";
-import { access, chmod, copyFile, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { access, chmod, copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, parse, resolve } from "node:path";
+import { basename, join, parse, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import type { RunToVerify, RunVerifier, Verdict } from "./verifier.js";
@@ -113,12 +113,12 @@ export function godotVerifier(options: GodotVerifierOptions): RunVerifier {
     async verify(toVerify: RunToVerify): Promise<Verdict> {
       let dir: string | undefined;
       try {
-        executable ??= runnable(options.binary, scratch);
+        executable ??= runnable(options.binary, options.pack, scratch);
         const binary = await executable;
         dir = await mkdtemp(join(scratch, "blockbro-verify-"));
         const logPath = join(dir, "run.ndjson");
         await writeFile(logPath, toVerify.log, "utf8");
-        const stdout = await run(binary, verifierArgs(options.pack, logPath, toVerify), {
+        const stdout = await run(binary, verifierArgs(logPath, toVerify), {
           env: scratchEnv(dir),
           timeoutMs: options.timeoutMs,
         });
@@ -135,12 +135,13 @@ export function godotVerifier(options: GodotVerifierOptions): RunVerifier {
   };
 }
 
-/** The command line of apps/blockbro/src/runlog/verify_command.gd. */
-export function verifierArgs(pack: string, logPath: string, run: RunToVerify): string[] {
+/**
+ * The command line of apps/blockbro/src/runlog/verify_command.gd. Godot's release builds refuse
+ * `--main-pack`, so the pack must sit beside the binary with the same name (`packFor`).
+ */
+export function verifierArgs(logPath: string, run: RunToVerify): string[] {
   return [
     "--headless",
-    "--main-pack",
-    pack,
     "--",
     "--verify",
     logPath,
@@ -194,17 +195,19 @@ export function readVerdict(stdout: string): Verdict {
 }
 
 /**
- * The binary, or a copy of it in `scratch` made executable when the deployment lost its
- * executable bit (the pack is passed with --main-pack, so it can stay where it is).
+ * The binary, or, when the deployment lost its executable bit, a copy in `scratch` made executable,
+ * with a copy of the pack beside it where Godot looks.
  */
-async function runnable(binary: string, scratch: string): Promise<string> {
+async function runnable(binary: string, pack: string, scratch: string): Promise<string> {
   try {
     await access(binary, constants.X_OK);
     return binary;
   } catch {
-    await access(binary, constants.R_OK);
-    const copy = join(scratch, "blockbro-verifier");
+    const dir = join(scratch, "blockbro-verifier");
+    await mkdir(dir, { recursive: true });
+    const copy = join(dir, basename(binary));
     await copyFile(binary, copy);
+    await copyFile(pack, packFor(copy));
     await chmod(copy, 0o755);
     return copy;
   }

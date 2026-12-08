@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getLevel, RUN_LOG_FORMAT, runLogEndSchema, runLogHeaderSchema } from "@blockbro/contracts";
@@ -113,8 +113,8 @@ describe("godotVerifier", () => {
     const [call] = calls;
     expect(call?.file).toBe(binary);
     expect(call?.log).toBe(LOG);
-    expect(call?.args).toEqual(verifierArgs(join(scratch, "blockbro-verifier.pck"), call?.logPath ?? "", runToVerify()));
-    expect(call?.args.slice(0, 4)).toEqual(["--headless", "--main-pack", join(scratch, "blockbro-verifier.pck"), "--"]);
+    expect(call?.args).toEqual(verifierArgs(call?.logPath ?? "", runToVerify()));
+    expect(call?.args.slice(0, 3)).toEqual(["--headless", "--", "--verify"]);
     expect(call?.args.slice(-6)).toEqual(["--level", "dawn", "--exit", "1", "--ticks", "812"]);
     expect(call?.options.timeoutMs).toBe(1234);
     const home = call?.options.env.HOME ?? "";
@@ -147,14 +147,17 @@ describe("godotVerifier", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it.skipIf(process.platform === "win32")("runs a copy when the build lost its executable bit", async () => {
-    await writeFile(binary, "#!/bin/sh\n", { mode: 0o644 });
+  // Root may run any file, so the copy cannot be seen when the tests run as root.
+  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)("runs a copy with its pack when the build lost its executable bit", async () => {
+    await chmod(binary, 0o644);
+    await writeFile(packFor(binary), "pack");
     const { run, calls } = fakeProcess('verdict: {"status":"verified","ticks":812}');
     const verifier = godotVerifier({ binary, pack: packFor(binary), timeoutMs: 1000, scratch, run });
     await expect(verifier.verify(runToVerify())).resolves.toEqual({ status: "verified" });
     const copy = calls[0]?.file ?? "";
-    expect(copy).toBe(join(scratch, "blockbro-verifier"));
+    expect(copy).toBe(join(scratch, "blockbro-verifier", "blockbro-verifier.x86_64"));
     expect((await stat(copy)).mode & 0o111).not.toBe(0);
+    expect(await readFile(packFor(copy), "utf8")).toBe("pack");
   });
 });
 
