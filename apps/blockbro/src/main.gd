@@ -13,12 +13,18 @@ const SPIKE_LOG_JS := "window.blockbroSpikeLog || ''"
 
 func _ready() -> void:
 	_version_label.text = "BlockBro %s" % ProjectSettings.get_setting("application/config/version")
-	if OS.has_feature("web") and JavaScriptBridge.eval(WANTS_SPIKE_JS, true) == true:
-		_run_spike()
+	print("main ready on %s, web: %s" % [OS.get_name(), OS.has_feature("web")])
+	if not OS.has_feature("web"):
+		return
+	var wants_spike: Variant = JavaScriptBridge.eval(WANTS_SPIKE_JS, true)
+	print("spike requested: %s (%s)" % [wants_spike, type_string(typeof(wants_spike))])
+	if str(wants_spike) == "true":
+		_run_spike.call_deferred()
 
 
 func _run_spike() -> void:
 	var text := str(JavaScriptBridge.eval(SPIKE_LOG_JS, true))
+	print("spike log: %d bytes" % text.length())
 	var result := DeterminismCheck.run(text)
 	var json := JSON.stringify(result)
 	print("determinism spike: ", json)
