@@ -140,6 +140,6 @@ shows `/api/v1/...` answered by the server once a level is cleared.
 - `rate_limits` keeps one row per endpoint and player or address. Delete rows idle for a day
   (`delete from rate_limits where updated_at < now() - interval '1 day'`) on a schedule, such as a
   Vercel cron route, once the table grows.
-- A domain for the API (`api.blockbro.madtsuki.com` or a rewrite from the website, D9) and the
-  website's origin in `CORS_ALLOWED_ORIGINS`, in phase 6.
+- The domain and itch.io's hosts in `CORS_ALLOWED_ORIGINS`: [RELEASE.md](RELEASE.md). The API
+  stays behind the website's `/api`, so it needs no domain of its own.
 - Vercel's Hobby plan is for non-commercial use; revisit with D8.

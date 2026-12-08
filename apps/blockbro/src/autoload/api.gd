@@ -5,8 +5,9 @@ extends Node
 ## token is kept on the device (`user://account.cfg`). Cleared levels wait in a RunQueue and are
 ## sent in order whenever the server can be reached, so playing offline loses nothing.
 ##
-## On the web the API is the page's own `/api` (the website forwards it to the server). Elsewhere it
-## is the `blockbro/api/base_url` project setting; empty means offline.
+## The API is the `blockbro/api/base_url` project setting. When it is empty, on the web the API is
+## the page's own `/api` (the website forwards it to the server); elsewhere the game is offline.
+## Builds for other web hosts, such as itch.io, set it when exporting (docs/RELEASE.md).
 
 signal player_changed
 ## Something was refused or dropped; the game goes on. Also printed.
@@ -50,9 +51,10 @@ func _ready() -> void:
 
 
 static func default_base_url() -> String:
-	if OS.has_feature("web"):
+	var setting := str(ProjectSettings.get_setting(URL_SETTING, "")).strip_edges()
+	if setting.is_empty() and OS.has_feature("web"):
 		return "%s/api" % JavaScriptBridge.eval("window.location.origin", true)
-	return str(ProjectSettings.get_setting(URL_SETTING, ""))
+	return setting.trim_suffix("/")
 
 
 func is_online() -> bool:

@@ -144,7 +144,7 @@ and find themselves on a leaderboard.
 | 6.1 `phase-6/website` | `apps/website` with Kensai's setup (Next.js, Tailwind CSS v4, shadcn/ui), tokens from `packages/brand`, landing page, credits and licences page, privacy page; the `/play` page with a click-to-play gate, `scripts/copy-game.mjs` copying the export into `public/play/`, its cache headers and `/api/*` rewritten to the server |
 | 6.2 `phase-6/play` | The deployed site ships the web export that CI builds (`deploy-website.yml`: Godot export, Vercel prebuilt deploy, previews per pull request); the determinism spike also runs in Firefox and WebKit (DECISION.md) |
 | 6.3 `phase-6/leaderboards` | Leaderboard pages (the adventure and each level, 50 to a page) and public player pages, read server-side from `BLOCKBRO_API_URL` and checked against the contracts |
-| 6.4 `phase-6/release` | Vercel production deploy, the domain (D9), an itch.io page fed by the same export, release workflow from changesets |
+| 6.4 `phase-6/release` | Vercel production deploy, the domain (D9), an itch.io page fed by the same export (server URL baked in, CORS), release workflow from changesets ([RELEASE.md](RELEASE.md), with the Gate 2 checklist) |
 
 Done when: the playbook's Gate 2 checklist passes for a single-player game, with skipped items
 written down.

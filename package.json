@@ -13,7 +13,8 @@
     "check:agents": "bash scripts/check-agent-files.sh",
     "check:links": "node scripts/check-links.mjs",
     "game:cli": "pnpm --silent --filter @blockbro/game cli",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "version-packages": "changeset version && node scripts/sync-game-version.mjs"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
