@@ -9,8 +9,10 @@
 //
 // The export-* commands build a preset of export_presets.cfg into export/ (EXPORTS below). With
 // $BLOCKBRO_GAME_API_URL set, the player builds call that server (`blockbro/api/base_url`): for
-// hosts that do not forward /api to the server, such as itch.io, and for desktop builds.
-// project.godot is put back afterwards.
+// hosts that do not forward /api to the server, such as itch.io, and for desktop builds. With
+// $BLOCKBRO_RELEASE_TEMPLATE set, the export uses that file as its release template, such as
+// GodotSteam's for Steam builds (docs/STEAM.md). project.godot and export_presets.cfg are put back
+// afterwards.
 
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -53,7 +55,9 @@ if (!(command in commands)) {
 }
 
 const projectFile = resolve(projectDir, "project.godot");
+const presetsFile = resolve(projectDir, "export_presets.cfg");
 let originalProject;
+let originalPresets;
 const build = EXPORTS[command];
 if (build !== undefined) {
   mkdirSync(dirname(resolve(projectDir, build.out)), { recursive: true });
@@ -74,6 +78,22 @@ if (build?.player) {
     }
     writeFileSync(projectFile, originalProject.replace(setting, `api/base_url="${apiUrl.replace(/\/+$/, "")}"`));
     console.log(`${command}: the build calls ${apiUrl}`);
+  }
+}
+
+if (build !== undefined) {
+  const template = process.env.BLOCKBRO_RELEASE_TEMPLATE?.trim();
+  if (template) {
+    const presets = readFileSync(presetsFile, "utf8");
+    const updated = setReleaseTemplate(presets, build.preset, resolve(template));
+    if (updated === undefined) {
+      console.error(`export_presets.cfg: preset "${build.preset}" has no custom_template/release line`);
+      restoreProject();
+      process.exit(2);
+    }
+    originalPresets = presets;
+    writeFileSync(presetsFile, updated);
+    console.log(`${command}: release template ${template}`);
   }
 }
 
@@ -115,6 +135,23 @@ function restoreProject() {
   if (originalProject !== undefined) {
     writeFileSync(projectFile, originalProject);
   }
+  if (originalPresets !== undefined) {
+    writeFileSync(presetsFile, originalPresets);
+  }
+}
+
+// `[preset.N.options]` of the preset named `preset`, with its release template set to `path`.
+function setReleaseTemplate(text, preset, path) {
+  const sections = text.split(/^(?=\[)/m);
+  const header = sections.find((section) => section.startsWith("[preset.") && section.includes(`\nname="${preset}"\n`));
+  const id = header?.match(/^\[preset\.(\d+)\]/)?.[1];
+  const index = sections.findIndex((section) => section.startsWith(`[preset.${id}.options]`));
+  const line = /^custom_template\/release=".*"$/m;
+  if (id === undefined || index < 0 || !line.test(sections[index])) {
+    return undefined;
+  }
+  sections[index] = sections[index].replace(line, `custom_template/release=${JSON.stringify(path)}`);
+  return sections.join("");
 }
 
 child.on("close", (code) => {

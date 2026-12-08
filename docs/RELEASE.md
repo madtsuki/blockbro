@@ -14,7 +14,9 @@ website setup is in [DEPLOY.md](DEPLOY.md).
    - the server with the run verifier, from the `server` job of
      [deploy-website.yml](../.github/workflows/deploy-website.yml) (DEPLOY.md, VERIFY.md);
    - the website with the new web export, from [deploy-website.yml](../.github/workflows/deploy-website.yml);
-   - the same export to itch.io, from that workflow's `itch` job.
+   - the same export to itch.io, from that workflow's `itch` job;
+   - the desktop builds to Steam's `beta` branch, from [steam.yml](../.github/workflows/steam.yml)
+     (STEAM.md).
 
 Pull requests opened with the workflow's own token do not start other workflows, so CI does not
 run on **Version packages** by itself. It only changes versions and changelogs; if a check is

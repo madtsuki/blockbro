@@ -18,9 +18,19 @@ add-on to compile and runs on any engine.
 | Templates | `godotsteam-g472-s165-gs424-templates.tar.xz` |
 | sha256 | `195f7af8ff81f66d174c6d8cadce6fc2063838ae907fbc6999696884f9995df9` |
 
-GodotSteam moved from GitHub to Codeberg; the 4.24 files on GitHub are a leftover the project means
-to remove, so take them from Codeberg and check the sha256 before use. The depot job (8.3) exports
-Steam builds with these templates.
+GodotSteam moved from GitHub to Codeberg, but the templates archive (293 MiB) is too big for
+Codeberg, so its 4.24 release links to the copy on
+[GitHub](https://github.com/GodotSteam/GodotSteam/releases/tag/v4.24), which GodotSteam calls
+temporary. The [steam workflow](#uploading-to-steam) keeps the archive in its cache once fetched;
+if GitHub's copy goes, set the `GODOTSTEAM_TEMPLATES_URL` variable to wherever it lives. The sha256
+is checked either way. The archive also carries the Steam API libraries that must ship beside the
+game (`steam_api64.dll`, `libsteam_api.so`; the macOS template has its own inside the app).
+
+To build one by hand, point an export at a GodotSteam template:
+
+```sh
+BLOCKBRO_RELEASE_TEMPLATE=<template file> pnpm --filter @blockbro/game export:linux
+```
 
 When the game starts, `steamInitEx(2506350, true)` starts Steam, with GodotSteam running Steam's
 callbacks every frame. Given the app id, GodotSteam sets Steam's app id itself, so no
@@ -73,9 +83,46 @@ The tests drive the autoload through a stand-in for the singleton
 CI job runs real Steam, so before release check by hand, with the Steam client signed in to an
 account that owns the game:
 
-1. Run a Steam build from the depot (or one exported with the GodotSteam templates). The log says
+1. Run a Steam build from the `beta` branch (Steam → BlockBro → Properties → Betas). The log says
    nothing about Steam when it started; `steam: not running` means it did not.
 2. On a device with no account (delete the account file the game keeps in its user folder), the
    server log shows `POST /v1/auth/steam` answering 200, and the same Steam account gets the same
    player on every device.
 3. Clear the first level: **Out of Dawn** pops up in the Steam overlay.
+
+## Uploading to Steam
+
+[steam.yml](../.github/workflows/steam.yml) builds and uploads when a release lands (merging
+**Version packages** changes the game's `CHANGELOG.md`; RELEASE.md), and by hand from the Actions
+tab (**steam** → **Run workflow**). It:
+
+1. fetches GodotSteam's templates and checks their sha256;
+2. exports Windows, macOS and Linux with them, the Steam API library beside each binary;
+3. boots the Linux build headless: with no Steam client it must print `steam: not running`, which
+   shows GodotSteam is in the build and the game carries on without Steam;
+4. uploads the three depots with SteamCMD and sets the build live on the `beta` branch (by hand you
+   can choose `none`). Making a build the default for players stays a click in Steamworks
+   (SteamPipe → Builds).
+
+Without the settings below it stops after step 3, without failing, so the templates can be tried
+first; a pull request that changes the workflow also runs it up to step 3 and never uploads. To set it up, once:
+
+1. **A build account.** A Steam account used only for uploads, added in Steamworks → Users &
+   Permissions with only *Edit App Metadata* and *Publish App Changes To Steam* for BlockBro.
+2. **Its saved session.** On any computer, install
+   [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD), run
+   `steamcmd +login <build account> +quit`, and enter the password and the Steam Guard code. Then
+   encode `config/config.vdf` from SteamCMD's folder (`base64 -w0 config/config.vdf` on Linux,
+   `base64 -i config/config.vdf` on macOS). The session expires after a while of not being used, or
+   when the password changes; when the upload says it cannot sign in, do this step again.
+3. **GitHub** → Settings → Secrets and variables → Actions: secrets `STEAM_USERNAME` (the build
+   account) and `STEAM_CONFIG_VDF` (the encoded file); variables `STEAM_DEPOT_WINDOWS`,
+   `STEAM_DEPOT_MACOS` and `STEAM_DEPOT_LINUX` (Steamworks → SteamPipe → Depots: one depot per
+   system, each set to that operating system in its depot settings). The builds call the server at
+   `BLOCKBRO_PUBLIC_API_URL`, the variable the itch.io build already uses.
+4. **Steamworks.** SteamPipe → Builds needs a `beta` branch; Installation → General needs a launch
+   option per system: `BlockBro.exe` (Windows), `BlockBro.app` (macOS), `BlockBro.x86_64` (Linux).
+
+Not yet checked against the real archive or Steam: the archive's layout (the workflow finds each
+template by name and lists the archive's files when it cannot), and the upload itself. The first
+run by hand shows both.
