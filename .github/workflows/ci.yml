@@ -121,7 +121,7 @@ jobs:
           tail -n 1 "$log"
           echo "SPIKE_LOG=$log" >> "$GITHUB_ENV"
       - run: pnpm --filter @blockbro/game exec playwright install --with-deps chromium
-      - run: pnpm --filter @blockbro/game spike:web
+      - run: pnpm --filter @blockbro/game spike:web --project=chromium
       - name: Show the page when the spike fails
         if: failure()
         run: cat apps/blockbro/export/test-results/*/error-context.md || true
@@ -135,3 +135,33 @@ jobs:
       - name: Show the website page when its smoke test fails
         if: failure()
         run: cat apps/website/test-results/*/error-context.md || true
+      # The spike in Firefox and WebKit (iPhones run WebKit; docs/DECISION.md). They report in the
+      # job summary without failing the job until they have passed here; then they join Chromium.
+      - name: Install Firefox and WebKit
+        id: browsers
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        continue-on-error: true
+        run: pnpm --filter @blockbro/game exec playwright install --with-deps firefox webkit
+      - name: Determinism spike in Firefox
+        id: firefox
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        continue-on-error: true
+        run: pnpm --filter @blockbro/game spike:web --project=firefox
+      - name: Determinism spike in WebKit
+        id: webkit
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        continue-on-error: true
+        run: pnpm --filter @blockbro/game spike:web --project=webkit
+      - name: Report the other browsers
+        if: ${{ !cancelled() }}
+        env:
+          FIREFOX: ${{ steps.firefox.outcome }}
+          WEBKIT: ${{ steps.webkit.outcome }}
+        run: |
+          {
+            echo "### Determinism spike in other browsers"
+            echo "| Browser | Result |"
+            echo "| --- | --- |"
+            echo "| Firefox | ${FIREFOX:-not run} |"
+            echo "| WebKit | ${WEBKIT:-not run} |"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,4 +1,8 @@
-# Deploying the server
+# Deploying
+
+The server and the website are two Vercel projects from this repository. The server deploys from
+Git; the website is built by GitHub Actions, which can run Godot to export the game, and sent to
+Vercel prebuilt ([the website](#the-website), below).
 
 `apps/server` runs on Vercel as one function on Fluid compute, with Postgres on Neon. This page is
 the runbook: the one-time setup is done by hand under the project's own accounts (nothing in the
@@ -99,6 +103,37 @@ through the API.
   into a new branch first and compare before touching `main`.
 - **Logs:** the function's logs in Vercel, JSON from pino at `LOG_LEVEL`. Errors the server did
   not expect are logged with their stack and answered 500 without details.
+
+## The website
+
+`apps/website` serves the landing page and `/play`, with the game's web export copied into
+`public/play/`, and forwards `/api/*` to the server so the game calls its own origin.
+[deploy-website.yml](../.github/workflows/deploy-website.yml) exports the game with Godot, builds
+the site with the Vercel CLI and deploys it prebuilt: production on every push to `main`, a preview
+for each pull request from this repository, or by hand (**Run workflow**). Vercel's own Git
+deployments are off for this project (`git.deploymentEnabled` in
+[apps/website/vercel.json](../apps/website/vercel.json)), because Vercel's build machines cannot run
+Godot.
+
+One-time setup, by hand:
+
+1. **Vercel → Add New → Project**, import `madtsuki/blockbro` again, **Root Directory**
+   `apps/website`. The first Git build may fail or be skipped; later deploys come from Actions.
+2. **Environment variables** (Production and Preview):
+
+| Variable | Value |
+| --- | --- |
+| `BLOCKBRO_API_URL` | The server's URL, e.g. `https://<server-project>.vercel.app`. `/api/*` is forwarded there; unset, the game plays offline |
+| `ENABLE_EXPERIMENTAL_COREPACK` | `1`, as for the server |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Optional: the address the privacy page gives for requests |
+
+3. **A Vercel token:** Account Settings → Tokens, scoped to the team. In GitHub, **Settings →
+   Secrets and variables → Actions**: the secret `VERCEL_TOKEN`, and the variables `VERCEL_ORG_ID`
+   (the team's ID) and `VERCEL_WEBSITE_PROJECT_ID` (the website project's ID, under its Settings →
+   General). Until all three are set, the workflow says so and stops without failing.
+
+Check a deploy: open `/play`, press the gate, and see the title screen; the browser's network tab
+shows `/api/v1/...` answered by the server once a level is cleared.
 
 ## Follow-ups
 

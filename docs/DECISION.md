@@ -42,8 +42,9 @@ frame rates are a phase 6 check.
 ## What it does not cover yet
 
 - **One browser engine (Chromium).** The wasm file is the same in every browser and WebAssembly's
-  integer maths is fully specified, so the risk is low, but iPhones run WebKit. Phase 6.2 runs the
-  spike in Firefox and WebKit too.
+  integer maths is fully specified, so the risk is low, but iPhones run WebKit. Since phase 6.2 CI
+  also runs the spike in Firefox and WebKit and reports them in the `web-spike` job's summary,
+  without failing the job until each has passed there.
 - **One native platform (Linux x86_64).** Phase 8 runs the replay tests on the Windows and macOS
   builds it ships.
 - **Only the player exists.** Walking, jumping, falling and respawning are in the sim; blocks, keys,
