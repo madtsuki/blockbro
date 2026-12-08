@@ -101,8 +101,11 @@ jobs:
           chmod +x "$root/linux64/godotsteam.472.template.x86_64"
           tee -a "$GITHUB_ENV" < "$RUNNER_TEMP/godotsteam.env"
       - name: Export with GodotSteam
+        env:
+          BLOCKBRO_ASSETS_DEPLOY_KEY: ${{ secrets.BLOCKBRO_ASSETS_DEPLOY_KEY }}
         run: |
           pnpm --filter @blockbro/game addons
+          bash scripts/private-assets-ci.sh
           pnpm --filter @blockbro/game godot:import
           BLOCKBRO_RELEASE_TEMPLATE="$WINDOWS_TEMPLATE" pnpm --filter @blockbro/game export:windows
           BLOCKBRO_RELEASE_TEMPLATE="$MACOS_TEMPLATE" pnpm --filter @blockbro/game export:macos

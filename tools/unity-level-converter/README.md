@@ -18,6 +18,7 @@ pnpm --filter @blockbro/unity-level-converter convert -- --unity ../BlockBro-old
 | `--out <path>` | Where `levels/` and `data/` go: `apps/blockbro` |
 | `--check` | Write nothing; exit 1 if a file would change |
 | `--report <file>` | Also write what each conversion found: grid size, how far entities were settled, Unity collider sizes, backdrop cells, and everything dropped |
+| `--art <path>` | Also write each level's art to a checkout of the **private** repository madtsuki/blockbro-assets: `game/levels/<id>.json`, `game/sprites.json` and `game/textures.json` ([docs/PRIVATE_ASSETS.md](../../docs/PRIVATE_ASSETS.md)). Refuses a folder in this repository |
 
 Relative paths are from the folder the command runs in. The run prints one line per level and any
 warnings, and exits 1 when a level fails validation. Output is deterministic: two-space JSON,
@@ -98,5 +99,6 @@ in that order.
 | `src/scene.ts` | The GameObject hierarchy and world transforms |
 | `src/extract.ts` | Tiles, entities and backdrop in Unity units |
 | `src/level.ts` | Pixels, settling, padding and ordering |
+| `src/art.ts` | `--art`: each level's sprites and tiles in draw order, as transforms from sprite pixels to level pixels, and its sky |
 | `src/graph.ts` | `data/levels.json` |
 | `src/validate.ts` | The checks every level and the graph must pass |

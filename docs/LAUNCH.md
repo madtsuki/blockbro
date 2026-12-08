@@ -17,25 +17,26 @@ It found the same 487 used files under `Assets/` as [ASSETS.md](ASSETS.md), plus
 
 | Unity area | Used files | Status in the Godot game |
 | --- | ---: | --- |
-| Our characters (`BlockBroSprites/MainPlayer`, five skins) | 169 | **Waits on D3.** Drawn in code until then: each character has its own body colour and trim (`src/flow/characters.gd`); the frames and `SpriteFrames` come with the art licence |
-| Our key and door | 2 | **Waits on D3.** Drawn in code, with each key's shape and number (`src/game/key_mark.gd`) |
-| 2D Platformer Tileset: tiles, props, backgrounds, legacy player | 98 | Replaced: tiles drawn in code (`src/game/tiles_view.gd`); props and the legacy player dropped. Our tileset and backgrounds come with the art pass (D2) |
+| Our characters (`BlockBroSprites/MainPlayer`, five skins) | 169 | Ported privately ([PRIVATE_ASSETS.md](PRIVATE_ASSETS.md)): every skin's frames and animations. Builds without them draw each character in code (`src/flow/characters.gd`) |
+| Our key and door | 2 | Ported privately; each key and door keeps its key's shape (`src/game/key_mark.gd`) |
+| 2D Platformer Tileset: tiles, props, backgrounds, legacy player | 98 | Ported privately: each level's tiles, props, backdrops and the crate. Without them, tiles drawn in code (`src/game/tiles_view.gd`). The legacy player is dropped |
 | Simple UI Pack | 9 | Replaced by a Godot `Theme` from `packages/brand` (`src/ui/ui_kit.gd`) |
-| Toony Skies | 57 | Replaced by a plain backdrop colour; painted sky layers come with the art pass (D2) |
+| Toony Skies | 57 | Ported privately: each level's sky, from its skybox's front face |
 | Portal Particle | 11 | Replaced: portals drawn in code, with a burst on the way out (`src/game/juice.gd`) |
 | AllIn1SpriteLighting | 4 | Dropped: keys and doors are told apart by shape and number, not glow |
 | Rebinding UI | 4 | Replaced by the controls in Options (`src/input/remap.gd`) |
 | TextMesh Pro (LiberationSans) | 5 | Replaced by Fredoka (OFL 1.1, `assets/fonts/`) |
-| Audio | 4 | Replaced by sound effects made in code ([AUDIO.md](AUDIO.md)). **Music waits on D4** |
-| Animations | 13 | Squash and stretch in code for now; frame animations come with the characters (D3) |
-| Backgrounds | 1 | Plain backdrop colour, as for the skies |
+| Audio | 4 | Ported privately: the music, jump and running sounds; the rest made in code ([AUDIO.md](AUDIO.md)). Their licence is still unknown (D4) |
+| Animations | 13 | Ported privately as frame lists with Unity's frame times, plus squash and stretch in code |
+| Backgrounds | 1 | Ported privately with each level's art |
 | Scenes | 38 | All 31 levels ported as data (`apps/blockbro/levels/`, graph in `data/levels.json`), menus rebuilt as Godot UI; test and template scenes dropped |
 | Prefabs | 27 | Views and level markers ([ASSETS.md](ASSETS.md#prefabs-to-godot-scenes)) |
 | Scripts | 35 | Rewritten ([ASSETS.md](ASSETS.md#scripts-to-godot-modules)) |
 | Materials, URP and project settings, `Resources/` | 37 | Dropped: Godot's own settings in `project.godot` |
 
-So the cutover waits only on art and music: D3 for our characters, key and door; D2 for the
-tileset and backgrounds; D4 for music. Rerun the script once those land and update this table.
+Since 9.2 the original art and audio ship from the private repository, so the cutover no longer
+waits on them. Still open: the Simple UI Pack and the portal particles (drawn in code for now), and
+the audio's licence (D4).
 
 ## Gate 4 checklist
 

@@ -6,24 +6,29 @@ same as the run it replays.
 
 ## Sources
 
-Every sound effect is made by the game itself: `Synth` renders a short recipe (a square, triangle,
-sine or noise wave, a pitch sweep or a few notes, a length and a volume) into a 16-bit mono
-`AudioStreamWAV` the first time it is played. The repository holds no audio files, so there is
-nothing to license.
+The Unity game's three sounds come from the private assets ([PRIVATE_ASSETS.md](PRIVATE_ASSETS.md)),
+at the volume and pitch Unity played them:
 
-The Unity sounds (`Background.mp3`, `jumping.mp3`, `running.flac`) are not ported. Their source and
-licence are unknown (D4 in docs/MIGRATION.md). If they turn up with a licence that allows it, they
-can replace a recipe; otherwise recorded or composed sounds come with the art pass (phase 9).
+| Sound | Unity file | Plays |
+| --- | --- | --- |
+| music | `Background.mp3` | Looping, all the time the game runs (the `Music` autoload), at half volume; not in headless runs |
+| jump | `jumping.mp3` | In place of the jump recipe below (`Sfx.ORIGINALS`) |
+| run | `running.flac` (as Ogg) | Looping while the player runs on the ground (`Sfx.set_running`, from `Play`) |
 
-There is no music yet. The Music bus and its volume option are ready for it.
+Their source and licence are still unknown (D4 in docs/MIGRATION.md).
+
+Every other sound effect, and these three when the private assets are not installed (no music,
+no footsteps), is made by the game itself: `Synth` renders a short recipe (a square, triangle, sine
+or noise wave, a pitch sweep or a few notes, a length and a volume) into a 16-bit mono
+`AudioStreamWAV` the first time it is played. This repository holds no audio files.
 
 ## Buses
 
 | Bus | Carries | Option |
 | --- | --- | --- |
 | Master | Everything | Master volume |
-| Music | Music (none yet) | Music volume |
-| Effects | Sim event sounds and menu clicks | Effects volume |
+| Music | The music | Music volume |
+| Effects | Sim event sounds, footsteps and menu clicks | Effects volume |
 
 `default_bus_layout.tres` defines them; `Settings.apply()` sets their volume and mutes a bus at 0.
 

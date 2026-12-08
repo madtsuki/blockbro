@@ -56,3 +56,7 @@ test-results/
 
 # Third-party Godot addons, installed at pinned commits by apps/blockbro/scripts/addons.mjs
 apps/blockbro/addons/gut/
+
+# The original art and audio, copied in from the PRIVATE repository madtsuki/blockbro-assets by
+# apps/blockbro/scripts/private-assets.mjs. Never commit them (docs/PRIVATE_ASSETS.md).
+apps/blockbro/assets/private/

@@ -19,6 +19,7 @@ Settings="*res://src/autoload/settings.gd"
 Steamworks="*res://src/autoload/steamworks.gd"
 Api="*res://src/autoload/api.gd"
 Sfx="*res://src/autoload/sfx.gd"
+Music="*res://src/autoload/music.gd"
 Game="*res://src/autoload/game.gd"
 
 [blockbro]
@@ -39,6 +40,12 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[importer_defaults]
+
+texture={
+"mipmaps/generate": true
+}
 
 [physics]
 

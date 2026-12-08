@@ -54,7 +54,7 @@ export function buildLevel(
   sceneName: string,
   scene: ExtractedScene,
   options: BuildOptions = {},
-): { level: Level; report: LevelReport } {
+): { level: Level; frame: { left: number; top: number }; report: LevelReport } {
   const notes = [...scene.notes];
   const cells = [...scene.solid].map((key) => key.split(",").map(Number));
   const cellXs = cells.map((cell) => cell[0] ?? 0);
@@ -348,6 +348,7 @@ export function buildLevel(
 
   return {
     level,
+    frame: { left: frameLeft - padLeft * CELL_SIZE, top: frameTop + padTop * CELL_SIZE },
     report: {
       columns,
       rows: rowCount,

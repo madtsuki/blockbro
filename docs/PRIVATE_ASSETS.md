@@ -1,0 +1,87 @@
+# Private assets
+
+The original game's art, animation and audio come from a **private** repository,
+[madtsuki/blockbro-assets](https://github.com/madtsuki/blockbro-assets), and are copied into the
+game at build time. None of those files may be committed here: this repository is public, and most
+of the art is Unity Asset Store content, licensed to ship inside a built game but not to be
+published as files ([ASSETS.md](ASSETS.md#licence-status)).
+
+## What the game uses from it
+
+| What | From the Unity project | Drawn by |
+| --- | --- | --- |
+| Each level's tiles, props and backdrops, in Unity's draw order, under and over the level's objects | The scene's sprite renderers and tilemaps (2D Platformer Tileset) | `LevelArtView` (`src/game/level_art_view.gd`) |
+| Each level's sky | The skybox's front face (Toony Skies) | `Play`, on a canvas layer behind the level |
+| Every character's idle, run, rise and fall, also while carrying, with Unity's frame times | `BlockBroSprites/MainPlayer` and the sprite libraries | `EntityView` |
+| The block, the key and the door, closed and open | The pack's crate, our key and door | `EntityView` |
+| The music, looping | `Audio/Background.mp3` | The `Music` autoload |
+| The jump sound, and running footsteps that loop while the player runs on the ground | `Audio/jumping.mp3`, `Audio/running.flac` | The `Sfx` autoload |
+
+Volumes and pitches are the ones Unity played them at. Everything else (buttons, gates, portals,
+power-ups, the menus, the other sound effects) is drawn or made in code, as before; the Unity
+project has no sprites for buttons and power-ups, and portals were a particle effect.
+
+Without the private assets, every view keeps its drawn stand-in and the game has no music: forks,
+and CI builds until CI can read the private repository, play exactly as before.
+
+## The private repository
+
+Its README starts with a warning that it must never be made public. It holds:
+
+- `unity/`: the original files with their `.meta` files, as the record of where everything came
+  from. `SOURCES.md` lists each source and its terms.
+- `game/`: the files the game reads, made from `unity/` by its `tools/prepare.py` and the level
+  converter (below). `game/manifest.json` (format 1) lists the textures, character animations,
+  objects and sounds; `game/levels/<id>.json` is each level's art.
+
+## Getting them
+
+`apps/blockbro/private-assets.json` pins the repository and the commit to use. After `addons`:
+
+```sh
+pnpm --filter @blockbro/game private-assets
+```
+
+copies that commit's `game/` folder into `apps/blockbro/assets/private/`, which git ignores. It uses
+your own git credentials, or the GitHub CLI's sign-in over https, and never asks for a password.
+Without access it says so and exits 0; `--require` makes that an error. `BLOCKBRO_ASSETS_DIR=<a
+checkout of blockbro-assets>` copies from a local checkout instead (for working on the art), and
+`BLOCKBRO_ASSETS_URL` clones from another URL (for CI with a deploy key).
+
+Then import (`godot:import`) and build or run as usual. The web export includes them;
+`apps/blockbro/export_presets.cfg` keeps them out of the run verifier's build, which draws nothing.
+
+`scripts/check-private-assets.sh` runs in CI and fails if anything under `assets/private/` is ever
+tracked, or the `.gitignore` line goes missing.
+
+## In CI
+
+The builds that ship to players (the website and itch.io exports in `deploy-website.yml`, the Steam
+builds in `steam.yml`) run `scripts/private-assets-ci.sh`, which clones the private repository with
+a read-only deploy key from the `BLOCKBRO_ASSETS_DEPLOY_KEY` secret. Until that secret exists they
+build with the stand-ins. `ci.yml` never installs them: its builds are uploaded as artifacts, which
+anyone can download from a public repository.
+
+To set it up: make an SSH key pair, add the public key to madtsuki/blockbro-assets as a read-only
+deploy key, and the private key to this repository as the `BLOCKBRO_ASSETS_DEPLOY_KEY` secret.
+
+## Changing them
+
+1. In `blockbro-assets`, change `unity/` or `tools/prepare.py`.
+2. Regenerate the level art from a checkout of the Unity project:
+
+   ```sh
+   pnpm --filter @blockbro/unity-level-converter convert -- --unity ../BlockBro-old --out apps/blockbro --art ../blockbro-assets
+   ```
+
+   `--art` writes `game/levels/`, `game/sprites.json` and `game/textures.json` there, and refuses a
+   folder inside this repository.
+3. Run `python tools/prepare.py` there (it needs `ffmpeg`), commit, and push.
+4. Here, set the new commit in `private-assets.json` and run `private-assets` again.
+
+## Licences
+
+Shipping Asset Store art inside the built game is what its licence allows; publishing the files is
+not, hence the private repository. The audio's source and licence are still unknown (D4 in
+[MIGRATION.md](MIGRATION.md)): it ships because the original game shipped it, and should be
+replaced if its source cannot be found.

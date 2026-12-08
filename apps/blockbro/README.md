@@ -14,6 +14,7 @@ The Godot 4.7 project. Standards: [docs/standards/GODOT.md](../../docs/standards
 ```sh
 pnpm install
 pnpm --filter @blockbro/game addons   # pinned third-party addons (GUT) into addons/
+pnpm --filter @blockbro/game private-assets   # the original art and audio, if you can read the private repo
 pnpm --filter @blockbro/game godot:import   # first import; builds .godot/
 ```
 

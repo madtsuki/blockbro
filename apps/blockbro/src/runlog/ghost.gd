@@ -65,3 +65,8 @@ func position() -> Vector2i:
 
 func facing() -> int:
 	return _state.player.facing
+
+
+## The ghost's player as it is now. Read only.
+func player() -> SimPlayer:
+	return _state.player

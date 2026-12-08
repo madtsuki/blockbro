@@ -58,6 +58,12 @@ var banner := Label.new()
 var touch := TouchControls.new()
 
 var _tiles := TilesView.new()
+## The original art (PrivateArt), when installed: the sky, and the level's art under and over its
+## objects. The tiles are hidden while it shows.
+var _sky := CanvasLayer.new()
+var _sky_picture := TextureRect.new()
+var _art_back := LevelArtView.new()
+var _art_front := LevelArtView.new()
 var _views := Node2D.new()
 var _hitboxes := HitboxView.new()
 var _camera := Camera2D.new()
@@ -66,7 +72,18 @@ var _shake := 0.0
 
 
 func _init() -> void:
+	_sky.layer = -1
+	_sky.visible = false
+	_sky_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sky_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_sky_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_sky_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_sky_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sky.add_child(_sky_picture)
+	add_child(_sky)
 	add_child(_tiles)
+	add_child(_art_back)
+	_art_front.front = true
 	add_child(_views)
 	ghost_view.modulate.a = GHOST_ALPHA
 	ghost_view.visible = false
@@ -78,6 +95,7 @@ func _init() -> void:
 	# make the engine switch it over with a warning.
 	_camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	player_view.add_child(_camera)
+	add_child(_art_front)
 	add_child(juice)
 	_hitboxes.visible = false
 	add_child(_hitboxes)
@@ -117,6 +135,10 @@ func _physics_process(_delta: float) -> void:
 		tick(PlayInput.mask())
 
 
+func _exit_tree() -> void:
+	Sfx.set_running(false)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
@@ -135,6 +157,7 @@ func start(world: SimWorld, tuning: Tuning, id: String) -> void:
 	if ghost_log != null:
 		ghost = Ghost.from_log(ghost_log, recorder.sim, ghost_label, ghost_ticks)
 	_tiles.show_world(world)
+	_show_art(id)
 	_build_views(world, tuning)
 	var tile := SimConst.TILE_PX
 	_camera.limit_left = 0
@@ -206,6 +229,19 @@ func shake(strength: float) -> void:
 	_shake = maxf(_shake, Settings.shake_for(strength))
 
 
+## How many pieces of the level's original art show (0 when it has none and the tiles show).
+func art_pieces() -> int:
+	return _art_back.piece_count + _art_front.piece_count
+
+
+func shows_tiles() -> bool:
+	return _tiles.visible
+
+
+func shows_sky() -> bool:
+	return _sky.visible
+
+
 ## F1: the overlay and the hitboxes together.
 func toggle_debug() -> void:
 	overlay.toggle()
@@ -232,7 +268,21 @@ func _build_views(world: SimWorld, tuning: Tuning) -> void:
 	ghost_view.setup(EntityView.PLAYER, size, body)
 	ghost_view.trim = player_view.trim
 	ghost_view.visible = ghost != null
+	var moves := PrivateArt.character(Characters.DEFAULT if character == null else character.id)
+	player_view.use_art(moves)
+	ghost_view.use_art(moves)
 	_camera.position = size / 2
+
+
+## The level's original art and its sky, when installed; otherwise the tiles.
+func _show_art(id: String) -> void:
+	var art := PrivateArt.level(id)
+	_art_back.show_art(art)
+	_art_front.show_art(art)
+	_tiles.visible = art.is_empty()
+	var sky: Variant = art.get("sky")
+	_sky_picture.texture = PrivateArt.texture_by_guid(sky) if sky is String else null
+	_sky.visible = _sky_picture.texture != null
 
 
 ## A view for each entity, placed where the level puts it, in drawing order.
@@ -242,10 +292,14 @@ func _views_of(entities: Array[SimEntity]) -> Array[EntityView]:
 		var view := EntityView.new()
 		var size := Vector2(entity.w, entity.h)
 		view.setup(entity.kind, size, _colour_of(entity), _label_of(entity))
-		if entity.kind == SimEntity.KEY:
+		if entity.kind == SimEntity.BLOCK:
+			view.use_art({ }, PrivateArt.object("block"))
+		elif entity.kind == SimEntity.KEY:
 			view.marks = [entity.number]
+			view.use_art({ }, PrivateArt.object("key"))
 		elif entity.kind == SimEntity.DOOR:
 			view.marks = entity.keys.duplicate()
+			view.use_art({ }, PrivateArt.object("door_closed"), PrivateArt.object("door_open"))
 		view.position = Vector2(entity.rect().position) / SimConst.SUBPIXEL
 		_views.add_child(view)
 		views.append(view)
@@ -287,6 +341,9 @@ func _sync() -> void:
 	var player := state.player
 	player_view.position = _px(Vector2i(player.x, player.y))
 	player_view.set_look(player.boost_ticks > 0, player.facing)
+	player_view.set_animation(_animation_of(player))
+	var moving := absi(player.vx) >= EntityView.RUN_SPEED
+	Sfx.set_running(player.on_ground and moving and state.result == SimConst.RUNNING)
 	for i: int in item_views.size():
 		var item := state.items[i]
 		item_views[i].position = _px(Vector2i(item.x, item.y))
@@ -301,6 +358,7 @@ func _sync() -> void:
 		var was := ghost_view.position
 		ghost_view.position = _px(ghost.position())
 		ghost_view.set_look(false, ghost.facing())
+		ghost_view.set_animation(_animation_of(ghost.player()))
 		if was.distance_to(ghost_view.position) > GHOST_JUMP_PX:
 			ghost_view.reset_physics_interpolation()
 
@@ -332,6 +390,10 @@ func _all_views() -> Array[Node2D]:
 	for child: Node in _views.get_children():
 		views.append(child as Node2D)
 	return views
+
+
+static func _animation_of(player: SimPlayer) -> String:
+	return EntityView.animation_for(player.on_ground, player.vx, player.vy, player.carrying >= 0)
 
 
 static func _px(sub: Vector2i) -> Vector2:

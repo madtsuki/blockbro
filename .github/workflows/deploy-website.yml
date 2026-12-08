@@ -70,8 +70,11 @@ jobs:
           include-templates: true
       - if: steps.ready.outputs.ok == 'true'
         name: Export the game for the web
+        env:
+          BLOCKBRO_ASSETS_DEPLOY_KEY: ${{ secrets.BLOCKBRO_ASSETS_DEPLOY_KEY }}
         run: |
           pnpm --filter @blockbro/game addons
+          bash scripts/private-assets-ci.sh
           pnpm --filter @blockbro/game godot:import
           pnpm --filter @blockbro/game export:web
           test -f apps/blockbro/export/web/index.html
@@ -196,8 +199,11 @@ jobs:
           include-templates: true
       - if: steps.ready.outputs.ok == 'true'
         name: Export the game for itch.io
+        env:
+          BLOCKBRO_ASSETS_DEPLOY_KEY: ${{ secrets.BLOCKBRO_ASSETS_DEPLOY_KEY }}
         run: |
           pnpm --filter @blockbro/game addons
+          bash scripts/private-assets-ci.sh
           pnpm --filter @blockbro/game godot:import
           pnpm --filter @blockbro/game export:web
           test -f apps/blockbro/export/web/index.html

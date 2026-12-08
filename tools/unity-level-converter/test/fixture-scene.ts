@@ -171,7 +171,7 @@ export function fixtureAssets(): MemoryAssets {
     [PREFAB.key.guid]: { path: PREFAB.key.path, text: keyPrefab() },
     [CAVE_SPRITE]: {
       path: "Assets/2D Platformer Tileset/Sprites/Beckgrounds/Cave_Background/bg_cave_1.png",
-      meta: "TextureImporter:\n  spritePixelsToUnits: 100\n  alignment: 0\n",
+      meta: "TextureImporter:\n  spriteMode: 1\n  spritePixelsToUnits: 100\n  alignment: 0\n",
       size: [4000, 2000],
     },
   });

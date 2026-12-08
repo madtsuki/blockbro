@@ -30,9 +30,9 @@ ticked here and written into the GDD.
 | # | Decision | Recommendation | Blocks |
 | --- | --- | --- | --- |
 | D1 | Gameplay physics: our own deterministic integer sim, or Godot physics bodies | **Decided 2026-12-07: our own sim.** Blocks never rotate in Unity (rotation was frozen), so axis-aligned boxes on a tile grid are enough. It gives verifiable leaderboard times, replays, ghosts and headless tests. Godot physics would feel closer to Unity on day one but cannot replay the same run on another machine | Phase 1 |
-| D2 | Level art while ours is drawn | Start with a CC0 tileset as a stopgap so levels can be ported and played; replace with our own tileset (from `tileset_bricks.psd`) and backgrounds in phase 9 | Phase 3 |
-| D3 | Licence for our own art and whether layered sources are public | Our art under CC BY-SA 4.0 or "all rights reserved, free to use in BlockBro forks"; pick one. Keep PSD sources private unless there is a reason to share them | Phase 2 (first committed art) |
-| D4 | Where the Unity music and sound effects came from | Find the source and licence; if unknown, replace them. Until then (5.5) the game makes its own sound effects in code ([AUDIO.md](AUDIO.md)) and has no music, so nothing waits on this | Phase 5 |
+| D2 | Level art while ours is drawn | **Decided 2026-12-08: the original art, from a private repository.** The game draws each level with the Unity project's own tiles, props, backdrops and sky, from [madtsuki/blockbro-assets](PRIVATE_ASSETS.md), copied in at build time and never committed here. Builds without it (forks) draw the code stand-ins. Our own tileset (from `tileset_bricks.psd`) can still replace the pack's later | Phase 3 |
+| D3 | Licence for our own art and whether layered sources are public | Our art under CC BY-SA 4.0 or "all rights reserved, free to use in BlockBro forks"; pick one. Keep PSD sources private unless there is a reason to share them. Until then our characters, key and door ship from the private repository with the rest (D2), so the game no longer waits on this | Phase 2 (first committed art) |
+| D4 | Where the Unity music and sound effects came from | Find the source and licence; if unknown, replace them. Since 9.2 the game plays the original music, jump and running sounds from the private repository (D2), as the Unity game did; the other sound effects are made in code ([AUDIO.md](AUDIO.md)) | Phase 5 |
 | D5 | Which levels ship | Port all 31 layouts as data (the converter makes it cheap), then curate: fix the four not reachable from Dawn, and cut or rework what playtests say | Phase 3 |
 | D6 | Web login | **Decided 2026-12-07 (4.4): guest accounts first.** `POST /v1/players` returns a bearer token and a recovery code, both stored only as SHA-256; the code restores the account on another device, since the token can be lost with browser storage, especially inside itch.io's iframe. Steam login on desktop when the server has a key. Real accounts with Better Auth like Kensai, and linking a guest to Steam, once the website has account pages | Phase 4 |
 | D7 | GDScript test and format tools | **GUT** for tests (plain GDScript, headless on 4.7) and the **GDQuest GDScript-formatter** for format and lint (gdtoolkit has stalled). Reasons in [standards/GODOT.md](standards/GODOT.md#tools) | Phase 1 |
@@ -184,6 +184,7 @@ playtest issue form.
 | PR | Contents |
 | --- | --- |
 | 9.1 `phase-9/juice` | Squash and stretch on jumps and landings, dust where things land, bursts for keys, doors, power-ups, portals and clears; all view-only and off with reduced motion (GDD §9) |
+| 9.2 `assets/private` | The original art, animation and audio from the private repository ([PRIVATE_ASSETS.md](PRIVATE_ASSETS.md)): the converter's `--art`, the fetch script and its CI guard, each level's art and sky, animated characters, the block, key and door, the music, jump and running sounds |
 
 Done when: no third-party stopgap art is left, and Gate 3 passes.
 

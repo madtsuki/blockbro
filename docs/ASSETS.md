@@ -40,6 +40,11 @@ pack's `iron_crate.png` (not our `block-crate.png`), and the backdrops are skybo
 pack. The rewrite needs a tileset, props, a block and backgrounds that are ours or CC0 before any
 level art can be committed. Level *layouts* are ours and port as data.
 
+**Since 2026-12-08** the game uses the original files anyway, from the private repository
+madtsuki/blockbro-assets, copied in at build time and never committed here
+([PRIVATE_ASSETS.md](PRIVATE_ASSETS.md)). The plans below for art of our own still stand; the
+private repository is what ships until then.
+
 ## Ours: characters
 
 Each character has six animations: idle (8 frames), run (10), jump (6), and the same three while

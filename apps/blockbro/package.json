@@ -6,6 +6,7 @@
   "scripts": {
     "postinstall": "node -e \"require('node:fs').writeFileSync('node_modules/.gdignore', '')\"",
     "addons": "node scripts/addons.mjs",
+    "private-assets": "node scripts/private-assets.mjs",
     "godot:import": "node scripts/godot.mjs import",
     "format": "node scripts/format.mjs",
     "format:check": "node scripts/format.mjs --check",
