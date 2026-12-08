@@ -49,3 +49,6 @@ Thumbs.db
 logs/
 playwright-report/
 test-results/
+
+# Third-party Godot addons, installed at pinned commits by apps/blockbro/scripts/addons.mjs
+apps/blockbro/addons/gut/

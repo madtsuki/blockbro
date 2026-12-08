@@ -9,13 +9,12 @@ Headless Godot often exits 0 after a script error, so every step reads the log a
 code (docs/standards/GODOT.md, "Tools"). The `pnpm` wrappers do this; the raw commands are listed so
 an agent can run one step alone.
 
-The wrappers arrive in phase 1.1 (docs/MIGRATION.md). Until then, there is no Godot project to
-check.
+Setup (Godot 4.7.2, the formatter, `GODOT_BIN`): apps/blockbro/README.md.
 
 ## Steps
 
-1. **Import** (needed on a fresh checkout and after adding assets):
-   `godot --headless --path apps/blockbro --import`
+1. **Addons and import** (needed on a fresh checkout and after adding assets):
+   `pnpm --filter @blockbro/game addons` then `pnpm --filter @blockbro/game import`
 2. **Format and lint**: `pnpm --filter @blockbro/game format:check` and
    `pnpm --filter @blockbro/game lint`.
 3. **Sim guard**, if `src/sim/` changed: `pnpm --filter @blockbro/game check:sim`.

@@ -126,6 +126,7 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | Install, and generate agent entry points | `pnpm install` | 0 |
 | Check agent files and doc links | `pnpm check:agents`, `pnpm check:links` | 0 |
 | Lint, typecheck, test everything | `pnpm lint`, `pnpm typecheck`, `pnpm test` | 0 |
+| Game setup (Godot 4.7.2, formatter, addons) | [apps/blockbro/README.md](apps/blockbro/README.md) | 1 |
 | Open the game in the editor | `godot --editor --path apps/blockbro` | 1 |
 | GDScript format and lint (GDQuest GDScript-formatter) | `pnpm --filter @blockbro/game format`, `… lint` | 1 |
 | GDScript tests (GUT) and replays | `pnpm --filter @blockbro/game test` | 1 |

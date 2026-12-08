@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+// Run Godot headless against this project and fail on errors in its output.
+//
+// Headless Godot 4.4-4.7 can exit 0 after a script error, so the exit code alone is not trusted
+// (docs/standards/GODOT.md, "Tools"). Output lines matching ERROR_PATTERNS fail the run.
+//
+// Usage: node scripts/godot.mjs <import|test|cli|run> [-- extra args]
+// The Godot binary comes from $GODOT_BIN, else `godot` on PATH.
+
+import { spawn } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const godotBin = process.env.GODOT_BIN || "godot";
+
+const ERROR_PATTERNS = [/SCRIPT ERROR/, /Parse Error/, /^\s*ERROR:/, /USER ERROR/];
+
+const [command, ...rest] = process.argv.slice(2);
+const extra = rest[0] === "--" ? rest.slice(1) : rest;
+
+const commands = {
+  import: ["--import"],
+  test: ["--script", "res://addons/gut/gut_cmdln.gd", "-gexit", ...extra],
+  cli: ["--script", "res://tools/cli.gd", "--", ...extra],
+  run: [...extra],
+};
+
+if (!(command in commands)) {
+  console.error(`usage: godot.mjs <${Object.keys(commands).join("|")}> [-- args]`);
+  process.exit(2);
+}
+
+const args = ["--headless", "--path", projectDir, ...commands[command]];
+const child = spawn(godotBin, args, { stdio: ["ignore", "pipe", "pipe"] });
+
+const errors = [];
+function watch(stream, sink) {
+  let buffered = "";
+  stream.on("data", (chunk) => {
+    sink.write(chunk);
+    buffered += chunk.toString("utf8");
+    const lines = buffered.split("\n");
+    buffered = lines.pop() ?? "";
+    for (const line of lines) {
+      if (ERROR_PATTERNS.some((pattern) => pattern.test(line))) {
+        errors.push(line.trim());
+      }
+    }
+  });
+  stream.on("end", () => {
+    if (ERROR_PATTERNS.some((pattern) => pattern.test(buffered))) {
+      errors.push(buffered.trim());
+    }
+  });
+}
+watch(child.stdout, process.stdout);
+watch(child.stderr, process.stderr);
+
+child.on("error", (error) => {
+  console.error(`Could not start Godot (${godotBin}): ${error.message}. Set GODOT_BIN.`);
+  process.exit(1);
+});
+
+child.on("close", (code) => {
+  if (errors.length > 0) {
+    console.error(`\nGodot reported ${errors.length} error line(s):\n${errors.join("\n")}`);
+    process.exit(1);
+  }
+  process.exit(code ?? 1);
+});

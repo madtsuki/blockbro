@@ -1,0 +1,15 @@
+{
+  "name": "@blockbro/game",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "addons": "node scripts/addons.mjs",
+    "import": "node scripts/godot.mjs import",
+    "format": "node scripts/format.mjs",
+    "format:check": "node scripts/format.mjs --check",
+    "lint": "node scripts/format.mjs --lint",
+    "test": "node scripts/godot.mjs test",
+    "cli": "node scripts/godot.mjs cli"
+  }
+}

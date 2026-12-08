@@ -18,6 +18,8 @@ importers:
         specifier: ^2.11.14
         version: 2.11.14
 
+  apps/blockbro: {}
+
 packages:
 
   '@changesets/apply-release-plan@8.2.0':
