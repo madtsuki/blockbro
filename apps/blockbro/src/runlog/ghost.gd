@@ -22,14 +22,16 @@ static func from_log(run_log: RunLog, sim: Sim, p_label: String, p_ticks: int = 
 		return null
 	if not RunReplay.header_warnings(run_log, sim).is_empty():
 		return null
-	var ghost := Ghost.new()
-	ghost.label = p_label
-	ghost.ticks = p_ticks
-	ghost._sim = sim
-	ghost._run_log = run_log
-	ghost._masks = run_log.mask_per_tick()
-	ghost.restart()
-	return ghost
+	return Ghost.new(run_log, sim, p_label, p_ticks)
+
+
+func _init(run_log: RunLog, sim: Sim, p_label: String, p_ticks: int) -> void:
+	label = p_label
+	ticks = p_ticks
+	_sim = sim
+	_run_log = run_log
+	_masks = run_log.mask_per_tick()
+	restart()
 
 
 ## Back to the start, for a restarted level.
@@ -63,4 +65,3 @@ func position() -> Vector2i:
 
 func facing() -> int:
 	return _state.player.facing
-
