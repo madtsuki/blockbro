@@ -89,7 +89,7 @@ its solution replay passes in CI.
 | 3.1 `phase-3/converter` | `tools/unity-level-converter/`: reads a Unity `.unity` file (YAML), extracts the solid tilemap cells and prefab instances (player spawn, blocks, keys and doors with numbers, buttons and gates, portals, power-ups, backgrounds), and writes `levels/<id>.json` in the level format (docs/LEVEL_FORMAT.md); the mapping table is in the tool's README |
 | 3.2 `phase-3/level-data` | The 31 converted levels and `data/levels.json` from the Unity door graph (destinations, difficulty, targets, no author field); the game loads every level as a `SimWorld` and checks it against the graph. Reachability (every door, every key, no frame-exact jumps) is checked by the solution replays of 3.3–3.6 |
 | 3.3–3.6 `phase-3/levels-a…d` | About eight levels per pull request, in door-graph order from Dawn. Each with a solution replay per door, recorded by playing it |
-| 3.7 `phase-3/graph-fixes` | Vortex (no door leads to it), Caves, Mistwood and Portalglade (not in the graph), Nexus's `None` door: wire in, rework or cut (D5) |
+| 3.7 `phase-3/graph-fixes` | Vortex (no door leads to it) and Shadowvault (only Vortex leads to it), Caves, Mistwood and Portalglade (not in the graph), Nexus's `None` door: wire in, rework or cut (D5) |
 
 Done when: every level in [ASSETS.md](ASSETS.md#levels) is ported or cut with a reason, and every
 door of every kept level has a passing solution replay.

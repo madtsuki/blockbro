@@ -6,8 +6,9 @@ extends GutTest
 
 ## Level files that are not in the adventure: test and practice rooms.
 const ROOMS := ["playground", "sandbox"]
-## Known gaps in the Unity graph, fixed or cut in docs/MIGRATION.md 3.7 (decision D5).
-const UNREACHED := ["vortex"]
+## Known gaps in the Unity graph, fixed or cut in docs/MIGRATION.md 3.7 (decision D5): no door leads
+## to Vortex, and only Vortex leads to Shadowvault.
+const UNREACHED := ["shadowvault", "vortex"]
 const DEAD_DOORS := { "nexus": [3] }
 ## Ticks the player gets to land from its spawn.
 const LANDING_TICKS := 120

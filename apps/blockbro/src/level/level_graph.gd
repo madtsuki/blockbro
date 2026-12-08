@@ -27,7 +27,7 @@ static func read(path: String = PATH) -> LevelGraph:
 	elif typeof(parsed["value"]) != TYPE_DICTIONARY:
 		graph.errors.append("%s: not a JSON object" % path)
 	else:
-		graph._read(parsed["value"])
+		graph.fill(parsed["value"])
 	return graph
 
 
@@ -46,7 +46,8 @@ func info(id: String) -> LevelInfo:
 	return levels[id]
 
 
-func _read(values: Dictionary) -> void:
+## Reads the graph from parsed JSON. `read()` calls it; adds to `errors`.
+func fill(values: Dictionary) -> void:
 	if _whole(values.get("format"), "format") != FORMAT:
 		errors.append("format must be %d" % FORMAT)
 		return
