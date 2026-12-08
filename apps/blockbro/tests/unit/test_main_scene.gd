@@ -1,5 +1,5 @@
 extends GutTest
-## The entry scene loads headless, shows the version and plays the sandbox.
+## The entry scene loads headless, shows the version and plays the playground.
 
 
 func test_main_scene_shows_version() -> void:
@@ -10,7 +10,7 @@ func test_main_scene_shows_version() -> void:
 	assert_string_contains(label.text, version)
 
 
-func test_main_scene_plays_the_sandbox() -> void:
+func test_main_scene_plays_the_playground() -> void:
 	var main := _main()
 	var plays: Array[Play] = []
 	for child: Node in main.get_children():
@@ -18,7 +18,7 @@ func test_main_scene_plays_the_sandbox() -> void:
 			plays.append(child as Play)
 	assert_eq(plays.size(), 1)
 	var play := plays[0]
-	assert_eq(play.level_id, "sandbox")
+	assert_eq(play.level_id, "playground")
 	assert_not_null(play.recorder)
 
 

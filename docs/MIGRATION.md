@@ -74,6 +74,7 @@ see [DECISION.md](DECISION.md).
 | 2.4 `phase-2/feel` | Coyote time, jump buffer, variable jump, apex hang, corner correction, each a tuning key with a test pinning it (GDD §6) |
 | 2.5 `phase-2/views` | `src/game/`: views that draw sim state with interpolation, the camera, characters' `SpriteFrames` from our sprites, CC0 stopgap tiles (D2), the F1 debug overlay (tick, hash, mask, hitboxes) |
 | 2.6 `phase-2/input` | Input Map to mask; keyboard, gamepad and touch controls; remapping storage |
+| 2.7 `phase-2/playground` | A hand-built level using every mechanic (`levels/playground.json`), opened by the game, with a state-reading bot that clears it in CI until levels have recorded human solutions |
 
 Assets landing: our character frames (all five wired skins, plus Stevo if wanted), key, door, crate
 ([ASSETS.md](ASSETS.md#ours-characters)).

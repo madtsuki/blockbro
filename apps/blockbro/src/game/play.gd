@@ -13,7 +13,7 @@ signal cleared(exit: int, ticks: int)
 const ZOOM := 2.0
 
 ## The level played when nothing else is started.
-@export var level_id := "sandbox"
+@export var level_id := "playground"
 @export var run_seed := 1
 ## False in tests, which call `tick` themselves.
 var running := true

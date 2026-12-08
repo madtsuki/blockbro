@@ -14,9 +14,9 @@ func before_each() -> void:
 	add_child_autofree(_play)
 
 
-func test_the_default_level_is_the_sandbox() -> void:
+func test_the_default_level_is_the_playground() -> void:
 	var world := _play.recorder.sim.world
-	assert_eq(_play.recorder.run_log.level_id(), "sandbox")
+	assert_eq(_play.recorder.run_log.level_id(), "playground")
 	assert_eq(_play.item_views.size(), world.items.size())
 	assert_eq(_play.door_views.size(), world.doors.size())
 
@@ -61,7 +61,7 @@ func test_restart_starts_a_new_run_of_the_same_level() -> void:
 	_hold(SimConst.RIGHT, 10)
 	_play.restart()
 	assert_eq(_play.recorder.state.tick, 0)
-	assert_eq(_play.recorder.run_log.level_id(), "sandbox")
+	assert_eq(_play.recorder.run_log.level_id(), "playground")
 
 
 func test_mask_text_names_the_bits() -> void:

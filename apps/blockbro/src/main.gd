@@ -1,5 +1,5 @@
 extends Control
-## Entry scene: plays the sandbox level until the game flow lands (docs/MIGRATION.md, phase 5),
+## Entry scene: plays the playground level until the game flow lands (docs/MIGRATION.md, phase 5),
 ## with the build version in a corner.
 ##
 ## On the web, `?spike` in the page URL runs the determinism check on the run log the page put in
