@@ -92,7 +92,7 @@ static func pick(state: SimState, world: SimWorld, tuning: Tuning, events: Array
 	picked.carried = true
 	player.carrying = best
 	SimSpace.place_carried(state, tuning)
-	var solids := SimSpace.player_solids(state)
+	var solids := SimSpace.player_solids(state, world)
 	if TileCollision.blocked(world, SimSpace.body_rect(state, tuning), solids):
 		picked.carried = false
 		player.carrying = -1
@@ -106,20 +106,15 @@ static func pick(state: SimState, world: SimWorld, tuning: Tuning, events: Array
 ## True when nothing rests on item `index`: no solid item and not the player.
 static func is_free(state: SimState, tuning: Tuning, index: int) -> bool:
 	var item := state.items[index].rect()
-	if rests_on(SimSpace.player_rect(state.player, tuning), item):
+	if SimSpace.rests_on(SimSpace.player_rect(state.player, tuning), item):
 		return false
 	for i: int in state.items.size():
 		var other := state.items[i]
-		if i != index and other.is_solid() and not other.carried and rests_on(other.rect(), item):
+		if i == index or not other.is_solid() or other.carried:
+			continue
+		if SimSpace.rests_on(other.rect(), item):
 			return false
 	return true
-
-
-## True when `top` sits on `under`: its bottom edge on `under`'s top edge, overlapping sideways.
-static func rests_on(top: Rect2i, under: Rect2i) -> bool:
-	if top.end.y != under.position.y:
-		return false
-	return top.position.x < under.end.x and under.position.x < top.end.x
 
 
 ## Throws or drops the carried item.
@@ -164,7 +159,7 @@ static func _drop_in_front(state: SimState, world: SimWorld, tuning: Tuning, ind
 	var body := SimSpace.player_rect(state.player, tuning)
 	var x := body.end.x if state.player.facing > 0 else body.position.x - item.w
 	var spot := Rect2i(x, body.end.y - item.h, item.w, item.h)
-	var solids := SimSpace.item_solids(state, tuning, index)
+	var solids := SimSpace.item_solids(state, world, tuning, index)
 	if not TileCollision.blocked(world, spot, solids):
 		item.x = spot.position.x
 		item.y = spot.position.y

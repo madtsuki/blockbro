@@ -24,6 +24,19 @@ const DOOR_OPENED := "door_opened"
 const DOOR_REFUSED := "door_refused"
 ## `data.exit`, `data.ticks` (level time): the run is over.
 const LEVEL_CLEARED := "level_cleared"
+## `data.button`: the player or a block is on it / has left it.
+const BUTTON_DOWN := "button_down"
+const BUTTON_UP := "button_up"
+## `data.gate`, `data.open`: the gate started opening (true) or closing (false).
+const GATE_MOVED := "gate_moved"
+## `data.from`, `data.to`: portal indexes; the player went through.
+const PORTAL_USED := "portal_used"
+## `data.powerup`, `data.kind`: the player took a power-up.
+const POWERUP_TAKEN := "powerup_taken"
+## The boost ran out.
+const POWERUP_ENDED := "powerup_ended"
+## `data.powerup`: a taken power-up is back.
+const POWERUP_RESPAWNED := "powerup_respawned"
 
 var tick: int
 var type: String

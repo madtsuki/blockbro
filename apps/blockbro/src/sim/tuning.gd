@@ -32,6 +32,11 @@ const RANGES := {
 	"throw_jump_vy": [0, SPEED_LIMIT],
 	"item_ground_decel": [0, SPEED_LIMIT],
 	"item_air_decel": [0, SPEED_LIMIT],
+	"gate_speed": [1, SPEED_LIMIT],
+	"boost_ticks": [1, SimConst.TICKS_PER_SECOND * 60],
+	"powerup_respawn_ticks": [1, SimConst.TICKS_PER_SECOND * 60],
+	"boost_speed_pct": [100, 300],
+	"boost_jump_pct": [100, 300],
 }
 
 var player_width_px: int
@@ -56,6 +61,11 @@ var throw_jump_vx: int
 var throw_jump_vy: int
 var item_ground_decel: int
 var item_air_decel: int
+var gate_speed: int
+var boost_ticks: int
+var powerup_respawn_ticks: int
+var boost_speed_pct: int
+var boost_jump_pct: int
 ## Why the values cannot be used. Empty when valid.
 var errors: Array[String] = []
 

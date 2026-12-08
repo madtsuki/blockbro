@@ -90,12 +90,21 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   1 to 3), each leading to a different next level (`data/levels.json`). A cleared level ignores
   input. Events: `key_picked`, `key_thrown`, `key_landed`, `key_respawned`, `door_opened`,
   `door_refused`, `level_cleared` (`exit`, `ticks`).
-- **Buttons and gates.** A button pressed by a block or the player moves its gates 2.5 tiles in a
-  set direction; releasing it moves them back. Events: `button_down`, `button_up`, `gate_moved`.
-- **Portals.** Paired portals move the player to the twin portal (red/blue, green/pink). Events:
-  `portal_used`.
-- **Speed power-up (lolli).** For a few seconds, faster running and 1.5× jump; it respawns after a
-  delay. Events: `powerup_taken`, `powerup_ended`.
+- **Buttons and gates.** A button is down while the player or a block overlaps it. Each gate it
+  lists slides toward open (the level sets how far and which way; Unity's were 2.5 tiles) at
+  `gate_speed`, and slides back when no button of its is down. Gates are solid and pass through
+  tiles. A gate stops flush against the player or an item in its way and goes on once it is
+  clear; it carries what rests on it, and a rising gate stops when its load cannot go higher, so
+  nothing is crushed. Events: `button_down`, `button_up` (`button`), `gate_moved` (`gate`, `open`:
+  it started opening or closing).
+- **Portals.** Paired portals (red/blue, green/pink in Unity; any two of a pair number) move the
+  player to the twin: feet on the twin's bottom edge, centred, speed and carried item kept. The
+  twin does nothing until the player has stepped off it, and a portal does nothing when the body
+  would not fit at the twin. Items do not use portals. Events: `portal_used` (`from`, `to`).
+- **Speed power-up (lolli).** Touching it gives `boost_ticks` of faster running
+  (`boost_speed_pct`) and higher jumps (`boost_jump_pct`, 1.5× speed as in Unity); taking another
+  restarts the time. It comes back after `powerup_respawn_ticks`. Events: `powerup_taken`,
+  `powerup_ended`, `powerup_respawned`.
 - **Adventure run.** Starts at Dawn, follows the doors chosen, ends at The End. Total time and XP
   are summed per run.
 - **XP and player level.** XP per level from base XP × difficulty × target time ÷ player time, with a

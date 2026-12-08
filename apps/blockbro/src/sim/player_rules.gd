@@ -22,7 +22,7 @@ static func step(
 	if (pressed & SimConst.JUMP) != 0:
 		player.jump_buffer = tuning.jump_buffer_ticks
 	if player.jump_buffer > 0 and (player.on_ground or player.coyote > 0):
-		player.vy = -tuning.jump_speed
+		player.vy = -PowerupRules.jump_speed(player, tuning)
 		player.on_ground = false
 		player.jumping = true
 		player.jump_buffer = 0
@@ -34,7 +34,7 @@ static func step(
 
 	player.vy = mini(player.vy + tuning.gravity, tuning.max_fall_speed)
 
-	var solids := SimSpace.player_solids(state)
+	var solids := SimSpace.player_solids(state, world)
 	var body := SimSpace.body_rect(state, tuning)
 	var bx := body.position.x
 	var by := body.position.y
@@ -78,6 +78,7 @@ static func _run(player: SimPlayer, tuning: Tuning, mask: int) -> void:
 		rate = tuning.run_turn_accel if player.on_ground else tuning.air_accel
 	else:
 		rate = tuning.run_accel if player.on_ground else tuning.air_accel
-	player.vx = Fixed.approach(player.vx, dir * tuning.run_max_speed, rate)
+	var top_speed := PowerupRules.run_max_speed(player, tuning)
+	player.vx = Fixed.approach(player.vx, dir * top_speed, rate)
 	if dir != 0:
 		player.facing = dir

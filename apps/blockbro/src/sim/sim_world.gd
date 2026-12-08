@@ -20,6 +20,8 @@ const CHAR_BLOCK := "B"
 const CHAR_KEY := "K"
 ## ASCII rows only: a door for key 1, exit 1, standing on the tile's bottom edge (two tiles tall).
 const CHAR_DOOR := "D"
+## ASCII rows only: a speed power-up centred in the tile.
+const CHAR_POWERUP := "S"
 
 ## Size in tiles.
 var width := 0
@@ -32,12 +34,19 @@ var spawn := Vector2i.ZERO
 ## the same order.
 var items: Array[SimEntity] = []
 var doors: Array[SimEntity] = []
+## Pressure plates on the floor; each lists the gates it opens.
+var buttons: Array[SimEntity] = []
+## Solid slabs that slide open while one of their buttons is pressed.
+var gates: Array[SimEntity] = []
+## Paired teleporters; SimEntity.twin is the other end.
+var portals: Array[SimEntity] = []
+var powerups: Array[SimEntity] = []
 ## Why the level could not be read. Empty when valid.
 var errors: Array[String] = []
 
 
 ## Reads ASCII rows, top row first: `#` solid, `.` empty, `P` spawn, `B` block, `K` key 1, `D` door
-## for key 1. Check `is_valid()`.
+## for key 1, `S` speed power-up. Check `is_valid()`.
 static func from_ascii(rows: PackedStringArray) -> SimWorld:
 	var world := SimWorld.new()
 	var spawns := world.fill_rows(rows, true)
@@ -74,6 +83,14 @@ static func from_level(values: Dictionary) -> SimWorld:
 			keys.append(world.number_of({ "n": number }, "n", "door key"))
 		var exit := world.int_of(door, "exit", "door exit", 1, SimConst.MAX_EXIT)
 		world.add_door(world.point_of(door.get("at"), "door"), keys, exit)
+	world.read_gates_and_buttons(values)
+	world.read_portals(values)
+	for value: Variant in world.list_of(values, "powerups"):
+		var powerup := world.object_of(value, "powerup")
+		var power := str(powerup.get("kind", ""))
+		if not SimEntity.POWERS.has(power):
+			world.errors.append("unknown power-up kind '%s'" % power)
+		world.add_powerup(world.point_of(powerup.get("at"), "powerup"), power)
 	return world
 
 
@@ -110,7 +127,7 @@ func to_rows() -> PackedStringArray:
 ## Short hash of the level's content, for run log headers.
 func content_hash() -> String:
 	var entities: Array[Dictionary] = []
-	for entity: SimEntity in items + doors:
+	for entity: SimEntity in items + doors + buttons + gates + portals + powerups:
 		entities.append(entity.to_dict())
 	var content := { "rows": Array(to_rows()), "spawn": [spawn.x, spawn.y], "entities": entities }
 	return JSON.stringify(content, "", true).sha256_text().left(16)
@@ -155,6 +172,8 @@ func fill_rows(rows: PackedStringArray, with_entities: bool) -> int:
 				add_block(centre)
 			elif with_entities and cell == CHAR_KEY:
 				add_key(centre, 1)
+			elif with_entities and cell == CHAR_POWERUP:
+				add_powerup(centre, "speed")
 			elif with_entities and cell == CHAR_DOOR:
 				var key_one: Array[int] = [1]
 				add_door(Vector2i(centre.x, bottom - (SimConst.DOOR_H_PX >> 1)), key_one, 1)
@@ -183,6 +202,57 @@ func add_door(at: Vector2i, keys: Array[int], exit: int) -> void:
 	door.keys = keys
 	door.exit = exit
 	doors.append(door)
+
+
+## Reader helper: a power-up centred on `at`.
+func add_powerup(at: Vector2i, power: String) -> void:
+	var size := SimConst.POWERUP_PX
+	var powerup := SimEntity.new(SimEntity.POWERUP, at.x, at.y, size, size)
+	powerup.power = power
+	powerups.append(powerup)
+
+
+## Reader helper: `gates`, then `buttons` with gate indexes checked.
+func read_gates_and_buttons(values: Dictionary) -> void:
+	for value: Variant in list_of(values, "gates"):
+		var gate := object_of(value, "gate")
+		var at := point_of(gate.get("at"), "gate")
+		var size := point_of(gate.get("size"), "gate size")
+		if size.x <= 0 or size.y <= 0:
+			errors.append("gate size must be positive, got %s" % size)
+		var entity := SimEntity.new(SimEntity.GATE, at.x, at.y, size.x, size.y)
+		entity.travel = point_of(gate.get("travel"), "gate travel")
+		gates.append(entity)
+	for value: Variant in list_of(values, "buttons"):
+		var button := object_of(value, "button")
+		var at := point_of(button.get("at"), "button")
+		var w := SimConst.BUTTON_W_PX
+		var entity := SimEntity.new(SimEntity.BUTTON, at.x, at.y, w, SimConst.BUTTON_H_PX)
+		for index: Variant in list_of(button, "gates"):
+			entity.gates.append(int_of({ "n": index }, "n", "button gate", 0, gates.size() - 1))
+		buttons.append(entity)
+
+
+## Reader helper: `portals`, each pair number used by exactly two portals.
+func read_portals(values: Dictionary) -> void:
+	for value: Variant in list_of(values, "portals"):
+		var portal := object_of(value, "portal")
+		var at := point_of(portal.get("at"), "portal")
+		var size := Vector2i(SimConst.PORTAL_W_PX, SimConst.PORTAL_H_PX)
+		var entity := SimEntity.new(SimEntity.PORTAL, at.x, at.y, size.x, size.y)
+		entity.pair = int_of(portal, "pair", "portal pair", 0, 999)
+		entity.colour = str(portal.get("colour", ""))
+		if not SimEntity.PORTAL_COLOURS.has(entity.colour):
+			errors.append("unknown portal colour '%s'" % entity.colour)
+		portals.append(entity)
+	for i: int in portals.size():
+		for j: int in portals.size():
+			if i != j and portals[i].pair == portals[j].pair:
+				if portals[i].twin >= 0:
+					errors.append("portal pair %d has more than two portals" % portals[i].pair)
+				portals[i].twin = j
+		if portals[i].twin < 0:
+			errors.append("portal pair %d has one portal" % portals[i].pair)
 
 
 ## Reader helper: `values[key]` as a list; missing means empty.

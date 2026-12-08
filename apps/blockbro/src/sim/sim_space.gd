@@ -34,18 +34,40 @@ static func place_carried(state: SimState, tuning: Tuning) -> void:
 	item.on_ground = false
 
 
-## What stops the player besides tiles: solid items on the ground or in flight.
-static func player_solids(state: SimState) -> Array[Rect2i]:
+## True when `top` sits on `under`: its bottom edge on `under`'s top edge, overlapping sideways.
+static func rests_on(top: Rect2i, under: Rect2i) -> bool:
+	if top.end.y != under.position.y:
+		return false
+	return top.position.x < under.end.x and under.position.x < top.end.x
+
+
+## Where gate `index` is now.
+static func gate_rect(state: SimState, world: SimWorld, index: int) -> Rect2i:
+	var closed := world.gates[index].rect()
+	return Rect2i(closed.position + Vector2i(state.gate_x[index], state.gate_y[index]), closed.size)
+
+
+## What stops the player besides tiles: gates and solid items on the ground or in flight.
+static func player_solids(state: SimState, world: SimWorld) -> Array[Rect2i]:
 	var solids: Array[Rect2i] = []
+	for i: int in world.gates.size():
+		solids.append(gate_rect(state, world, i))
 	for item: SimItem in state.items:
 		if item.is_solid() and not item.carried:
 			solids.append(item.rect())
 	return solids
 
 
-## What stops item `index` besides tiles: the player's body and the other solid items.
-static func item_solids(state: SimState, tuning: Tuning, index: int) -> Array[Rect2i]:
+## What stops item `index` besides tiles: gates, the player's body and the other solid items.
+static func item_solids(
+	state: SimState,
+	world: SimWorld,
+	tuning: Tuning,
+	index: int,
+) -> Array[Rect2i]:
 	var solids: Array[Rect2i] = [body_rect(state, tuning)]
+	for i: int in world.gates.size():
+		solids.append(gate_rect(state, world, i))
 	for i: int in state.items.size():
 		var other := state.items[i]
 		if i != index and other.is_solid() and not other.carried:

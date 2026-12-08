@@ -18,21 +18,30 @@ func new_state(run_seed: int) -> SimState:
 	state.rng = SimRng.seed_state(run_seed)
 	for entity: SimEntity in world.items:
 		state.items.append(SimItem.from_entity(entity))
+	state.buttons_down.resize(world.buttons.size())
+	state.buttons_down.fill(false)
+	state.gate_x.resize(world.gates.size())
+	state.gate_x.fill(0)
+	state.gate_y.resize(world.gates.size())
+	state.gate_y.fill(0)
+	state.powerup_wait.resize(world.powerups.size())
+	state.powerup_wait.fill(0)
 	state.player = spawn_player()
 	for i: int in state.items.size():
 		var item := state.items[i]
 		item.on_ground = TileCollision.on_ground(
 			world,
 			item.rect(),
-			SimSpace.item_solids(state, tuning, i),
+			SimSpace.item_solids(state, world, tuning, i),
 		)
 	_settle_player(state)
 	return state
 
 
 ## Advances `state` by one tick with the input `mask` held, and returns the events of that tick.
-## Order: the level clock, ACT (doors, pick up, throw), the player moves, items move. Once the
-## level is cleared nothing moves; the tick still counts.
+## Order: the level clock, ACT (doors, pick up, throw), the player moves, items move, buttons and
+## gates, portals, power-ups, then falling out of the level. Once the level is cleared nothing
+## moves; the tick still counts.
 func step(state: SimState, mask: int) -> Array[SimEvent]:
 	var events: Array[SimEvent] = []
 	var held := mask & SimConst.ALL_INPUTS
@@ -50,6 +59,9 @@ func step(state: SimState, mask: int) -> Array[SimEvent]:
 		return events
 	PlayerRules.step(state, world, tuning, held, pressed, events)
 	ItemRules.step(state, world, tuning, events)
+	GateRules.step(state, world, tuning, events)
+	PortalRules.step(state, world, tuning, events)
+	PowerupRules.step(state, world, tuning, events)
 	if state.player.y >= world.height * SimConst.TILE:
 		events.append(SimEvent.new(state.tick, SimEvent.PLAYER_FELL))
 		var held_item := state.player.carrying
@@ -81,5 +93,5 @@ func spawn_player() -> SimPlayer:
 func _settle_player(state: SimState) -> void:
 	var player := state.player
 	var body := SimSpace.body_rect(state, tuning)
-	player.on_ground = TileCollision.on_ground(world, body, SimSpace.player_solids(state))
+	player.on_ground = TileCollision.on_ground(world, body, SimSpace.player_solids(state, world))
 	player.coyote = tuning.coyote_ticks if player.on_ground else 0

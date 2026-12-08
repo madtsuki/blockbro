@@ -17,6 +17,11 @@ var coyote := 0
 var jump_buffer := 0
 ## Index into SimState.items of the item held above the head, or -1.
 var carrying := -1
+## Index into SimWorld.portals of the portal just arrived at, which does nothing until the player
+## has stepped off it; -1 when none.
+var portal_lock := -1
+## Ticks left of the speed power-up.
+var boost_ticks := 0
 
 
 func to_dict() -> Dictionary:
@@ -31,6 +36,8 @@ func to_dict() -> Dictionary:
 		"coyote": coyote,
 		"jump_buffer": jump_buffer,
 		"carrying": carrying,
+		"portal_lock": portal_lock,
+		"boost_ticks": boost_ticks,
 	}
 
 
@@ -46,4 +53,6 @@ static func from_dict(values: Dictionary) -> SimPlayer:
 	player.coyote = values["coyote"]
 	player.jump_buffer = values["jump_buffer"]
 	player.carrying = values["carrying"]
+	player.portal_lock = values["portal_lock"]
+	player.boost_ticks = values["boost_ticks"]
 	return player

@@ -168,13 +168,34 @@ static func random_inputs(input_seed: int, ticks: int) -> PackedInt32Array:
 
 
 ## The current state as a dictionary: tick, hash, held mask, result, player and items in sub-pixels
-## and pixels, and the level's doors.
+## and pixels, and the level's doors, buttons, gates (where each is now, in pixels), portals and
+## power-ups.
 static func observation(recorder: RunRecorder) -> Dictionary:
 	var state := recorder.state
+	var world := recorder.sim.world
 	var player := state.player
 	var doors: Array[Dictionary] = []
-	for door: SimEntity in recorder.sim.world.doors:
+	for door: SimEntity in world.doors:
 		doors.append(door.to_dict())
+	var buttons: Array[Dictionary] = []
+	for i: int in world.buttons.size():
+		var values := world.buttons[i].to_dict()
+		values["down"] = state.buttons_down[i]
+		buttons.append(values)
+	var gates: Array[Dictionary] = []
+	for i: int in world.gates.size():
+		var values := world.gates[i].to_dict()
+		var now := SimSpace.gate_rect(state, world, i).position
+		values["px"] = [Fixed.to_px(now.x), Fixed.to_px(now.y)]
+		gates.append(values)
+	var portals: Array[Dictionary] = []
+	for portal: SimEntity in world.portals:
+		portals.append(portal.to_dict())
+	var powerups: Array[Dictionary] = []
+	for i: int in world.powerups.size():
+		var values := world.powerups[i].to_dict()
+		values["wait"] = state.powerup_wait[i]
+		powerups.append(values)
 	var items: Array[Dictionary] = []
 	for item: SimItem in recorder.state.items:
 		var values := item.to_dict()
@@ -189,6 +210,10 @@ static func observation(recorder: RunRecorder) -> Dictionary:
 		"player_px": [Fixed.to_px(player.x), Fixed.to_px(player.y)],
 		"items": items,
 		"doors": doors,
+		"buttons": buttons,
+		"gates": gates,
+		"portals": portals,
+		"powerups": powerups,
 		"result": "cleared" if state.result == SimConst.CLEARED else "running",
 		"exit": state.exit,
 		"level_ticks": state.level_ticks(),
@@ -196,7 +221,7 @@ static func observation(recorder: RunRecorder) -> Dictionary:
 
 
 ## The level around the player as text: `#` solid, `.` empty, `@` player, `B` block, `K` key
-## (lower case while carried), `D` door.
+## (lower case while carried), `D` door, `O` portal, `_` button, `G` gate, `*` power-up.
 static func ascii(recorder: RunRecorder) -> String:
 	var world := recorder.sim.world
 	var player := recorder.state.player
@@ -234,22 +259,36 @@ static func ascii(recorder: RunRecorder) -> String:
 	return "\n".join(lines)
 
 
-## Tiles mapped to their ASCII mark: every tile a door covers, then the tile each item's centre is
-## in. Later marks win a shared tile.
+## Tiles mapped to their ASCII mark: every tile a door, portal, button or gate covers, then the tile
+## each power-up's and item's centre is in. Later marks win a shared tile.
 static func _marks(recorder: RunRecorder) -> Dictionary:
+	var world := recorder.sim.world
+	var state := recorder.state
 	var marks := { }
-	for door: SimEntity in recorder.sim.world.doors:
-		var rect := door.rect()
-		var first := _tile_of(rect.position)
-		var last := _tile_of(rect.end - Vector2i.ONE)
-		for row: int in range(first.y, last.y + 1):
-			for col: int in range(first.x, last.x + 1):
-				marks[Vector2i(col, row)] = "D"
-	for item: SimItem in recorder.state.items:
+	for door: SimEntity in world.doors:
+		_mark_rect(marks, door.rect(), "D")
+	for portal: SimEntity in world.portals:
+		_mark_rect(marks, portal.rect(), "O")
+	for button: SimEntity in world.buttons:
+		_mark_rect(marks, button.rect(), "_")
+	for i: int in world.gates.size():
+		_mark_rect(marks, SimSpace.gate_rect(state, world, i), "G")
+	for i: int in world.powerups.size():
+		if state.powerup_wait[i] == 0:
+			marks[_tile_of(world.powerups[i].rect().get_center())] = "*"
+	for item: SimItem in state.items:
 		var mark := "K" if item.kind == SimEntity.KEY else "B"
 		var centre := Vector2i(item.x + (item.w >> 1), item.y + (item.h >> 1))
 		marks[_tile_of(centre)] = mark.to_lower() if item.carried else mark
 	return marks
+
+
+static func _mark_rect(marks: Dictionary, rect: Rect2i, mark: String) -> void:
+	var first := _tile_of(rect.position)
+	var last := _tile_of(rect.end - Vector2i.ONE)
+	for row: int in range(first.y, last.y + 1):
+		for col: int in range(first.x, last.x + 1):
+			marks[Vector2i(col, row)] = mark
 
 
 static func _tile_of(point: Vector2i) -> Vector2i:

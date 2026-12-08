@@ -21,5 +21,10 @@
   "throw_jump_vx": 256,
   "throw_jump_vy": 768,
   "item_ground_decel": 64,
-  "item_air_decel": 4
+  "item_air_decel": 4,
+  "gate_speed": 256,
+  "boost_ticks": 300,
+  "powerup_respawn_ticks": 600,
+  "boost_speed_pct": 120,
+  "boost_jump_pct": 150
 }

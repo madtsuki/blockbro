@@ -38,7 +38,7 @@ door for key 1 (exit 1) standing on the tile's bottom edge.
 | `blocks` | Each block's centre. A block is 32 × 32 px |
 | `keys` | Centre and key number (1–9). A key is 24 × 16 px |
 | `doors` | Centre, the key numbers it opens for, and `exit`: which door slot it is (1, 2 or 3; Unity's `door1..door3`). Where an exit leads is in `data/levels.json`. A door is 32 × 64 px and is not solid |
-| `buttons` | Centre and the indexes (into `gates`) of the gates it moves. A button is 32 × 8 px, sits on the floor, and is pressed while a block or the player rests on it |
+| `buttons` | Centre and the indexes (into `gates`) of the gates it moves. A button is 32 × 8 px, sits on the floor, and is down while a block or the player overlaps it |
 | `gates` | Closed position (centre), size, and `travel`: the offset from closed to fully open. Gates are solid and move smoothly between the two |
 | `portals` | Centre, `pair` (exactly two portals share each pair number) and `colour` (`red`, `blue`, `green`, `pink`). A portal is 32 × 64 px |
 | `powerups` | Centre and `kind` (`speed`, the Unity lolli). 20 × 20 px |

@@ -18,6 +18,13 @@ var exit := 0
 var started_tick := -1
 ## The tick the door opened; -1 while running.
 var cleared_tick := -1
+## Per SimWorld.buttons: pressed this tick.
+var buttons_down: Array[bool] = []
+## Per SimWorld.gates: how far it has slid from closed, in sub-pixels.
+var gate_x: Array[int] = []
+var gate_y: Array[int] = []
+## Per SimWorld.powerups: ticks until it is back; 0 when it can be taken.
+var powerup_wait: Array[int] = []
 
 
 ## The next random 32-bit value; advances the run's RNG.
@@ -45,6 +52,10 @@ func to_dict() -> Dictionary:
 		"exit": exit,
 		"started_tick": started_tick,
 		"cleared_tick": cleared_tick,
+		"buttons_down": buttons_down.duplicate(),
+		"gate_x": gate_x.duplicate(),
+		"gate_y": gate_y.duplicate(),
+		"powerup_wait": powerup_wait.duplicate(),
 	}
 
 
@@ -61,6 +72,10 @@ static func from_dict(values: Dictionary) -> SimState:
 	state.exit = values["exit"]
 	state.started_tick = values["started_tick"]
 	state.cleared_tick = values["cleared_tick"]
+	state.buttons_down.assign(values["buttons_down"])
+	state.gate_x.assign(values["gate_x"])
+	state.gate_y.assign(values["gate_y"])
+	state.powerup_wait.assign(values["powerup_wait"])
 	return state
 
 

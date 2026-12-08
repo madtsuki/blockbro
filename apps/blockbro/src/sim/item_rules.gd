@@ -11,7 +11,7 @@ static func step(state: SimState, world: SimWorld, tuning: Tuning, events: Array
 		var item := state.items[i]
 		if item.carried:
 			continue
-		var solids := SimSpace.item_solids(state, tuning, i)
+		var solids := SimSpace.item_solids(state, world, tuning, i)
 		var friction := tuning.item_ground_decel if item.on_ground else tuning.item_air_decel
 		item.vx = Fixed.approach(item.vx, 0, friction)
 		item.vy = mini(item.vy + tuning.gravity, tuning.max_fall_speed)
