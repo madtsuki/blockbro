@@ -20,10 +20,15 @@ export const levelIdSchema = z
 /** Where door n leads: a level id, `"end"`, or `null` for a door that leads nowhere. */
 export const levelExitSchema = z.union([levelIdSchema, z.literal(LEVEL_END), z.null()]);
 
-export const levelSchema = z.strictObject({
+const levelFields = {
   name: z.string().min(1).max(64),
   /** `exits[n - 1]` is where door n leads. */
   exits: z.array(levelExitSchema).min(1).max(3),
+};
+
+/** A level in the adventure's door graph, with the numbers its XP and time checks come from. */
+export const adventureLevelSchema = z.strictObject({
+  ...levelFields,
   /** A multiplier with at most two decimals (Unity used 1.5 and 3.5). */
   difficulty: z
     .number()
@@ -33,9 +38,19 @@ export const levelSchema = z.strictObject({
   base_xp: z.number().int().min(0).max(10_000),
   /** The target time in ticks at 60 per second. */
   target_ticks: z.number().int().min(1).max(MAX_LEVEL_RUN_TICKS),
-  /** False for levels that are built but not in the adventure's door graph. */
-  in_adventure: z.boolean(),
+  in_adventure: z.literal(true),
 });
+
+/** A level that is built but not in the adventure's door graph: the Unity graph gave it no numbers. */
+export const unlistedLevelSchema = z.strictObject({
+  ...levelFields,
+  difficulty: z.null(),
+  base_xp: z.null(),
+  target_ticks: z.null(),
+  in_adventure: z.literal(false),
+});
+
+export const levelSchema = z.discriminatedUnion("in_adventure", [adventureLevelSchema, unlistedLevelSchema]);
 
 export const levelsFileSchema = z
   .strictObject({
@@ -67,6 +82,7 @@ export const levelsFileSchema = z
   });
 
 export type Level = z.infer<typeof levelSchema>;
+export type AdventureLevel = z.infer<typeof adventureLevelSchema>;
 export type LevelExit = z.infer<typeof levelExitSchema>;
 export type LevelsFile = z.infer<typeof levelsFileSchema>;
 

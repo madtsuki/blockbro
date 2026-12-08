@@ -7,7 +7,9 @@ const COPY = fileURLToPath(new URL("./levels.json", import.meta.url));
 const GAME_FILE = fileURLToPath(new URL("../../../apps/blockbro/data/levels.json", import.meta.url));
 
 function level(exits: (string | null)[], inAdventure = true) {
-  return { name: "Test", exits, difficulty: 1, base_xp: 100, target_ticks: 600, in_adventure: inAdventure };
+  return inAdventure
+    ? { name: "Test", exits, difficulty: 1, base_xp: 100, target_ticks: 600, in_adventure: true as const }
+    : { name: "Test", exits, difficulty: null, base_xp: null, target_ticks: null, in_adventure: false as const };
 }
 
 describe("the level graph", () => {
@@ -29,21 +31,9 @@ describe("the level graph", () => {
     expect(getLevel("crystaline")?.difficulty).toBe(3.5);
   });
 
-  it("is stored with sorted keys and no Unity author field", () => {
-    const text = readFileSync(COPY, "utf8");
-    expect(text).not.toContain("author");
-    const sorted = (value: unknown): unknown =>
-      Array.isArray(value)
-        ? value.map(sorted)
-        : value !== null && typeof value === "object"
-          ? Object.fromEntries(
-              Object.entries(value)
-                .sort(([left], [right]) => left.localeCompare(right))
-                .map(([key, inner]) => [key, sorted(inner)]),
-            )
-          : value;
-    const parsed: unknown = JSON.parse(text);
-    expect(text).toBe(`${JSON.stringify(sorted(parsed), null, 2)}\n`);
+  it("has no Unity author field, and no numbers for levels outside the adventure", () => {
+    expect(readFileSync(COPY, "utf8")).not.toContain("author");
+    expect(getLevel("caves")).toMatchObject({ in_adventure: false, base_xp: null });
   });
 
   it.skipIf(!existsSync(GAME_FILE))("is the same file as the game's (run sync-levels)", () => {

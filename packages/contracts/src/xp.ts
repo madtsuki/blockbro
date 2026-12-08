@@ -1,4 +1,4 @@
-import type { Level } from "./levels.js";
+import type { AdventureLevel } from "./levels.js";
 
 /**
  * XP thresholds, ported from the Unity-era API's `player-level.json`: entry `n - 1` is the most XP
@@ -25,7 +25,7 @@ export const MAX_PLAYER_LEVEL = PLAYER_LEVEL_MAX_XP.length;
  * with a floor of half the base XP. Integer maths: difficulty is taken in hundredths and the
  * result is rounded down, so every platform computes the same number.
  */
-export function xpForLevelRun(level: Pick<Level, "base_xp" | "difficulty" | "target_ticks">, ticks: number): number {
+export function xpForLevelRun(level: Pick<AdventureLevel, "base_xp" | "difficulty" | "target_ticks">, ticks: number): number {
   if (!Number.isSafeInteger(ticks) || ticks < 1) {
     throw new RangeError(`ticks must be a positive integer, got ${ticks}`);
   }
