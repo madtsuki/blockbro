@@ -170,8 +170,9 @@ static func ascii(recorder: RunRecorder) -> String:
 	var state := recorder.state
 	var footing := "ground" if player.on_ground else "air"
 	var px := [Fixed.to_px(player.x), Fixed.to_px(player.y), player.vx, player.vy, footing]
+	var mask := mask_text(recorder.held_mask)
 	var lines: PackedStringArray = [
-		"tick %d  hash %s  mask %s" % [state.tick, state.state_hash(), mask_text(recorder.held_mask)],
+		"tick %d  hash %s  mask %s" % [state.tick, state.state_hash(), mask],
 		"player px (%d, %d)  v (%d, %d)  %s" % px,
 	]
 	for row: int in range(first_row, mini(first_row + VIEW_ROWS, world.height)):
