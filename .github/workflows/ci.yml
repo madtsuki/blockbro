@@ -56,7 +56,8 @@ jobs:
           use-dotnet: false
       - name: Install the GDScript formatter
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/formatter.zip" \n            "https://github.com/GDQuest/GDScript-formatter/releases/download/${FORMATTER_VERSION}/gdscript-formatter-${FORMATTER_VERSION}-linux-x86_64.zip"
+          curl -sSfL -o "$RUNNER_TEMP/formatter.zip" \
+            "https://github.com/GDQuest/GDScript-formatter/releases/download/${FORMATTER_VERSION}/gdscript-formatter-${FORMATTER_VERSION}-linux-x86_64.zip"
           echo "${FORMATTER_SHA256}  $RUNNER_TEMP/formatter.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/formatter.zip" -d "$RUNNER_TEMP/formatter"
           binary=$(find "$RUNNER_TEMP/formatter" -type f -name 'gdscript-formatter*' | head -1)
