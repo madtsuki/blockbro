@@ -4,7 +4,8 @@ extends Control
 ##
 ## On the web, `?spike` in the page URL runs the determinism check on the run log the page put in
 ## `window.blockbroSpikeLog`, and leaves the result in `window.blockbroSpikeResult`
-## (apps/blockbro/e2e/determinism.spec.ts) instead of playing.
+## (apps/blockbro/e2e/determinism.spec.ts) instead of playing. The verifier build, or `--verify`
+## after `--`, checks one uploaded run log, prints the verdict and quits (VerifyCommand).
 
 # A string, not a boolean: the bridge hands a JS `true` back as the int 1.
 const WANTS_SPIKE_JS := "new URLSearchParams(window.location.search).has('spike') ? 'yes' : 'no'"
@@ -14,6 +15,11 @@ const SPIKE_LOG_JS := "window.blockbroSpikeLog || ''"
 
 
 func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if VerifyCommand.wanted(args):
+		print(VerifyCommand.VERDICT_PREFIX, JSON.stringify(VerifyCommand.run(args)))
+		get_tree().quit()
+		return
 	_version_label.text = "BlockBro %s" % ProjectSettings.get_setting("application/config/version")
 	if OS.has_feature("web") and str(JavaScriptBridge.eval(WANTS_SPIKE_JS, true)) == "yes":
 		_run_spike.call_deferred()

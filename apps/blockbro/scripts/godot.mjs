@@ -4,7 +4,7 @@
 // Headless Godot 4.4-4.7 can exit 0 after a script error, so the exit code alone is not trusted
 // (docs/standards/GODOT.md, "Tools"). Output lines matching ERROR_PATTERNS fail the run.
 //
-// Usage: node scripts/godot.mjs <import|test|check-sim|cli|export-web|run> [-- extra args]
+// Usage: node scripts/godot.mjs <import|test|check-sim|cli|export-web|export-verifier|run> [-- args]
 // The Godot binary comes from $GODOT_BIN, else `godot` on PATH.
 //
 // export-web with $BLOCKBRO_GAME_API_URL set bakes that server URL into the build
@@ -21,6 +21,8 @@ const godotBin = process.env.GODOT_BIN || "godot";
 // The web export goes to export/web/ inside the project; export/.gdignore keeps Godot from
 // importing its own build output.
 const webOut = resolve(projectDir, "export/web/index.html");
+// The run verifier for apps/server (docs/VERIFY.md): a headless Linux build and its .pck.
+const verifierOut = resolve(projectDir, "export/verifier/blockbro-verifier.x86_64");
 
 const ERROR_PATTERNS = [/SCRIPT ERROR/, /Parse Error/, /^\s*ERROR:/, /USER ERROR/];
 
@@ -33,6 +35,7 @@ const commands = {
   "check-sim": ["--script", "res://tools/check_sim.gd"],
   cli: ["--script", "res://tools/cli.gd", "--", ...extra],
   "export-web": ["--export-release", "Web", webOut],
+  "export-verifier": ["--export-release", "Verifier", verifierOut],
   run: [...extra],
 };
 
@@ -43,6 +46,10 @@ if (!(command in commands)) {
 
 const projectFile = resolve(projectDir, "project.godot");
 let originalProject;
+if (command === "export-verifier") {
+  mkdirSync(dirname(verifierOut), { recursive: true });
+  writeFileSync(resolve(projectDir, "export/.gdignore"), "");
+}
 if (command === "export-web") {
   mkdirSync(dirname(webOut), { recursive: true });
   writeFileSync(resolve(projectDir, "export/.gdignore"), "");
