@@ -47,6 +47,13 @@ export default function PrivacyPage() {
         replays, and to reproduce bugs you report.
       </p>
 
+      <h2>What anyone can see</h2>
+      <p>
+        Your display name is public: the game makes one up for you, and you can change it. It shows on the leaderboards
+        next to your best times, and on your player page with your player level, XP, the date you started and your
+        stats (adventures and levels finished, your best adventure time). Nothing else about you is shown.
+      </p>
+
       <h2>What stays on your device</h2>
       <p>
         Your options, key bindings and chosen character are saved in your browser on this device only. We never

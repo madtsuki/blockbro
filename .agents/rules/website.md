@@ -34,6 +34,15 @@ shadcn/ui components) with BlockBro's own look.
 - API calls from the game go to the same origin (`/api/*` rewritten to the server project), so
   no CORS setup is needed for the website's own build.
 
+## Leaderboards and player pages
+
+- Server components read the server through `lib/api.ts` only, at `BLOCKBRO_API_URL`, and check
+  every answer with the packages/contracts schema. The browser never calls the server for them.
+- An answer the contracts refuse, a missing server and a 404 each have their own state; a page
+  never breaks on what the server sends.
+- Leaderboard answers may be cached for a minute (`REVALIDATE_SECONDS`); nothing personal is
+  cached, because nothing personal is shown.
+
 ## UI rules
 
 - Every async view has loading, empty, error and success states; none shifts the layout.

@@ -5,11 +5,11 @@ export interface NavItem {
   readonly label: string;
 }
 
-/**
- * Links in the header, before the Play button. Leaderboards (docs/MIGRATION.md 6.3) slot in
- * here as `{ href: "/leaderboards", label: "Leaderboards" }`.
- */
-export const HEADER_ITEMS: readonly NavItem[] = [{ href: "/#how-to-play", label: "How to play" }];
+/** Links in the header, before the Play button. */
+export const HEADER_ITEMS: readonly NavItem[] = [
+  { href: "/#how-to-play", label: "How to play" },
+  { href: "/leaderboards", label: "Leaderboards" },
+];
 
 /** The header's call to action. */
 export const PLAY_ITEM: NavItem = { href: "/play", label: "Play" };

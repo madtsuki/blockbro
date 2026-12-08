@@ -81,6 +81,9 @@ importers:
       '@blockbro/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@blockbro/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@tailwindcss/postcss':
         specifier: ^4.2.1
         version: 4.3.5

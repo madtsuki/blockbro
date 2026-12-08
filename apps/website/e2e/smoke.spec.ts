@@ -52,3 +52,22 @@ test("the play page starts the game, or says it is not here yet", async ({ page,
   const entry = await request.get("/play/index.html");
   expect(entry.headers()["cache-control"]).toBe("no-cache");
 });
+
+test("the leaderboards page lists every board, and says when the server is away", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Leaderboards" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Leaderboards");
+  const boards = page.getByRole("navigation", { name: "Boards" });
+  await expect(boards.getByRole("link", { name: "Adventure: Dawn to The End" })).toHaveAttribute("aria-current", "page");
+  await boards.getByRole("link", { name: "Dawn", exact: true }).click();
+  await expect(page).toHaveURL(/board=dawn/);
+  await expect(page.getByRole("heading", { level: 2, name: "Dawn" })).toBeVisible();
+  if (!process.env.BLOCKBRO_API_URL) {
+    await expect(page.getByRole("alert")).toContainText("can’t reach the game server");
+  }
+});
+
+test("a player page that cannot exist is a 404", async ({ page }) => {
+  const response = await page.goto("/players/not-a-player");
+  expect(response?.status()).toBe(404);
+});
