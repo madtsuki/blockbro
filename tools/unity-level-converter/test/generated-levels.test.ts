@@ -48,10 +48,14 @@ const GraphFile = z.strictObject({
 
 const graphText = readFileSync(`${REPO}apps/blockbro/data/levels.json`, "utf8");
 const graph = GraphFile.parse(JSON.parse(graphText));
+/** Hand-made rooms in levels/ that are not converted from Unity (the game's own tests check them). */
+const ROOMS = new Set(["playground", "sandbox"]);
 const levelTexts = new Map(
   readdirSync(LEVELS)
     .filter((file) => file.endsWith(".json"))
-    .map((file) => [file.slice(0, -".json".length), readFileSync(`${LEVELS}${file}`, "utf8")]),
+    .map((file) => file.slice(0, -".json".length))
+    .filter((id) => !ROOMS.has(id))
+    .map((id) => [id, readFileSync(`${LEVELS}${id}.json`, "utf8")]),
 );
 const levels = new Map([...levelTexts].map(([id, text]) => [id, LevelFile.parse(JSON.parse(text))]));
 
