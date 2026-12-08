@@ -12,6 +12,7 @@
     "build": "turbo run build",
     "check:agents": "bash scripts/check-agent-files.sh",
     "check:links": "node scripts/check-links.mjs",
+    "game:cli": "pnpm --silent --filter @blockbro/game cli",
     "changeset": "changeset"
   },
   "devDependencies": {

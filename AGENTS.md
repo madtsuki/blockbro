@@ -53,7 +53,8 @@ apps/
     project.godot
     src/
       sim/             PURE: step(state, mask) -> events. No Node, physics, clock or I/O
-      level/           level scenes -> SimWorld (read-only data for the sim)
+      level/           level scenes and data files -> SimWorld, Tuning (read-only data for the sim)
+      runlog/          run logs (§4): record a run, save and read it, replay and compare
       game/            nodes that draw sim state with interpolation; never write it
       input/           devices -> input mask per tick
       audio/           reacts to sim events
@@ -61,7 +62,7 @@ apps/
       net/             typed HTTP client for apps/server
       persist/         device-only options, bindings, offline run queue
       autoload/        the few global singletons
-    levels/            one scene per level
+    levels/            one scene per level (ASCII rooms, <id>.txt, until the phase 3 converter)
     data/              tuning.json, levels.json (graph, target times)
     assets/            art, audio, fonts; a LICENSE.md in every folder
     tools/             cli.gd (agent verbs), check_sim.gd, level tools
@@ -78,22 +79,27 @@ art-src/               layered art sources; never imported by Godot
 docs/                  GDD, standards, plans
 ```
 
-Layers depend downward only: `ui`, `game`, `audio`, `net` → `sim` and `level`; `sim` depends on
-nothing but `data`.
+Layers depend downward only: `ui`, `game`, `audio`, `net` → `runlog`, `sim` and `level`;
+`runlog` → `sim` and `level`; `level` → `sim`; `sim` depends on nothing.
 
 ## 4. Run log
 
-NDJSON, one record per line: `header` (game version and git hash, sim version, tuning hash, level
-id and content hash, seed, platform), `input` (`{tick, mask}`, on change only), `ev`, `hash` (every
-60 ticks), `marker` (report, restart, bookmark), `end` (result, ticks). Logs carry no names or
-personal data.
+NDJSON, one record per line, each with a `type` (`src/runlog/run_log.gd`): `header` (log format,
+game version and commit, sim version, tuning hash, level id and content hash, seed, platform),
+`input` (`tick`, `mask`; on change only), `ev` (`tick`, `name`, `data`), `hash` (state hash every
+60 ticks), `marker` (report, restart, bookmark), `end` (ticks, result, final hash). The inputs alone
+reproduce the run. Logs carry no names or personal data.
 
 ## 5. Agent interface
 
-`godot --headless --path apps/blockbro --script res://tools/cli.gd -- <verb>` (wrapped as
-`pnpm game:cli <verb>`) exposes `level new --level --seed`, `step --ticks [--inputs]`,
-`observe --format json|ascii`, `act --mask`, `replay load|seek|diff`, `fuzz --runs`. ASCII
-observation stays under about 3 KB. An MCP server exposing the same verbs comes in phase 7.
+`godot --headless --path apps/blockbro --script res://tools/cli.gd -- <verb>`, wrapped as
+`pnpm -s game:cli <verb>` (`-s` keeps the output to the CLI's own JSON). `help` lists the verbs:
+`level new --level <id> [--seed]`, `step [--ticks] [--inputs RIGHT*30,RIGHT+JUMP*12]`,
+`act --mask RIGHT+JUMP [--ticks]`, `observe [--format json|ascii]`, `replay load <log>`,
+`replay seek <tick> [--truncate]`, `replay diff <a> <b>`. The session is a run log
+(`--log`, default `user://cli/session.ndjson`): each call replays it, acts and saves it. ASCII
+observation stays under about 3 KB. `fuzz --runs` comes with the fuzzer in phase 2; an MCP server
+exposing the same verbs comes in phase 7.
 
 ## 6. Testing
 
@@ -131,7 +137,7 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | GDScript format and lint (GDQuest GDScript-formatter) | `pnpm --filter @blockbro/game format`, `… lint` | 1 |
 | Sim guard: banned APIs in `src/sim/` | `pnpm --filter @blockbro/game check:sim` | 1 |
 | GDScript tests (GUT) and replays | `pnpm --filter @blockbro/game test` | 1 |
-| Agent CLI | `pnpm game:cli <verb>` | 1 |
+| Agent CLI | `pnpm -s game:cli <verb>` (`help` lists verbs) | 1 |
 | Web export | `pnpm --filter @blockbro/game export:web` | 2 |
 | Server locally | `pnpm --filter @blockbro/server dev` | 4 |
 | Website locally (with the web build) | `pnpm --filter @blockbro/website dev` | 6 |

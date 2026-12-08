@@ -22,7 +22,7 @@ Setup (Godot 4.7.2, the formatter, `GODOT_BIN`): apps/blockbro/README.md.
    `tests/replays/`.
 5. **Read the output.** Any `SCRIPT ERROR`, `Parse Error`, `ERROR:` or `WARNING:` that your change
    introduced is a failure, even if the command passed.
-6. **Look at it** when the change is visible: `pnpm game:cli observe --format ascii` for the sim,
+6. **Look at it** when the change is visible: `pnpm -s game:cli observe --format ascii` for the sim,
    or run the web export (`pnpm --filter @blockbro/game export:web`) and take a screenshot.
 
 ## When a replay fails
@@ -31,4 +31,4 @@ Setup (Godot 4.7.2, the formatter, `GODOT_BIN`): apps/blockbro/README.md.
   replays with `pnpm --filter @blockbro/game replays:record -- <level>` and write the reason in the
   commit and the changeset.
 - If it was not meant to (refactor, view, UI, events), the change is wrong. Find the first differing
-  tick with `pnpm game:cli replay diff <old.ndjson> <new.ndjson>`.
+  tick with `pnpm -s game:cli replay diff <old.ndjson> <new.ndjson>`.

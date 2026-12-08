@@ -84,3 +84,17 @@ static func random_run(sim: Sim, state: SimState, input_seed: int, ticks: int) -
 			rng = SimRng.next_state(rng)
 			mask = RANDOM_MASKS[SimRng.below(rng, RANDOM_MASKS.size())]
 		sim.step(state, mask)
+
+
+## A recorder that has played `ticks` ticks of the same seeded random input as `random_run`, on
+## COURSE with run seed 7.
+static func recorded(ticks: int) -> RunRecorder:
+	var recorder := RunRecorder.start(make_sim(COURSE), "course", 7)
+	var rng := SimRng.seed_state(42)
+	var mask := 0
+	for i: int in ticks:
+		if i % 8 == 0:
+			rng = SimRng.next_state(rng)
+			mask = RANDOM_MASKS[SimRng.below(rng, RANDOM_MASKS.size())]
+		recorder.step(mask)
+	return recorder

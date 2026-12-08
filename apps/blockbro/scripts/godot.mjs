@@ -32,7 +32,9 @@ if (!(command in commands)) {
   process.exit(2);
 }
 
-const args = ["--headless", "--path", projectDir, ...commands[command]];
+// The CLI's output is JSON for agents, so it skips the engine's version header.
+const header = command === "cli" ? ["--no-header"] : [];
+const args = ["--headless", ...header, "--path", projectDir, ...commands[command]];
 const child = spawn(godotBin, args, { stdio: ["ignore", "pipe", "pipe"] });
 
 const errors = [];

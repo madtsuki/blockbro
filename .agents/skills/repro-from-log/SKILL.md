@@ -6,7 +6,7 @@ description: Reproduce a BlockBro bug report from its run log, find the cause, f
 # Reproduce a report from its run log
 
 A run log replays to the tick (AGENTS.md §4), so a report with a log is a failing test waiting to be
-written. Commands below use the agent CLI (`pnpm game:cli`, AGENTS.md §5).
+written. Commands below use the agent CLI (`pnpm -s game:cli`, AGENTS.md §5).
 
 ## Steps
 
@@ -15,11 +15,11 @@ written. Commands below use the agent CLI (`pnpm game:cli`, AGENTS.md §5).
    separate worktree first; old logs replay only at their version.
 2. **Replay to the marker.**
    ```text
-   pnpm game:cli replay load <log>
-   pnpm game:cli replay seek <marker tick - 120>
-   pnpm game:cli observe --format ascii
-   pnpm game:cli step --ticks 120
-   pnpm game:cli observe --format json
+   pnpm -s game:cli replay load <log>
+   pnpm -s game:cli replay seek <marker tick - 120>
+   pnpm -s game:cli observe --format ascii
+   pnpm -s game:cli step --ticks 120
+   pnpm -s game:cli observe --format json
    ```
    Read the events between the two observations. Confirm you see what the player described before
    changing anything. If the replay's hashes do not match the log's `hash` lines, stop: that is a

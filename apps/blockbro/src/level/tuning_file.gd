@@ -12,24 +12,21 @@ static func read(path: String = DEFAULT_PATH) -> Tuning:
 	return parse(FileAccess.get_file_as_string(path))
 
 
-## Parses tuning JSON. JSON numbers arrive as floats, so each value must be a whole number.
+## Parses tuning JSON. Every value must be a whole number.
 static func parse(text: String) -> Tuning:
-	var json := JSON.new()
-	if json.parse(text) != OK:
-		return _failed("line %d: %s" % [json.get_error_line(), json.get_error_message()])
-	if typeof(json.data) != TYPE_DICTIONARY:
+	var parsed := JsonInts.parse(text)
+	if parsed.has("error"):
+		return _failed(str(parsed["error"]))
+	if typeof(parsed["value"]) != TYPE_DICTIONARY:
 		return _failed("tuning must be a JSON object")
-	var source: Dictionary = json.data
+	var source: Dictionary = parsed["value"]
 	var values := { }
 	var problems: Array[String] = []
 	for key: Variant in source.keys():
-		var value: Variant = source[key]
 		if str(key).begins_with("_"):
 			continue
-		if typeof(value) == TYPE_FLOAT and float(value) == float(int(value)):
-			values[key] = int(value)
-		elif typeof(value) == TYPE_INT:
-			values[key] = value
+		if typeof(source[key]) == TYPE_INT:
+			values[key] = source[key]
 		else:
 			problems.append("%s must be a whole number" % key)
 	var tuning := Tuning.from_dict(values)

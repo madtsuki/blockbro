@@ -73,6 +73,12 @@ jobs:
         run: pnpm --filter @blockbro/game test
       - if: ${{ !cancelled() && steps.import.outcome == 'success' }}
         run: pnpm --filter @blockbro/game check:sim
+      - name: Agent CLI smoke test
+        if: ${{ !cancelled() && steps.import.outcome == 'success' }}
+        run: |
+          pnpm -s game:cli level new --level sandbox --seed 1
+          pnpm -s game:cli step --inputs "RIGHT*30,RIGHT+JUMP*20,NONE*30"
+          pnpm -s game:cli observe --format ascii
       - if: ${{ !cancelled() && steps.import.outcome == 'success' }}
         run: pnpm --filter @blockbro/game lint
       - id: format

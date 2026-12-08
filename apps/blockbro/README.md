@@ -28,6 +28,7 @@ it writes a `.uid` file next to each script; commit them.
 | Format | `pnpm --filter @blockbro/game format` |
 | Format check and lint | `pnpm --filter @blockbro/game format:check`, `… lint` |
 | Sim guard: banned APIs in `src/sim/` | `pnpm --filter @blockbro/game check:sim` |
+| Agent CLI (from the repo root) | `pnpm -s game:cli help` |
 
 Every command fails on `SCRIPT ERROR`, `Parse Error` or `ERROR:` in Godot's output, not only on
 its exit code.
