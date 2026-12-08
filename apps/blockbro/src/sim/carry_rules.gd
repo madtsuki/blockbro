@@ -25,12 +25,7 @@ static func act(
 
 
 ## Picks up the nearest free item within reach in front of the player, if it fits above the head.
-static func pick(
-	state: SimState,
-	world: SimWorld,
-	tuning: Tuning,
-	events: Array[SimEvent],
-) -> void:
+static func pick(state: SimState, world: SimWorld, tuning: Tuning, events: Array[SimEvent]) -> void:
 	var player := state.player
 	var body := SimSpace.player_rect(player, tuning)
 	var reach := tuning.pickup_reach_px * SimConst.SUBPIXEL

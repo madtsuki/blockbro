@@ -5,13 +5,7 @@ extends GutTest
 const Fixtures := preload("res://tests/helpers/sim_fixtures.gd")
 const PX := SimConst.SUBPIXEL
 ## The player walks right into a block on the floor.
-const ROOM := [
-	"#..........#",
-	"#..........#",
-	"#..........#",
-	"#P.B.......#",
-	"############",
-]
+const ROOM := ["#..........#", "#..........#", "#..........#", "#P.B.......#", "############"]
 const WIDE := [
 	"#......................#",
 	"#......................#",
