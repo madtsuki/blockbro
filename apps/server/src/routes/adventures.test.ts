@@ -1,7 +1,7 @@
 import {
   adventureResponseSchema,
   findAdventurePath,
-  getLevel,
+  getAdventureLevel,
   LEVELS,
   listAdventuresResponseSchema,
   MAX_ACTIVE_ADVENTURES,
@@ -27,7 +27,7 @@ function upload(app: FastifyInstance, guest: Guest, adventureId: string, payload
   return app.inject({ method: "POST", url: `/v1/adventures/${adventureId}/level-runs`, headers: { authorization: guest.authorization }, payload });
 }
 
-const DAWN = getLevel("dawn");
+const DAWN = getAdventureLevel("dawn");
 
 describe("adventure runs", () => {
   let testApp: TestApp;
@@ -146,7 +146,7 @@ describe("adventure runs", () => {
     let expectedXp = 0;
     let expectedTicks = 0;
     for (const step of path) {
-      const level = getLevel(step.level);
+      const level = getAdventureLevel(step.level);
       const ticks = level?.target_ticks ?? 600;
       expectedXp += level === undefined ? 0 : xpForLevelRun(level, ticks);
       expectedTicks += ticks;

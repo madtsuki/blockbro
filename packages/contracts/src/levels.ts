@@ -136,6 +136,12 @@ export function getLevel(id: string): Level | undefined {
   return Object.hasOwn(LEVELS.levels, id) ? LEVELS.levels[id] : undefined;
 }
 
+/** The level `id` if it is in the adventure (and so has XP and a target time), else undefined. */
+export function getAdventureLevel(id: string): AdventureLevel | undefined {
+  const level = getLevel(id);
+  return level?.in_adventure === true ? level : undefined;
+}
+
 /**
  * Where door `exit` (1-based) of `level` leads: a level id, `"end"`, `null` for a door that leads
  * nowhere, or undefined when the level has no such door.

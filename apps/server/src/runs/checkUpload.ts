@@ -2,7 +2,7 @@ import {
   checkRunLog,
   exitDestination,
   getLevel,
-  type Level,
+  type AdventureLevel,
   type RunLogEnd,
   type RunLogHeader,
   type uploadLevelRunRequestSchema,
@@ -14,7 +14,7 @@ import { badRequest, payloadTooLarge } from "../http/errors.js";
 export type LevelRunUpload = z.infer<typeof uploadLevelRunRequestSchema>;
 
 export interface CheckedUpload {
-  readonly level: Level;
+  readonly level: AdventureLevel;
   /** Where the door leads: a level id or "end". */
   readonly destination: string;
   readonly header: RunLogHeader;
