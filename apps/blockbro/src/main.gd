@@ -1,9 +1,10 @@
 extends Control
-## Entry scene. A placeholder until the game flow lands (docs/MIGRATION.md, phase 5).
+## Entry scene: plays the sandbox level until the game flow lands (docs/MIGRATION.md, phase 5),
+## with the build version in a corner.
 ##
 ## On the web, `?spike` in the page URL runs the determinism check on the run log the page put in
 ## `window.blockbroSpikeLog`, and leaves the result in `window.blockbroSpikeResult`
-## (apps/blockbro/e2e/determinism.spec.ts).
+## (apps/blockbro/e2e/determinism.spec.ts) instead of playing.
 
 # A string, not a boolean: the bridge hands a JS `true` back as the int 1.
 const WANTS_SPIKE_JS := "new URLSearchParams(window.location.search).has('spike') ? 'yes' : 'no'"
@@ -16,6 +17,13 @@ func _ready() -> void:
 	_version_label.text = "BlockBro %s" % ProjectSettings.get_setting("application/config/version")
 	if OS.has_feature("web") and str(JavaScriptBridge.eval(WANTS_SPIKE_JS, true)) == "yes":
 		_run_spike.call_deferred()
+		return
+	var corner := Control.PRESET_BOTTOM_LEFT
+	_version_label.set_anchors_and_offsets_preset(corner, Control.PRESET_MODE_MINSIZE, 8)
+	_version_label.modulate.a = 0.6
+	var play := Play.new()
+	add_child(play)
+	move_child(play, 0)
 
 
 func _run_spike() -> void:

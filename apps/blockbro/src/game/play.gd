@@ -1,0 +1,226 @@
+class_name Play
+extends Node2D
+## Plays one level: steps the sim at 60 Hz through a RunRecorder and puts the views where the sim's
+## bodies are. The engine's physics interpolation smooths the views between ticks; teleports reset
+## it. F1 shows the debug overlay and hitboxes, R restarts. Until the game flow lands (phase 5)
+## this is the whole game.
+
+## A key opened a door: the run is over.
+signal cleared(exit: int, ticks: int)
+
+## Pixels on screen per level pixel.
+const ZOOM := 2.0
+
+## The level played when nothing else is started.
+@export var level_id := "sandbox"
+@export var run_seed := 1
+## False in tests, which call `tick` themselves.
+var running := true
+var recorder: RunRecorder
+var player_view := EntityView.new()
+var item_views: Array[EntityView] = []
+var gate_views: Array[EntityView] = []
+var button_views: Array[EntityView] = []
+var powerup_views: Array[EntityView] = []
+var door_views: Array[EntityView] = []
+var portal_views: Array[EntityView] = []
+var overlay := DebugOverlay.new()
+var banner := Label.new()
+
+var _tiles := TilesView.new()
+var _views := Node2D.new()
+var _hitboxes := HitboxView.new()
+var _camera := Camera2D.new()
+var _hud := CanvasLayer.new()
+
+
+func _init() -> void:
+	add_child(_tiles)
+	add_child(_views)
+	player_view.setup(EntityView.PLAYER, Vector2.ZERO, ViewPalette.PLAYER)
+	add_child(player_view)
+	_camera.zoom = Vector2(ZOOM, ZOOM)
+	player_view.add_child(_camera)
+	_hitboxes.visible = false
+	add_child(_hitboxes)
+	banner.visible = false
+	banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	banner.position.y = 24
+	banner.add_theme_font_size_override("font_size", 28)
+	banner.add_theme_constant_override("outline_size", 6)
+	banner.add_theme_color_override("font_outline_color", Color.BLACK)
+	_hud.add_child(banner)
+	add_child(_hud)
+	add_child(overlay)
+
+
+func _ready() -> void:
+	if recorder != null:
+		return
+	var world := LevelLibrary.load_world(level_id)
+	var tuning := TuningFile.read()
+	if not world.is_valid() or not tuning.is_valid():
+		push_error("cannot play %s: %s" % [level_id, world.errors + tuning.errors])
+		return
+	start(world, tuning, level_id)
+
+
+func _physics_process(_delta: float) -> void:
+	if running and recorder != null:
+		tick(PlayInput.mask())
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.physical_keycode == KEY_F1:
+		toggle_debug()
+	elif key.physical_keycode == KEY_R:
+		restart()
+
+
+## Starts a run of `world` from tick 0.
+func start(world: SimWorld, tuning: Tuning, id: String) -> void:
+	level_id = id
+	recorder = RunRecorder.start(Sim.new(world, tuning), id, run_seed)
+	_tiles.show_world(world)
+	_build_views(world, tuning)
+	var tile := SimConst.TILE_PX
+	_camera.limit_left = 0
+	_camera.limit_top = 0
+	_camera.limit_right = world.width * tile
+	_camera.limit_bottom = world.height * tile
+	banner.visible = false
+	_sync()
+	for view: Node2D in _all_views():
+		view.reset_physics_interpolation()
+
+
+## Starts the same level again.
+func restart() -> void:
+	if recorder != null:
+		start(recorder.sim.world, recorder.sim.tuning, level_id)
+
+
+## Advances the run one tick holding `mask`, and moves the views.
+func tick(mask: int) -> void:
+	var events := recorder.step(mask)
+	_sync()
+	for event: SimEvent in events:
+		match event.type:
+			SimEvent.PORTAL_USED, SimEvent.PLAYER_FELL:
+				player_view.reset_physics_interpolation()
+			SimEvent.BLOCK_RESPAWNED, SimEvent.KEY_RESPAWNED:
+				var index: int = event.data.get("item", -1)
+				item_views[index].reset_physics_interpolation()
+			SimEvent.DOOR_OPENED:
+				var door: int = event.data.get("door", -1)
+				door_views[door].set_look(true)
+			SimEvent.LEVEL_CLEARED:
+				var exit: int = event.data.get("exit", 0)
+				var ticks: int = event.data.get("ticks", 0)
+				_show_cleared(exit, ticks)
+	overlay.show_state(recorder)
+	_hitboxes.show_state(recorder.sim, recorder.state)
+
+
+## F1: the overlay and the hitboxes together.
+func toggle_debug() -> void:
+	overlay.toggle()
+	_hitboxes.visible = overlay.visible
+	if recorder != null:
+		overlay.show_state(recorder)
+		_hitboxes.show_state(recorder.sim, recorder.state)
+
+
+func _build_views(world: SimWorld, tuning: Tuning) -> void:
+	for child: Node in _views.get_children():
+		_views.remove_child(child)
+		child.queue_free()
+	door_views = _views_of(world.doors)
+	button_views = _views_of(world.buttons)
+	gate_views = _views_of(world.gates)
+	powerup_views = _views_of(world.powerups)
+	portal_views = _views_of(world.portals)
+	item_views = _views_of(world.items)
+	var size := Vector2(tuning.player_width_px, tuning.player_height_px)
+	player_view.setup(EntityView.PLAYER, size, ViewPalette.PLAYER)
+	_camera.position = size / 2
+
+
+## A view for each entity, placed where the level puts it, in drawing order.
+func _views_of(entities: Array[SimEntity]) -> Array[EntityView]:
+	var views: Array[EntityView] = []
+	for entity: SimEntity in entities:
+		var view := EntityView.new()
+		var size := Vector2(entity.w, entity.h)
+		view.setup(entity.kind, size, _colour_of(entity), _label_of(entity))
+		view.position = Vector2(entity.rect().position) / SimConst.SUBPIXEL
+		_views.add_child(view)
+		views.append(view)
+	return views
+
+
+func _colour_of(entity: SimEntity) -> Color:
+	match entity.kind:
+		SimEntity.BLOCK:
+			return ViewPalette.BLOCK
+		SimEntity.KEY:
+			return ViewPalette.KEY
+		SimEntity.DOOR:
+			return ViewPalette.DOOR
+		SimEntity.BUTTON:
+			return ViewPalette.BUTTON
+		SimEntity.PORTAL:
+			return ViewPalette.portal(entity.colour)
+		SimEntity.POWERUP:
+			return ViewPalette.POWERUP
+	return ViewPalette.GATE
+
+
+func _label_of(entity: SimEntity) -> String:
+	if entity.kind == SimEntity.KEY:
+		return str(entity.number)
+	if entity.kind != SimEntity.DOOR:
+		return ""
+	var numbers: PackedStringArray = []
+	for number: int in entity.keys:
+		numbers.append(str(number))
+	return ",".join(numbers)
+
+
+## Puts every moving view where the sim has its body now.
+func _sync() -> void:
+	var state := recorder.state
+	var world := recorder.sim.world
+	var player := state.player
+	player_view.position = _px(Vector2i(player.x, player.y))
+	player_view.set_look(player.boost_ticks > 0, player.facing)
+	for i: int in item_views.size():
+		var item := state.items[i]
+		item_views[i].position = _px(Vector2i(item.x, item.y))
+	for i: int in gate_views.size():
+		gate_views[i].position = _px(SimSpace.gate_rect(state, world, i).position)
+	for i: int in button_views.size():
+		button_views[i].set_look(state.buttons_down[i])
+	for i: int in powerup_views.size():
+		powerup_views[i].visible = state.powerup_wait[i] == 0
+
+
+func _show_cleared(exit: int, ticks: int) -> void:
+	var seconds := float(ticks) / SimConst.TICKS_PER_SECOND
+	banner.text = "Cleared through door %d in %.2f s. R to play again." % [exit, seconds]
+	banner.visible = true
+	cleared.emit(exit, ticks)
+
+
+func _all_views() -> Array[Node2D]:
+	var views: Array[Node2D] = [player_view]
+	for child: Node in _views.get_children():
+		views.append(child as Node2D)
+	return views
+
+
+static func _px(sub: Vector2i) -> Vector2:
+	return Vector2(sub) / SimConst.SUBPIXEL
