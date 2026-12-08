@@ -170,7 +170,7 @@ func _colour_of(entity: SimEntity) -> Color:
 		SimEntity.BLOCK:
 			return ViewPalette.BLOCK
 		SimEntity.KEY:
-			return ViewPalette.KEY
+			return Brand.key_colour(entity.number)
 		SimEntity.DOOR:
 			return ViewPalette.DOOR
 		SimEntity.BUTTON:
