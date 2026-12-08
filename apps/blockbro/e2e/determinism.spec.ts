@@ -28,9 +28,7 @@ test("the web build replays a native run log to the same hashes", async ({ page 
   const end = JSON.parse(lines[lines.length - 1]) as { type: string; tick: number; hash: string };
   expect(end.type).toBe("end");
 
-  page.on("console", (message) => {
-    if (message.text().startsWith("determinism spike:")) console.log(message.text());
-  });
+  page.on("console", (message) => console.log(`console.${message.type()}: ${message.text()}`));
   page.on("pageerror", (error) => console.log(`page error: ${error.message}`));
   await page.addInitScript((log) => {
     (window as unknown as SpikeWindow).blockbroSpikeLog = log;

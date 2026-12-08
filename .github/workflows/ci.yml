@@ -121,3 +121,6 @@ jobs:
           echo "SPIKE_LOG=$log" >> "$GITHUB_ENV"
       - run: pnpm --filter @blockbro/game exec playwright install --with-deps chromium
       - run: pnpm --filter @blockbro/game spike:web
+      - name: Show the page when the spike fails
+        if: failure()
+        run: cat apps/blockbro/export/test-results/*/error-context.md || true
