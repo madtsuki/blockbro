@@ -85,7 +85,7 @@ Port: export frames to `apps/blockbro/assets/characters/<name>/<anim>_<frame>.pn
 | Portal Particle: `Portal_16` + 5 textures | Portal effect | 11 | `GPUParticles2D` with our own textures (CPUParticles2D on the web if needed) |
 | AllIn1SpriteLighting: shader + 3 textures | Block and key outline glow | 4 | A small `canvas_item` outline shader of our own |
 | Rebinding UI | Controls menu | 4 | Our rebinding screen over Godot's `InputMap` |
-| LiberationSans (TMP) | All text | 5 | A brand font chosen with the website (OFL), as `FontFile` with MSDF |
+| LiberationSans (TMP) | All text | 5 | Fredoka (OFL 1.1), the brand font shared with the website: `assets/fonts/`, copied from `@fontsource/fredoka` by `packages/brand`; a `FontFile` with MSDF |
 
 ## Audio
 

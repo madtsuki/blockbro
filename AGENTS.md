@@ -63,7 +63,7 @@ apps/
       persist/         device-only options, bindings, offline run queue
       autoload/        the few global singletons
     levels/            one JSON file per level (docs/LEVEL_FORMAT.md)
-    data/              tuning.json, levels.json (graph, target times)
+    data/              tuning.json, levels.json (graph, target times), brand.json (generated)
     assets/            art, audio, fonts; a LICENSE.md in every folder
     tools/             cli.gd (agent verbs), check_sim.gd, level tools
     tests/             unit/, replays/ (solution and regression run logs)
@@ -140,6 +140,7 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | Agent CLI | `pnpm -s game:cli <verb>` (`help` lists verbs) | 1 |
 | Web export, serve it, browser determinism check | `pnpm --filter @blockbro/game export:web`, `… serve:web`, `… spike:web` | 1 |
 | Server locally | `pnpm --filter @blockbro/server dev` | 4 |
+| Brand tokens: regenerate the CSS, the game's `data/brand.json` and font | `pnpm --filter @blockbro/brand generate` | 5 |
 | Website locally (with the web build) | `pnpm --filter @blockbro/website dev` | 6 |
 | Changeset | `pnpm changeset` | 0 |
 

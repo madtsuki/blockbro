@@ -1,3 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+# Dependencies whose install scripts may run (pnpm blocks them unless listed). esbuild (through
+# Vitest) ships its binary as an optional dependency, so its install script is not needed.
+allowBuilds:
+  esbuild: false

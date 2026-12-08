@@ -1,0 +1,28 @@
+{
+  "name": "@blockbro/brand",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./generated/tokens.css",
+    "./theme.css": "./generated/theme.css",
+    "./fonts.css": "./generated/fonts.css"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "eslint": "^9.39.3",
+    "typescript": "^5",
+    "typescript-eslint": "^8.56.1",
+    "vitest": "^3"
+  }
+}

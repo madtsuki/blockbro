@@ -113,7 +113,7 @@ through the API.
 
 | PR | Contents |
 | --- | --- |
-| 5.1 `phase-5/brand` | `packages/brand` tokens (colours, fonts, sizes) and a generated Godot `Theme`; the font choice |
+| 5.1 `phase-5/brand` | `packages/brand` tokens (colours, fonts, sizes) generating the website's CSS and the game's `data/brand.json`, which the game reads to build its `Theme`; the font choice (Fredoka) |
 | 5.2 `phase-5/flow` | Autoloads (`Game`, `Settings`, `Api`), main menu, character select, adventure run (door → next level), pause menu with build version, restart, results screen with XP bar |
 | 5.3 `phase-5/net` | Typed API client, offline run queue, leaderboard and profile screens |
 | 5.4 `phase-5/options` | Volume buses, control remapping, reduced motion, shake, text size, colour-blind-safe keys and doors |
