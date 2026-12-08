@@ -15,14 +15,15 @@ static func wanted(args: PackedStringArray) -> bool:
 	return OS.has_feature("verifier") or args.has(FLAG)
 
 
-## The verdict for `args`, or a rejection saying which argument is wrong.
+## The verdict for `args`. Wrong arguments or a missing log are the caller's fault, not the run's:
+## UNVERIFIABLE, saying what is wrong.
 static func run(args: PackedStringArray) -> Dictionary:
 	var values := VerifyCommand.parse(args)
 	if values.has("error"):
-		return RunVerification.rejected(str(values["error"]))
+		return RunVerification.unverifiable(str(values["error"]))
 	var path := str(values["log"])
 	if not FileAccess.file_exists(path):
-		return RunVerification.rejected("no run log at %s" % path)
+		return RunVerification.unverifiable("no run log at %s" % path)
 	var text := FileAccess.get_file_as_string(path)
 	var level := str(values["level"])
 	var exit: int = values["exit"]

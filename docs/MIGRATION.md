@@ -154,7 +154,7 @@ written down.
 | PR | Contents |
 | --- | --- |
 | 7.1 `phase-7/mcp` | An MCP server exposing the CLI verbs (`tools/mcp`, `pnpm -s mcp`: one tool per verb, ASCII by default, one call at a time, 60 s limit) |
-| 7.2 `phase-7/verify-spike` | Where to replay uploaded runs: inside a Vercel function (Godot headless binary + the game's `.pck`, within the function size limit) or a small worker elsewhere. Measure size and replay time; decide |
+| 7.2 `phase-7/verify-spike` | Where to replay uploaded runs: inside a Vercel function (Godot headless binary + the game's `.pck`, within the function size limit) or a small worker elsewhere. Measure size and replay time; decide. **Decided: inside the server's function** (71 MB build, about 1.4 s for a 10 000-tick run; [VERIFY.md](VERIFY.md)). The game's `--verify` command and the "Verifier" export preset, measured by CI on every pull request |
 | 7.3 `phase-7/verify` | Server replays each uploaded run before it counts; mismatches are rejected and logged |
 | 7.4 `phase-7/ghosts` | Race your best run or a leaderboard run, drawn from its log |
 

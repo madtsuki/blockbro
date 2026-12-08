@@ -1,6 +1,7 @@
 extends GutTest
 ## The server's check of a level run (docs/VERIFY.md): a real clear is verified, and a log that
-## does not match its claim, its level or itself is rejected with a reason.
+## does not match its claim, its level or itself is rejected with a reason. A run from another build
+## is left for the server to keep unverified.
 
 const Fixtures := preload("res://tests/helpers/sim_fixtures.gd")
 const DOOR_ROOM := ["#..........#", "#..........#", "#P.K......D#", "############"]
@@ -59,7 +60,7 @@ func test_an_edited_end_is_rejected() -> void:
 	var run_log := recorder.snapshot()
 	run_log.final_hash = "0".repeat(run_log.final_hash.length())
 	var verdict := RunVerification.judge(run_log, _sim(), 1, _ticks(recorder))
-	_assert_rejected(verdict, "the run's end")
+	_assert_rejected(verdict, "do not reproduce the run at tick %d" % run_log.length)
 
 
 func test_a_run_that_does_not_clear_is_rejected() -> void:
@@ -70,11 +71,11 @@ func test_a_run_that_does_not_clear_is_rejected() -> void:
 	_assert_rejected(verdict, "do not clear the level")
 
 
-func test_a_run_on_another_level_is_rejected() -> void:
+func test_a_run_from_another_build_cannot_be_judged() -> void:
 	var recorder := _cleared()
 	var other := Fixtures.make_sim(Fixtures.FLAT)
 	var verdict := RunVerification.judge(recorder.snapshot(), other, 1, _ticks(recorder))
-	_assert_rejected(verdict, "different version of level door_room")
+	_assert_unverifiable(verdict, "different version of level door_room")
 
 
 func test_text_that_is_not_a_run_log_is_rejected() -> void:
@@ -88,10 +89,10 @@ func test_a_log_for_another_level_is_rejected() -> void:
 	_assert_rejected(verdict, "for level door_room")
 
 
-func test_a_level_this_build_lacks_is_rejected() -> void:
+func test_a_level_this_build_lacks_cannot_be_judged() -> void:
 	var renamed := _sandbox_text().replace("\"sandbox\"", "\"nowhere\"")
 	var verdict := RunVerification.verify_text(renamed, "nowhere", 1, 1)
-	_assert_rejected(verdict, "no level nowhere")
+	_assert_unverifiable(verdict, "no level nowhere")
 
 
 func test_a_shipped_level_replays_from_text() -> void:
@@ -124,7 +125,8 @@ func test_the_command_verifies_a_file() -> void:
 	var args := _args(["--verify", PATH, "--level", "sandbox", "--exit", "1", "--ticks", "5"])
 	_assert_rejected(VerifyCommand.run(args), "do not clear the level")
 	args[1] = PATH + ".missing"
-	_assert_rejected(VerifyCommand.run(args), "no run log at")
+	_assert_unverifiable(VerifyCommand.run(args), "no run log at")
+	_assert_unverifiable(VerifyCommand.run(_args(["--verify", PATH])), "missing level")
 
 
 func _sim() -> Sim:
@@ -165,4 +167,9 @@ func _args(values: Array) -> PackedStringArray:
 
 func _assert_rejected(verdict: Dictionary, reason: String) -> void:
 	assert_eq(verdict.get("status"), RunVerification.REJECTED, str(verdict))
+	assert_string_contains(str(verdict.get("reason", "")), reason)
+
+
+func _assert_unverifiable(verdict: Dictionary, reason: String) -> void:
+	assert_eq(verdict.get("status"), RunVerification.UNVERIFIABLE, str(verdict))
 	assert_string_contains(str(verdict.get("reason", "")), reason)

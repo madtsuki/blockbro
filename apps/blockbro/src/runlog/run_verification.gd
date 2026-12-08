@@ -6,10 +6,14 @@ class_name RunVerification
 
 const VERIFIED := "verified"
 const REJECTED := "rejected"
+## Recorded with another build (sim version, tuning or level): this build cannot judge it, so the
+## server keeps it unverified instead of blaming the player for an old client.
+const UNVERIFIABLE := "unverifiable"
 
 
 ## The verdict on `run_log` replayed in `sim`, claimed to clear through door `exit` in `ticks`:
-## `{ "status": VERIFIED, "ticks" }` or `{ "status": REJECTED, "reason" }`, each with `ms`.
+## `{ "status": VERIFIED, "ticks" }`, or `{ "status": REJECTED or UNVERIFIABLE, "reason" }`, each
+## with `ms`.
 static func verify(run_log: RunLog, sim: Sim, exit: int, ticks: int) -> Dictionary:
 	var started := Time.get_ticks_msec()
 	var verdict := RunVerification.judge(run_log, sim, exit, ticks)
@@ -26,10 +30,10 @@ static func verify_text(text: String, level: String, exit: int, ticks: int) -> D
 		return RunVerification.rejected("the run log is for level %s" % run_log.level_id())
 	var world := LevelLibrary.load_world(level)
 	if not world.is_valid():
-		return RunVerification.rejected("this build has no level %s" % level)
+		return RunVerification.unverifiable("this build has no level %s" % level)
 	var tuning := TuningFile.read()
 	if not tuning.is_valid():
-		return RunVerification.rejected("this build's tuning cannot be read")
+		return RunVerification.unverifiable("this build's tuning cannot be read")
 	return RunVerification.verify(run_log, Sim.new(world, tuning), exit, ticks)
 
 
@@ -39,14 +43,13 @@ static func judge(run_log: RunLog, sim: Sim, exit: int, ticks: int) -> Dictionar
 		return RunVerification.unreadable(run_log)
 	var differences := RunReplay.header_warnings(run_log, sim)
 	if not differences.is_empty():
-		return RunVerification.rejected("; ".join(PackedStringArray(differences)))
+		return RunVerification.unverifiable("; ".join(PackedStringArray(differences)))
 	var replay := RunReplay.run(run_log, sim)
 	if not replay.ok():
 		var tick: int = replay.mismatches[0]["tick"]
 		return RunVerification.rejected("the inputs do not reproduce the run at tick %d" % tick)
+	# The replay checked every hash, the end's included (RunLog.hashes).
 	var state := replay.state
-	if not run_log.final_hash.is_empty() and state.state_hash() != run_log.final_hash:
-		return RunVerification.rejected("the inputs do not reproduce the run's end")
 	if state.result != SimConst.CLEARED:
 		return RunVerification.rejected("the inputs do not clear the level")
 	if state.exit != exit:
@@ -60,6 +63,11 @@ static func judge(run_log: RunLog, sim: Sim, exit: int, ticks: int) -> Dictionar
 
 static func rejected(reason: String) -> Dictionary:
 	return { "status": REJECTED, "reason": reason }
+
+
+## The build, not the run, is at fault: the server keeps the run unverified.
+static func unverifiable(reason: String) -> Dictionary:
+	return { "status": UNVERIFIABLE, "reason": reason }
 
 
 static func unreadable(run_log: RunLog) -> Dictionary:
