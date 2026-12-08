@@ -5,14 +5,7 @@ extends GutTest
 const Fixtures := preload("res://tests/helpers/sim_fixtures.gd")
 const PX := SimConst.SUBPIXEL
 ## A ceiling over x 64..128 whose underside is 36 px above the player's head.
-const CORNER := [
-	"#......#",
-	"#......#",
-	"#.##...#",
-	"#......#",
-	"#......#",
-	"########",
-]
+const CORNER := ["#......#", "#......#", "#.##...#", "#......#", "#......#", "########"]
 const CEILING_BOTTOM := 96 * PX
 
 
