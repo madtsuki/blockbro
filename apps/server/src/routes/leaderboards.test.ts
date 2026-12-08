@@ -5,7 +5,10 @@ import {
   getLevel,
   LEVELS,
   levelLeaderboardResponseSchema,
+  levelRunLogResponseSchema,
 } from "@blockbro/contracts";
+import { levelRuns } from "@blockbro/db";
+import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { RunVerifier } from "../runs/verifier.js";
@@ -116,6 +119,21 @@ describe("leaderboards", () => {
       401,
       "unauthorized",
     );
+  });
+
+  it("serve a listed level run's log to race as a ghost, but not a rejected one", async () => {
+    const board = levelLeaderboardResponseSchema.parse((await testApp.app.inject({ method: "GET", url: "/v1/leaderboards/levels/dawn" })).json());
+    const best = board.entries[0];
+    const response = await testApp.app.inject({ method: "GET", url: `/v1/level-runs/${best?.runId ?? ""}/log` });
+    expect(response.statusCode, response.body).toBe(200);
+    const body = levelRunLogResponseSchema.parse(response.json());
+    expect(body.levelRun).toEqual({ id: best?.runId, levelId: "dawn", player: best?.player, ticks: 700, status: "unverified" });
+    expect(body.log).toBe(levelRunUpload("dawn", 1, 700).log);
+
+    const [rejected] = await testApp.db.select({ id: levelRuns.id }).from(levelRuns).where(eq(levelRuns.playerId, cheat.id));
+    expectError(await testApp.app.inject({ method: "GET", url: `/v1/level-runs/${rejected?.id ?? ""}/log` }), 404, "not_found");
+    expectError(await testApp.app.inject({ method: "GET", url: "/v1/level-runs/0b8a3e8e-5f8e-4c35-9d43-3b6f0b0f5a11/log" }), 404, "not_found");
+    expectError(await testApp.app.inject({ method: "GET", url: "/v1/level-runs/not-a-run/log" }), 400, "bad_request");
   });
 
   it("rank completed adventure runs by total time, best per player", async () => {

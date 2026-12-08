@@ -1,4 +1,4 @@
-import type { LeaderboardEntry, PageQuery } from "@blockbro/contracts";
+import type { LeaderboardEntry, LevelRunLogResponse, PageQuery } from "@blockbro/contracts";
 import type { Database } from "@blockbro/db";
 import { sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
@@ -109,4 +109,41 @@ export async function adventureLeaderboard(db: Database, page: PageQuery, player
     where status = 'completed'
     order by player_id, total_ticks, completed_at, id`;
   return readBoard(db, bestRuns, page, playerId);
+}
+
+const runLogRowsSchema = z.object({
+  rows: z.array(
+    z.object({
+      id: z.string(),
+      level_id: z.string(),
+      player_id: z.string(),
+      display_name: z.string(),
+      ticks: z.number().int().min(1),
+      status: z.enum(["unverified", "verified"]),
+      log: z.string(),
+    }),
+  ),
+});
+
+/** A level run a board may list, with its log, to race as a ghost; undefined if none or rejected. */
+export async function levelRunLog(db: Database, levelRunId: string): Promise<LevelRunLogResponse | undefined> {
+  const result = await db.execute(sql`
+    select level_runs.id, level_runs.level_id, level_runs.player_id, players.display_name,
+      level_runs.ticks, level_runs.status, level_runs.log
+    from level_runs join players on players.id = level_runs.player_id
+    where level_runs.id = ${levelRunId} and level_runs.status <> 'rejected'`);
+  const row = runLogRowsSchema.parse(result).rows[0];
+  if (row === undefined) {
+    return undefined;
+  }
+  return {
+    levelRun: {
+      id: row.id,
+      levelId: row.level_id,
+      player: { id: row.player_id, displayName: row.display_name },
+      ticks: row.ticks,
+      status: row.status,
+    },
+    log: row.log,
+  };
 }

@@ -51,13 +51,15 @@ export default function PrivacyPage() {
       <p>
         Your display name is public: the game makes one up for you, and you can change it. It shows on the leaderboards
         next to your best times, and on your player page with your player level, XP, the date you started and your
-        stats (adventures and levels finished, your best adventure time). Nothing else about you is shown.
+        stats (adventures and levels finished, your best adventure time). The recording of each level run a leaderboard
+        can list (the buttons you pressed, tick by tick, and the game version and platform) is public too, so other
+        players can race it as a ghost. Nothing else about you is shown.
       </p>
 
       <h2>What stays on your device</h2>
       <p>
-        Your options, key bindings and chosen character are saved in your browser on this device only. We never
-        receive them.
+        Your options, key bindings, chosen character and your best run of each level (for its ghost) are saved in your
+        browser on this device only. We never receive them.
       </p>
 
       <h2>How long we keep it</h2>

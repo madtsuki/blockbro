@@ -13,6 +13,8 @@ import {
   leaderboardQuerySchema,
   levelLeaderboardParamsSchema,
   levelLeaderboardResponseSchema,
+  levelRunLogParamsSchema,
+  levelRunLogResponseSchema,
 } from "./leaderboards.js";
 import {
   createPlayerResponseSchema,
@@ -137,6 +139,15 @@ export const ENDPOINTS = {
     auth: "optional",
     query: leaderboardQuerySchema,
     response: adventureLeaderboardResponseSchema,
+    status: 200,
+    rateLimited: false,
+  },
+  levelRunLog: {
+    method: "GET",
+    path: "/v1/level-runs/:levelRunId/log",
+    auth: "none",
+    params: levelRunLogParamsSchema,
+    response: levelRunLogResponseSchema,
     status: 200,
     rateLimited: false,
   },

@@ -45,3 +45,30 @@ export const adventureLeaderboardResponseSchema = z.strictObject({
   total: countSchema,
   me: leaderboardEntrySchema.nullable(),
 });
+
+/** GET /v1/level-runs/:levelRunId/log */
+export const levelRunLogParamsSchema = z.strictObject({
+  levelRunId: uuidSchema,
+});
+
+/**
+ * A level run's log, so the game can race it as a ghost (GDD §9d). Any run a board can list may be
+ * fetched by its `runId`; rejected runs are not served. The log holds the inputs, hashes, events
+ * and the header (game version, commit, platform), nothing about the player.
+ */
+export const levelRunLogResponseSchema = z.strictObject({
+  levelRun: z.strictObject({
+    id: uuidSchema,
+    levelId: z.string(),
+    player: z.strictObject({
+      id: uuidSchema,
+      displayName: z.string(),
+    }),
+    ticks: z.number().int().min(1),
+    status: z.enum(["unverified", "verified"]),
+  }),
+  /** NDJSON, as uploaded. */
+  log: z.string(),
+});
+
+export type LevelRunLogResponse = z.infer<typeof levelRunLogResponseSchema>;
