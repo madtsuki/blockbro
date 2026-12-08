@@ -1,0 +1,26 @@
+# Text files are stored and checked out with LF on every OS, so Godot's .tscn/.tres/.gd diffs stay
+# stable between Windows, macOS and Linux.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.flac binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.psd binary
+*.aseprite binary
+*.pck binary
+*.wasm binary

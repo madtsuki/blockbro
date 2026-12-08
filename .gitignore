@@ -1,0 +1,53 @@
+# Dependencies and build output
+node_modules/
+.turbo/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.vercel/
+
+# Godot 4: the editor cache is rebuilt from the project files
+.godot/
+.import/
+*.translation
+apps/blockbro/export/
+apps/website/public/play/
+
+# Godot export presets can hold signing keys; commit a copy with secrets stripped instead
+apps/blockbro/export_credentials.cfg
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Vendor-specific agent files are generated locally by `pnpm setup:agents` from AGENTS.md and
+# .agents/; they are never committed (scripts/check-agent-files.sh enforces this).
+CLAUDE.md
+GEMINI.md
+.claude/
+.cursor/
+.codex/
+.windsurf/
+.gemini/
+.opencode/
+.cursorrules
+.windsurfrules
+.clinerules
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Logs and local reports
+*.log
+logs/
+playwright-report/
+test-results/
