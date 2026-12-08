@@ -65,7 +65,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: godot --version
       - run: pnpm --filter @blockbro/game addons
-      - run: pnpm --filter @blockbro/game import
+      - run: pnpm --filter @blockbro/game godot:import
       - run: pnpm --filter @blockbro/game format:check
       - run: pnpm --filter @blockbro/game lint
       - run: pnpm --filter @blockbro/game test

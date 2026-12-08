@@ -14,7 +14,7 @@ Setup (Godot 4.7.2, the formatter, `GODOT_BIN`): apps/blockbro/README.md.
 ## Steps
 
 1. **Addons and import** (needed on a fresh checkout and after adding assets):
-   `pnpm --filter @blockbro/game addons` then `pnpm --filter @blockbro/game import`
+   `pnpm --filter @blockbro/game addons` then `pnpm --filter @blockbro/game godot:import`
 2. **Format and lint**: `pnpm --filter @blockbro/game format:check` and
    `pnpm --filter @blockbro/game lint`.
 3. **Sim guard**, if `src/sim/` changed: `pnpm --filter @blockbro/game check:sim`.

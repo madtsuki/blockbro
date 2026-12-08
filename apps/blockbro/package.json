@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "addons": "node scripts/addons.mjs",
-    "import": "node scripts/godot.mjs import",
+    "godot:import": "node scripts/godot.mjs import",
     "format": "node scripts/format.mjs",
     "format:check": "node scripts/format.mjs --check",
     "lint": "node scripts/format.mjs --lint",

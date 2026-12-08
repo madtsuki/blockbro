@@ -14,7 +14,7 @@ The Godot 4.7 project. Standards: [docs/standards/GODOT.md](../../docs/standards
 ```sh
 pnpm install
 pnpm --filter @blockbro/game addons   # pinned third-party addons (GUT) into addons/
-pnpm --filter @blockbro/game import   # first import; builds .godot/
+pnpm --filter @blockbro/game godot:import   # first import; builds .godot/
 ```
 
 Open the editor with `godot --editor --path apps/blockbro`. The first time Godot opens the project
