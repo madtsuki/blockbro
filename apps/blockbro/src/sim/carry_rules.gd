@@ -117,11 +117,9 @@ static func is_free(state: SimState, tuning: Tuning, index: int) -> bool:
 
 ## True when `top` sits on `under`: its bottom edge on `under`'s top edge, overlapping sideways.
 static func rests_on(top: Rect2i, under: Rect2i) -> bool:
-	return (
-		top.end.y == under.position.y
-		and top.position.x < under.end.x
-		and under.position.x < top.end.x
-	)
+	if top.end.y != under.position.y:
+		return false
+	return top.position.x < under.end.x and under.position.x < top.end.x
 
 
 ## Throws or drops the carried item.
