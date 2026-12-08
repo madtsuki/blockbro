@@ -232,8 +232,10 @@ func _idle_strip() -> Dictionary:
 		image.decompress()
 		image.convert(Image.FORMAT_RGBA8)
 		images.append(image)
-		used = image.get_used_rect() if used.size == Vector2i.ZERO else used.merge(
+		used = (
 			image.get_used_rect()
+			if used.size == Vector2i.ZERO
+			else used.merge(image.get_used_rect())
 		)
 	var width := roundi(used.size.x * float(FIGURE_HEIGHT) / used.size.y)
 	var strip := Image.create_empty(width * images.size(), FIGURE_HEIGHT, false, Image.FORMAT_RGBA8)
