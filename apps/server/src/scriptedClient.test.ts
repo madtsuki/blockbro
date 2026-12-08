@@ -3,7 +3,7 @@ import {
   adventureResponseSchema,
   createPlayerResponseSchema,
   findAdventurePath,
-  getLevel,
+  getAdventureLevel,
   healthResponseSchema,
   LEVEL_END,
   LEVELS,
@@ -43,9 +43,9 @@ describe("a scripted client", () => {
       let totalTicks = 0;
       let totalXp = 0;
       for (const [index, step] of (path ?? []).entries()) {
-        const level = getLevel(step.level);
+        const level = getAdventureLevel(step.level);
         if (level === undefined) {
-          throw new Error(`unknown level ${step.level}`);
+          throw new Error(`${step.level} is not an adventure level`);
         }
         // A little slower than the target, so XP is earned by the formula, not the floor.
         const ticks = level.target_ticks + 30;
