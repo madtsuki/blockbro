@@ -130,7 +130,13 @@ func _draw() -> void:
 				_draw_fitted(picture, box)
 				# Which door it opens: its mark, small, in the corner.
 				for number: int in marks:
-					KeyMark.draw(self, number, Vector2(size.x - 4, 4), 4.0, Brand.key_colour(number))
+					KeyMark.draw(
+						self,
+						number,
+						Vector2(size.x - 4, 4),
+						4.0,
+						Brand.key_colour(number),
+					)
 			else:
 				draw_rect(box, colour)
 				draw_rect(box, ViewPalette.INK, false, 1.0)

@@ -19,7 +19,12 @@ class Piece:
 	var colour: Color
 
 
-	func _init(p_texture: Texture2D, p_region: Rect2, p_transform: Transform2D, p_colour: Color) -> void:
+	func _init(
+		p_texture: Texture2D,
+		p_region: Rect2,
+		p_transform: Transform2D,
+		p_colour: Color,
+	) -> void:
 		texture = p_texture
 		region = p_region
 		transform = p_transform
