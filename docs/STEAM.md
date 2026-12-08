@@ -123,6 +123,6 @@ first; a pull request that changes the workflow also runs it up to step 3 and ne
 4. **Steamworks.** SteamPipe → Builds needs a `beta` branch; Installation → General needs a launch
    option per system: `BlockBro.exe` (Windows), `BlockBro.app` (macOS), `BlockBro.x86_64` (Linux).
 
-Not yet checked against the real archive or Steam: the archive's layout (the workflow finds each
-template by name and lists the archive's files when it cannot), and the upload itself. The first
-run by hand shows both.
+Checked on the pull request that added it: the archive, the exports and the boot. Not yet checked:
+SteamCMD signing in with the saved session, and the upload; the first run with the secrets shows
+both.

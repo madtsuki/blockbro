@@ -79,50 +79,27 @@ jobs:
           tar -xJf "$archive" -C "$root"
           echo "Files in the archive:"
           (cd "$root" && find . -type f | sort)
-      # The archive's layout is not documented, so each file is found by name: exactly one 64-bit
-      # x86 release template per system, and the Steam API library beside it or alone in the
-      # archive. Anything else fails here, with the archive's files listed above.
+      # The archive's layout (GodotSteam 4.24): one folder per system, each with its release
+      # template and the Steam API library to ship beside the game. The macOS template carries its
+      # own library inside the app.
       - name: Pick the templates and Steam's libraries
         run: |
           root="$RUNNER_TEMP/godotsteam"
-          one() {
-            local what=$1
-            shift
-            mapfile -t found < <(find "$root" -type f "$@" | sort)
-            if [ "${#found[@]}" -ne 1 ]; then
-              echo "GodotSteam templates: expected one $what, found ${#found[@]}: ${found[*]}" >&2
-              return 1
-            fi
-            echo "${found[0]}"
-          }
-          # The library beside `template`, else the only distinct one in a 64-bit x86 folder.
-          library() {
-            local name=$1 template=$2
-            if [ -f "$(dirname "$template")/$name" ]; then
-              echo "$(dirname "$template")/$name"
-              return 0
-            fi
-            mapfile -t found < <(find "$root" -type f -name "$name" -ipath '*64*' ! -ipath '*arm*')
-            distinct=$(for file in "${found[@]}"; do sha256sum "$file"; done | sort -u -k1,1)
-            if [ "$(printf '%s' "$distinct" | grep -c .)" -ne 1 ]; then
-              echo "GodotSteam templates: expected one $name, found: ${found[*]}" >&2
-              return 1
-            fi
-            printf '%s\n' "$distinct" | sed 's/^[0-9a-f]* [ *]//'
-          }
-          windows=$(one "Windows release template" -iname '*windows*release*.exe' ! -iname '*console*' ! -iname '*32*' ! -iname '*arm*')
-          linux=$(one "Linux release template" -iname '*linux*release*64*' ! -iname '*.exe' ! -iname '*.zip' ! -iname '*arm*')
-          macos=$(one "macOS template" -iname 'macos*.zip')
-          windows_api=$(library steam_api64.dll "$windows")
-          linux_api=$(library libsteam_api.so "$linux")
           {
-            echo "WINDOWS_TEMPLATE=$windows"
-            echo "LINUX_TEMPLATE=$linux"
-            echo "MACOS_TEMPLATE=$macos"
-            echo "WINDOWS_STEAM_API=$windows_api"
-            echo "LINUX_STEAM_API=$linux_api"
-          } | tee -a "$GITHUB_ENV"
-          chmod +x "$linux"
+            echo "WINDOWS_TEMPLATE=$root/win64/godotsteam.472.template.win64.exe"
+            echo "WINDOWS_STEAM_API=$root/win64/steam_api64.dll"
+            echo "LINUX_TEMPLATE=$root/linux64/godotsteam.472.template.x86_64"
+            echo "LINUX_STEAM_API=$root/linux64/libsteam_api.so"
+            echo "MACOS_TEMPLATE=$root/macos/macos.zip"
+          } > "$RUNNER_TEMP/godotsteam.env"
+          while IFS='=' read -r _ file; do
+            if [ ! -f "$file" ]; then
+              echo "GodotSteam templates: no $file; the archive's files are listed above" >&2
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/godotsteam.env"
+          chmod +x "$root/linux64/godotsteam.472.template.x86_64"
+          tee -a "$GITHUB_ENV" < "$RUNNER_TEMP/godotsteam.env"
       - name: Export with GodotSteam
         run: |
           pnpm --filter @blockbro/game addons
