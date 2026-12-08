@@ -169,6 +169,7 @@ player's account, achievements from events, a Steam depot upload job. Uses the e
 | PR | Contents |
 | --- | --- |
 | 8.1 `phase-8/desktop` | Export presets and `export:windows`, `export:macos`, `export:linux`; CI exports all three on every pull request, boots the Linux build headless and keeps the builds as artifacts ([DESKTOP.md](DESKTOP.md)) |
+| 8.2 `phase-8/steam` | The `Steamworks` autoload reaches GodotSteam's singleton by name: Steam sign-in (a web API ticket to `POST /v1/auth/steam`, else a guest), seven achievements earned from play, kept on the device and set on Steam ([STEAM.md](STEAM.md)) |
 
 Done when: a desktop build from CI runs through Steam with login and achievements.
 

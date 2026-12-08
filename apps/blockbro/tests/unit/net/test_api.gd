@@ -3,6 +3,7 @@ extends GutTest
 ## sent level by level, kept while the server cannot be reached, and closed when refused.
 
 const BASE := "https://api.test"
+const FakeSteam := preload("res://tests/helpers/fake_steam.gd")
 const ACCOUNT := "user://test_account.cfg"
 const QUEUE := "user://test_api_queue.json"
 ## Api properties each test changes and puts back.
@@ -48,6 +49,7 @@ func after_each() -> void:
 	for key: String in SAVED:
 		Api.set(key, _saved[key])
 	Api.recovery_code = ""
+	Steamworks.steam = null
 	for path: String in [ACCOUNT, QUEUE]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -75,6 +77,26 @@ func test_a_guest_account_is_made_once_and_kept() -> void:
 	assert_eq(Api.token, "t0k")
 	await Api.refresh_player()
 	assert_true(_signed(1))
+
+
+func test_with_steam_the_account_is_the_steam_players() -> void:
+	assert_true(Steamworks.start(FakeSteam.new()))
+	var player := { "id": "p9", "displayName": "Steam Bro", "xp": 40 }
+	answers["POST /v1/auth/steam"] = [ApiResult.make(200, { "token": "st34m", "player": player })]
+	assert_true(await Api.ensure_account())
+	assert_eq(_sent(), "POST /v1/auth/steam")
+	assert_false(_signed(0))
+	assert_eq(JSON.parse_string(bodies[0]), { "ticket": "ab01ff" })
+	assert_eq(Api.token, "st34m")
+	assert_eq(Api.recovery_code, "", "Steam is the way back in")
+	assert_eq(Api.player["displayName"], "Steam Bro")
+
+
+func test_a_server_without_steam_makes_a_guest() -> void:
+	assert_true(Steamworks.start(FakeSteam.new()))
+	assert_true(await Api.ensure_account(), "404: the server has no Steam key")
+	assert_eq(_sent(), "POST /v1/auth/steam | POST /v1/players")
+	assert_eq(Api.token, "t0k")
 
 
 func test_a_run_is_sent_level_by_level() -> void:

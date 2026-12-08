@@ -22,6 +22,8 @@ var hud: RunHud
 var pause_menu: PauseMenu
 ## The tips for the level being played, or null.
 var tips: Tips
+## What the player has earned (docs/STEAM.md); read from Settings on first need.
+var achievements: Achievements
 
 var _level_name := ""
 var _next_pending := false
@@ -206,6 +208,7 @@ func _play_level() -> void:
 
 
 func _on_stepped(events: Array[SimEvent]) -> void:
+	_earned(_achievements().on_events(events))
 	if tips == null or play == null or hud == null:
 		return
 	var learnt := tips.seen.size()
@@ -225,18 +228,52 @@ func _on_cleared(exit: int, ticks: int) -> void:
 		play.restart()
 		return
 	var run_log := play.recorder.finish(RunLog.RESULT_CLEARED)
-	GhostStore.save_if_best(level, run_log, ticks)
+	_cleared_level(level, run_log, ticks)
 	Api.record_clear(_run_key, level, exit, ticks, run_log.to_ndjson())
 	if run.is_over():
 		Api.finish_run(_run_key)
 		_run_key = ""
+		_earned(_achievements().on_adventure_finished())
 	_next_pending = true
 	get_tree().create_timer(NEXT_LEVEL_DELAY, false).timeout.connect(advance)
 
 
 func _on_practice_cleared(_exit: int, ticks: int) -> void:
 	if play != null:
-		GhostStore.save_if_best(play.level_id, play.recorder.finish(RunLog.RESULT_CLEARED), ticks)
+		_cleared_level(play.level_id, play.recorder.finish(RunLog.RESULT_CLEARED), ticks)
+
+
+## A clear's achievements, then the run kept as the level's ghost if it is the best.
+func _cleared_level(level: String, run_log: RunLog, ticks: int) -> void:
+	var info := _graph().info(level)
+	var target := 0 if info == null else info.target_ticks
+	var best := GhostStore.best_ticks(level)
+	_earned(_achievements().on_clear(level, ticks, target, best, _adventure_levels()))
+	GhostStore.save_if_best(level, run_log, ticks)
+
+
+func _achievements() -> Achievements:
+	if achievements == null:
+		achievements = Achievements.new(Settings.achievements, Settings.levels_cleared)
+	return achievements
+
+
+## Keeps newly earned achievements on the device and sets them on Steam.
+func _earned(ids: PackedStringArray) -> void:
+	if ids.is_empty():
+		return
+	Settings.achievements = achievements.unlocked
+	Settings.levels_cleared = achievements.levels_cleared
+	Settings.save()
+	Steamworks.unlock(ids)
+
+
+func _adventure_levels() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for id: String in _graph().levels:
+		if _graph().info(id).in_adventure:
+			ids.append(id)
+	return ids
 
 
 ## What a practice race is against: the ghost's name and time.

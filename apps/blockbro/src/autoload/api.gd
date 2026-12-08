@@ -81,9 +81,12 @@ func request(method: String, path: String, body: Variant = null, signed: bool = 
 	return result
 
 
-## Makes a guest account unless there is one. True when there is an account.
+## Makes an account unless there is one: through Steam when the game runs through it and the
+## server has Steam sign-in, otherwise a guest. True when there is an account.
 func ensure_account() -> bool:
 	if has_account():
+		return true
+	if Steamworks.is_running() and await sign_in_with_steam():
 		return true
 	var made := await request("POST", "/v1/players", null, false)
 	if not made.is_ok():
@@ -91,6 +94,23 @@ func ensure_account() -> bool:
 	token = str(made.body.get("token", ""))
 	recovery_code = str(made.body.get("recoveryCode", ""))
 	_take_player(made.body)
+	save_account()
+	return has_account()
+
+
+## Signs in as the Steam player (`POST /v1/auth/steam`). False without Steam, or when the server
+## has no Steam sign-in (404) or refuses the ticket; the caller then makes a guest.
+func sign_in_with_steam() -> bool:
+	var ticket := await Steamworks.web_api_ticket()
+	if ticket.is_empty():
+		return false
+	var result := await request("POST", "/v1/auth/steam", { "ticket": ticket }, false)
+	if not result.is_ok():
+		_warn("Steam sign-in refused: %s" % result.message())
+		return false
+	token = str(result.body.get("token", ""))
+	recovery_code = ""
+	_take_player(result.body)
 	save_account()
 	return has_account()
 

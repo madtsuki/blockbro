@@ -8,6 +8,7 @@ const TEST_SETTINGS := "user://test_settings.cfg"
 const TEST_QUEUE := "user://test_game_queue.json"
 const TEST_GHOSTS := "user://test_game_ghosts"
 const Fixtures := preload("res://tests/helpers/sim_fixtures.gd")
+const FakeSteam := preload("res://tests/helpers/fake_steam.gd")
 
 var _saved_path := ""
 var _saved_character := ""
@@ -16,6 +17,8 @@ var _saved_queue: RunQueue
 var _saved_tips: PackedStringArray = []
 var _saved_ghost := true
 var _saved_ghosts := ""
+var _saved_achievements := PackedStringArray()
+var _saved_cleared := PackedStringArray()
 
 
 func before_each() -> void:
@@ -33,6 +36,11 @@ func before_each() -> void:
 	Settings.ghost = true
 	_saved_ghosts = GhostStore.root
 	GhostStore.root = TEST_GHOSTS
+	_saved_achievements = Settings.achievements
+	_saved_cleared = Settings.levels_cleared
+	Settings.achievements = PackedStringArray()
+	Settings.levels_cleared = PackedStringArray()
+	Game.achievements = null
 	Game.graph = _rooms()
 
 
@@ -47,6 +55,10 @@ func after_each() -> void:
 	Settings.ghost = _saved_ghost
 	GhostStore.root = _saved_ghosts
 	Fixtures.remove_folder(TEST_GHOSTS)
+	Settings.achievements = _saved_achievements
+	Settings.levels_cleared = _saved_cleared
+	Game.achievements = null
+	Steamworks.steam = null
 	for path: String in [TEST_SETTINGS, TEST_QUEUE]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -181,6 +193,25 @@ func test_a_cleared_level_becomes_its_ghost() -> void:
 	Settings.ghost = false
 	Game.start_adventure()
 	assert_null(Game.play.ghost_log, "the option turns it off")
+
+
+func test_a_run_earns_achievements_and_sets_them_on_steam() -> void:
+	var steam := FakeSteam.new()
+	assert_true(Steamworks.start(steam))
+	Game.start_adventure()
+	var portal: Array[SimEvent] = [SimEvent.new(5, SimEvent.PORTAL_USED)]
+	Game.play.stepped.emit(portal)
+	Game.play.cleared.emit(1, 599)
+	Game.advance()
+	Game.play.cleared.emit(1, 900)
+	var earned := PackedStringArray([Achievements.PORTAL, Achievements.FIRST_CLEAR])
+	earned.append_array([Achievements.UNDER_TARGET, Achievements.EVERY_LEVEL, Achievements.THE_END])
+	assert_eq(Settings.achievements, earned)
+	assert_eq(steam.achievements, earned)
+	assert_eq(Settings.levels_cleared, PackedStringArray(["playground", "sandbox"]))
+	Settings.achievements = PackedStringArray()
+	Settings.read()
+	assert_eq(Settings.achievements, earned, "kept on the device")
 
 
 func test_racing_a_board_run_is_practice() -> void:

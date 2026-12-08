@@ -26,6 +26,9 @@ var xp := 0
 var tips_seen: PackedStringArray = []
 ## Race a ghost of your best run of each level (GDD §9d).
 var ghost := true
+## Achievements earned on this device, and the levels cleared at least once (Achievements).
+var achievements: PackedStringArray = []
+var levels_cleared: PackedStringArray = []
 var master_volume := 100
 var music_volume := 80
 var effects_volume := 100
@@ -52,6 +55,8 @@ func read() -> void:
 	var tips: Variant = file.get_value(PLAYER, "tips_seen", PackedStringArray())
 	tips_seen = tips if typeof(tips) == TYPE_PACKED_STRING_ARRAY else PackedStringArray()
 	ghost = file.get_value(PLAYER, "ghost", true) != false
+	achievements = _strings(file, "achievements")
+	levels_cleared = _strings(file, "levels_cleared")
 	master_volume = _int(file, AUDIO, "master_volume", master_volume, 100)
 	music_volume = _int(file, AUDIO, "music_volume", music_volume, 100)
 	effects_volume = _int(file, AUDIO, "effects_volume", effects_volume, 100)
@@ -67,6 +72,8 @@ func save() -> void:
 	file.set_value(PLAYER, "xp", xp)
 	file.set_value(PLAYER, "tips_seen", tips_seen)
 	file.set_value(PLAYER, "ghost", ghost)
+	file.set_value(PLAYER, "achievements", achievements)
+	file.set_value(PLAYER, "levels_cleared", levels_cleared)
 	for bus: StringName in BUSES:
 		var field: String = BUSES[bus]
 		file.set_value(AUDIO, field, get(field))
@@ -105,3 +112,8 @@ static func _int(file: ConfigFile, section: String, key: String, fallback: int, 
 		return fallback
 	var number: int = saved
 	return clampi(number, 0, high)
+
+
+static func _strings(file: ConfigFile, key: String) -> PackedStringArray:
+	var value: Variant = file.get_value(PLAYER, key, PackedStringArray())
+	return value if typeof(value) == TYPE_PACKED_STRING_ARRAY else PackedStringArray()
