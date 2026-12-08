@@ -109,6 +109,14 @@ Ports `api/` from the Unity repo and fixes what the review found.
 Done when: the deployed server passes its tests and a scripted client completes an adventure run
 through the API.
 
+Deviation in 4.2: it ports the Unity-era API's platform code and logic (env, the Steam ticket
+check, the bearer header, level time checks, the XP level loop, adventure totals, the name
+generator) with their tests, but not its `/api/*` routes. No client will call them once the Unity
+game is retired, they break [server.md](../.agents/rules/server.md) in the ways 4.3 exists to fix
+(actions as `PUT`, errors as 200 with a status in the body, times accepted as strings, sessions
+found by id alone), and 4.4 replaces them with `/v1`: porting them meant about 1,000 lines written
+to be deleted two pull requests later. 4.3 fixes the ported modules instead, each fix with its test.
+
 ## Phase 5: game flow, UI and sound
 
 | PR | Contents |

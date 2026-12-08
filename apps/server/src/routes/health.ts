@@ -1,0 +1,24 @@
+import type { healthResponseSchema } from "@blockbro/contracts";
+import type { Database } from "@blockbro/db";
+import { sql } from "drizzle-orm";
+import type { FastifyPluginCallback } from "fastify";
+import type { z } from "zod";
+
+export interface HealthRouteOptions {
+  readonly db: Database;
+}
+
+/** GET /health: 200 when the server can reach its database, 503 when it cannot. */
+export const healthRoutes: FastifyPluginCallback<HealthRouteOptions> = (app, { db }, done) => {
+  app.get("/health", async (request, reply) => {
+    try {
+      await db.execute(sql`select 1`);
+    } catch (error) {
+      request.log.error(error, "health: database unreachable");
+      return reply.code(503).send();
+    }
+    const body: z.infer<typeof healthResponseSchema> = { status: "ok" };
+    return body;
+  });
+  done();
+};

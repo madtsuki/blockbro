@@ -145,7 +145,8 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | Copy the game's level graph into the API contracts | `pnpm --filter @blockbro/contracts sync-levels` | 4 |
 | Database migration after a schema change (never `push`) | `pnpm --filter @blockbro/db generate --name <change>` | 4 |
 | Apply migrations (`DATABASE_URL_UNPOOLED` or `DATABASE_URL`) | `pnpm --filter @blockbro/db migrate` | 4 |
-| Server locally | `pnpm --filter @blockbro/server dev` | 4 |
+| Local Postgres for the server, and its `.env` | `docker compose -f apps/server/docker-compose.yml up -d`, `cp apps/server/.env.example apps/server/.env` | 4 |
+| Server locally (builds the packages, applies migrations, watches) | `pnpm --filter @blockbro/server dev` | 4 |
 | Brand tokens: regenerate the CSS, the game's `data/brand.json` and font | `pnpm --filter @blockbro/brand generate` | 5 |
 | Website locally (with the web build) | `pnpm --filter @blockbro/website dev` | 6 |
 | Website smoke test (Playwright, after `… build`) | `pnpm --filter @blockbro/website test:e2e` | 6 |
