@@ -62,7 +62,8 @@ apps/
       net/             typed HTTP client for apps/server
       persist/         device-only options, bindings, offline run queue
       flow/            the adventure run, XP, characters (plain data and rules for the screens)
-      autoload/        the few global singletons: Game (screen flow), Settings (device choices)
+      autoload/        the few global singletons: Game (screen flow), Settings (device choices),
+                       Api (the server: account, uploads, leaderboards)
     levels/            one JSON file per level (docs/LEVEL_FORMAT.md)
     data/              tuning.json, levels.json (graph, target times), brand.json (generated)
     assets/            art, audio, fonts; a LICENSE.md in every folder

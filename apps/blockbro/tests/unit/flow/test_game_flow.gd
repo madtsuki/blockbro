@@ -1,13 +1,16 @@
 extends GutTest
 ## The `Game` autoload moves between screens: menu, characters, an adventure run level by level,
 ## pause, and the results. Runs use a two-room graph (the playground, then the sandbox) so they end
-## quickly; settings go to a test file.
+## quickly; settings and the queue of runs to send go to test files. Api is offline in tests (no
+## `blockbro/api/base_url`), so cleared levels stay in the queue.
 
 const TEST_SETTINGS := "user://test_settings.cfg"
+const TEST_QUEUE := "user://test_game_queue.json"
 
 var _saved_path := ""
 var _saved_character := ""
 var _saved_xp := 0
+var _saved_queue: RunQueue
 
 
 func before_each() -> void:
@@ -17,6 +20,8 @@ func before_each() -> void:
 	Settings.path = TEST_SETTINGS
 	Settings.character = Characters.DEFAULT
 	Settings.xp = 0
+	_saved_queue = Api.queue
+	Api.queue = RunQueue.new(TEST_QUEUE)
 	Game.graph = _rooms()
 
 
@@ -26,7 +31,9 @@ func after_each() -> void:
 	Settings.path = _saved_path
 	Settings.character = _saved_character
 	Settings.xp = _saved_xp
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	Api.queue = _saved_queue
+	for path: String in [TEST_SETTINGS, TEST_QUEUE]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func test_the_menu_starts_a_run() -> void:
@@ -57,6 +64,32 @@ func test_a_run_goes_door_by_door_to_the_results() -> void:
 	assert_eq(results.xp_bar.value, 300.0)
 	results.again_button.pressed.emit()
 	assert_eq(Game.play.level_id, "playground")
+
+
+func test_each_cleared_level_waits_for_the_server() -> void:
+	Game.start_adventure()
+	Game.play.cleared.emit(1, 600)
+	var upload: Dictionary = Api.queue.next()["upload"]
+	assert_eq(upload["level"], "playground")
+	assert_eq(upload["exit"], 1)
+	assert_eq(upload["ticks"], 600)
+	var run_log := RunLog.from_ndjson(str(upload["log"]))
+	assert_true(run_log.is_valid())
+	assert_eq(run_log.result, RunLog.RESULT_CLEARED)
+	Game.open_menu()
+	assert_true(Api.queue.runs[0]["abandoned"], "leaving mid-run gives it up")
+	assert_eq(Api.queue.pending(), 1, "the cleared level still counts")
+
+
+func test_the_menu_opens_the_leaderboards_and_profile() -> void:
+	Game.open_menu()
+	(Game.screen as MainMenu).leaderboards_pressed.emit()
+	var boards := Game.screen as LeaderboardScreen
+	assert_not_null(boards)
+	assert_eq(boards.board_button.item_count, 3, "the adventure and its two levels")
+	boards.back_pressed.emit()
+	(Game.screen as MainMenu).profile_pressed.emit()
+	assert_true(Game.screen is ProfileScreen)
 
 
 func test_advancing_twice_moves_on_once() -> void:

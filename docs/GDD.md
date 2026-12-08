@@ -237,6 +237,15 @@ bearer token and a recovery code, which the game shows once and which restores t
 another device. Desktop builds can sign in with Steam instead. XP, the player level and stats are
 derived from the player's runs on every read, so nothing stored can drift from them.
 
+The game reaches the server only through the `Api` autoload. Every cleared level of an adventure
+run joins a queue on the device with its run log, and the queue is sent in order whenever the
+server can be reached: on launch, after each clear, and when a run ends. Playing offline loses
+nothing; the profile shows the XP kept on the device until the server answers. A run left before
+the end is closed on the server, and its cleared levels still count on the level boards. If the
+server refuses a level, the rest of that run cannot follow it, so the run is closed and the game
+goes on. On the web the API is the page's own `/api`; desktop builds set `blockbro/api/base_url`,
+and an empty one plays offline.
+
 ## 14. Distribution and money *(open)*
 
 Web first, on the BlockBro website and itch.io; Steam later from the same project. Business model,

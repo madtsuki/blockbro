@@ -22,6 +22,8 @@ var pause_menu: PauseMenu
 
 var _level_name := ""
 var _next_pending := false
+## The run's key in the Api's queue of runs to send.
+var _run_key := ""
 
 
 func _process(_delta: float) -> void:
@@ -44,6 +46,8 @@ func open_menu() -> void:
 	_leave_run()
 	var menu := MainMenu.new()
 	menu.play_pressed.connect(start_adventure)
+	menu.leaderboards_pressed.connect(open_leaderboards)
+	menu.profile_pressed.connect(open_profile)
 	menu.characters_pressed.connect(open_characters)
 	menu.options_pressed.connect(open_options)
 	menu.quit_pressed.connect(quit)
@@ -58,6 +62,20 @@ func open_characters() -> void:
 	_show(select)
 
 
+func open_leaderboards() -> void:
+	_leave_run()
+	var boards := LeaderboardScreen.new(_graph())
+	boards.back_pressed.connect(open_menu)
+	_show(boards)
+
+
+func open_profile() -> void:
+	_leave_run()
+	var profile := ProfileScreen.new()
+	profile.back_pressed.connect(open_menu)
+	_show(profile)
+
+
 func open_options() -> void:
 	_leave_run()
 	var options := OptionsScreen.new()
@@ -68,12 +86,11 @@ func open_options() -> void:
 ## Starts an adventure run at the graph's start level.
 func start_adventure() -> void:
 	_leave_run()
-	if graph == null:
-		graph = LevelGraph.read()
-	if not graph.is_valid():
+	if not _graph().is_valid():
 		push_error("cannot start a run: %s" % graph.errors)
 		return
 	run = AdventureRun.new(graph)
+	_run_key = Api.begin_run()
 	hud = RunHud.new()
 	add_child(hud)
 	_play_level()
@@ -120,6 +137,12 @@ func close() -> void:
 	_show(null)
 
 
+func _graph() -> LevelGraph:
+	if graph == null:
+		graph = LevelGraph.read()
+	return graph
+
+
 func _play_level() -> void:
 	_level_name = run.level_name()
 	play = Play.new()
@@ -133,10 +156,16 @@ func _play_level() -> void:
 func _on_cleared(exit: int, ticks: int) -> void:
 	if run == null:
 		return
+	var level := run.level
 	if run.clear(exit, ticks) == null:
-		push_warning("%s: door %d leads nowhere; restarting the level" % [run.level, exit])
+		push_warning("%s: door %d leads nowhere; restarting the level" % [level, exit])
 		play.restart()
 		return
+	var run_log := play.recorder.finish(RunLog.RESULT_CLEARED)
+	Api.record_clear(_run_key, level, exit, ticks, run_log.to_ndjson())
+	if run.is_over():
+		Api.finish_run(_run_key)
+		_run_key = ""
 	_next_pending = true
 	get_tree().create_timer(NEXT_LEVEL_DELAY, false).timeout.connect(advance)
 
@@ -166,6 +195,9 @@ func _choose_character(id: String) -> void:
 
 func _leave_run() -> void:
 	resume()
+	if not _run_key.is_empty():
+		Api.abandon_run(_run_key)
+		_run_key = ""
 	_next_pending = false
 	run = null
 	play = null

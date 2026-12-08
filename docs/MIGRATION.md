@@ -129,7 +129,7 @@ and are created by hand following the runbook. The scripted client runs in-proce
 | --- | --- |
 | 5.1 `phase-5/brand` | `packages/brand` tokens (colours, fonts, sizes) generating the website's CSS and the game's `data/brand.json`, which the game reads to build its `Theme`; the font choice (Fredoka) |
 | 5.2 `phase-5/flow` | Autoloads (`Game`, `Settings`; `Api` comes with 5.3), main menu, character select, adventure run (door → next level), pause menu with build version, restart, results screen with XP bar |
-| 5.3 `phase-5/net` | The `Api` autoload: typed API client, offline run queue, leaderboard and profile screens |
+| 5.3 `phase-5/net` | The `Api` autoload: typed API client, offline run queue (sent in order, closes refused or left runs), leaderboard and profile screens (rename, recovery code) |
 | 5.4 `phase-5/options` | Volume buses, control remapping, reduced motion, shake, text size, colour-blind-safe keys and doors |
 | 5.5 `phase-5/audio` | Event → sound table (`docs/AUDIO.md`), buses, the ported or replaced sounds (D4) |
 | 5.6 `phase-5/teaching` | Dawn as the tutorial, one tip per new verb |
