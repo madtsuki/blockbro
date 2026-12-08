@@ -15,6 +15,9 @@ const BUTTON := Color("e04848")
 const GATE := Color("8a8f99")
 const POWERUP := Color("ff6fb5")
 const INK := Color("101418")
+## Juice: dust where things land, and the burst when a level is cleared.
+const DUST := Color("c8bfae", 0.8)
+const CLEARED := Color("9cff7a")
 const HITBOX := Color("40ff80")
 const PORTALS := {
 	"red": Color("ff5050"),

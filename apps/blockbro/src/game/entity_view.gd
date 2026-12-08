@@ -20,6 +20,9 @@ var active := false
 var facing := 1
 ## The player: the character's cap, hair or hat, drawn across the top. Transparent for none.
 var trim := Color.TRANSPARENT
+## Drawn scaled about the middle of its bottom edge (Juice's squash and stretch); the hitbox and the
+## node's position stay as they are.
+var squash := Vector2.ONE
 
 
 func setup(p_kind: String, p_size: Vector2, p_colour: Color, p_label: String = "") -> EntityView:
@@ -30,6 +33,12 @@ func setup(p_kind: String, p_size: Vector2, p_colour: Color, p_label: String = "
 	name = "%s_view" % kind
 	queue_redraw()
 	return self
+
+
+func set_squash(p_squash: Vector2) -> void:
+	if p_squash != squash:
+		squash = p_squash
+		queue_redraw()
 
 
 ## Redraws only when the look changes.
@@ -43,6 +52,9 @@ func set_look(p_active: bool, p_facing: int = 1) -> void:
 
 func _draw() -> void:
 	var box := Rect2(Vector2.ZERO, size)
+	if squash != Vector2.ONE:
+		var feet := Vector2(size.x / 2, size.y)
+		draw_set_transform(feet * (Vector2.ONE - squash), 0.0, squash)
 	match kind:
 		PLAYER:
 			_draw_player(box)

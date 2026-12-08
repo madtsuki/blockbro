@@ -202,6 +202,12 @@ itself, so they stay light on the web and carry no licence questions; landings a
 doors and clears play rising arpeggios, and a refused door buzzes low. The table is
 [AUDIO.md](AUDIO.md). Music comes later.
 
+The visuals are view-only juice (`src/game/juice.gd`), drawn in code so they outlast the stopgap
+art: the player stretches on a jump and squashes on landing, springing back in 0.16 s; dust puffs
+from the player's feet on every landing and from blocks and keys that land hard; specks burst when
+a key is taken (gold), a door opens (gold), a power-up is taken (pink), the player comes out of a
+portal (its colour) and a level is cleared (green). Hard landings and falling out shake the camera.
+
 ## 9b. Options and accessibility
 
 Master, music and effects volume; key and button remapping; reduced motion; screen shake slider;
@@ -214,7 +220,8 @@ device, never in a run log.
   the action and is taken from any other action that had it; sticks keep their defaults. Esc
   cancels (except when binding Pause). Reset puts every control back.
 - **Text size:** 100, 125 or 150% of every font size in the UI Theme.
-- **Reduced motion:** no screen shake, and bars show their end at once.
+- **Reduced motion:** no screen shake, no squash and stretch, dust or bursts, and bars show their
+  end at once.
 - **Screen shake:** 0–100% of the shake for a hard landing or falling out of the level.
 - **Keys and doors:** every key shows its number and its shape (circle, triangle, square, diamond,
   star, heart, plus, crescent, drop, from the brand tokens); doors show the shapes, in the keys'

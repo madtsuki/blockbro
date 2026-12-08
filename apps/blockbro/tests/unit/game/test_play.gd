@@ -46,6 +46,30 @@ func test_clearing_the_level_shows_it_and_emits_cleared() -> void:
 	assert_true(_play.door_views[0].active, "the door is drawn open")
 
 
+func test_jumps_landings_keys_and_doors_have_juice() -> void:
+	var saved_motion := Settings.reduced_motion
+	Settings.reduced_motion = false
+	_play.start(Fixtures.world(DOOR_ROOM), Fixtures.tuning(), "door_room")
+	_hold(0, 5)
+	_play.juice.advance(Juice.SPECK_LIFE)
+	_hold(SimConst.JUMP, 1)
+	assert_eq(_play.player_view.squash, Juice.STRETCH)
+	_hold(0, 60)
+	assert_eq(_play.player_view.squash, Juice.SQUASH, "landed")
+	assert_eq(_play.juice.speck_count(), Juice.DUST_SPECKS)
+	_play.juice.advance(Juice.SPECK_LIFE)
+	assert_eq(_play.player_view.squash, Vector2.ONE)
+	_hold(SimConst.RIGHT, 20)
+	_hold(SimConst.RIGHT | SimConst.ACT, 1)
+	_hold(SimConst.RIGHT, 100)
+	_hold(SimConst.ACT, 1)
+	var bursts := Juice.DUST_SPECKS + Juice.BURST_SPECKS + Juice.BURST_SPECKS * 2
+	assert_eq(_play.juice.speck_count(), bursts, "the key, the door and the clear")
+	_play.restart()
+	assert_eq(_play.juice.speck_count(), 0)
+	Settings.reduced_motion = saved_motion
+
+
 func test_f1_shows_the_debug_overlay() -> void:
 	assert_false(_play.overlay.visible)
 	_play.toggle_debug()

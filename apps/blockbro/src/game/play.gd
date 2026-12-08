@@ -52,6 +52,7 @@ var button_views: Array[EntityView] = []
 var powerup_views: Array[EntityView] = []
 var door_views: Array[EntityView] = []
 var portal_views: Array[EntityView] = []
+var juice := Juice.new()
 var overlay := DebugOverlay.new()
 var banner := Label.new()
 var touch := TouchControls.new()
@@ -77,6 +78,7 @@ func _init() -> void:
 	# make the engine switch it over with a warning.
 	_camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	player_view.add_child(_camera)
+	add_child(juice)
 	_hitboxes.visible = false
 	add_child(_hitboxes)
 	banner.visible = false
@@ -129,6 +131,7 @@ func start(world: SimWorld, tuning: Tuning, id: String) -> void:
 	level_id = id
 	recorder = RunRecorder.start(Sim.new(world, tuning), id, run_seed)
 	ghost = null
+	juice.clear()
 	if ghost_log != null:
 		ghost = Ghost.from_log(ghost_log, recorder.sim, ghost_label, ghost_ticks)
 	_tiles.show_world(world)
@@ -159,6 +162,13 @@ func tick(mask: int) -> void:
 		match event.type:
 			SimEvent.PORTAL_USED:
 				player_view.reset_physics_interpolation()
+				var to: int = event.data.get("to", -1)
+				juice.burst(_middle(player_view), portal_views[to].colour, Juice.DUST_SPECKS)
+			SimEvent.PLAYER_JUMPED:
+				juice.stretch(player_view)
+			SimEvent.PLAYER_LANDED:
+				juice.squash(player_view)
+				juice.dust(_feet(player_view))
 			SimEvent.PLAYER_FELL:
 				player_view.reset_physics_interpolation()
 				shake(FALL_SHAKE)
@@ -166,13 +176,22 @@ func tick(mask: int) -> void:
 				var speed: int = event.data.get("speed", 0)
 				if speed >= HARD_LANDING:
 					shake(LANDING_SHAKE)
+					juice.dust(_feet(item_views[int(event.data.get("item", 0))]))
 			SimEvent.BLOCK_RESPAWNED, SimEvent.KEY_RESPAWNED:
 				var index: int = event.data.get("item", -1)
 				item_views[index].reset_physics_interpolation()
+			SimEvent.KEY_PICKED:
+				var key: int = event.data.get("item", -1)
+				juice.burst(_middle(item_views[key]), ViewPalette.KEY, Juice.DUST_SPECKS)
+			SimEvent.POWERUP_TAKEN:
+				var powerup: int = event.data.get("powerup", -1)
+				juice.burst(_middle(powerup_views[powerup]), ViewPalette.POWERUP)
 			SimEvent.DOOR_OPENED:
 				var door: int = event.data.get("door", -1)
 				door_views[door].set_look(true)
+				juice.burst(_middle(door_views[door]), ViewPalette.KEY)
 			SimEvent.LEVEL_CLEARED:
+				juice.burst(_middle(player_view), ViewPalette.CLEARED, Juice.BURST_SPECKS * 2)
 				var exit: int = event.data.get("exit", 0)
 				var ticks: int = event.data.get("ticks", 0)
 				_show_cleared(exit, ticks)
@@ -292,6 +311,14 @@ func _show_cleared(exit: int, ticks: int) -> void:
 		banner.text += ". R to play again."
 	banner.visible = true
 	cleared.emit(exit, ticks)
+
+
+func _middle(view: EntityView) -> Vector2:
+	return view.position + view.size / 2
+
+
+func _feet(view: EntityView) -> Vector2:
+	return view.position + Vector2(view.size.x / 2, view.size.y)
 
 
 func _may_restart() -> bool:

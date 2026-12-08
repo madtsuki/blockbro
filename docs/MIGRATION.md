@@ -181,6 +181,10 @@ Our tileset, props, block and parallax backgrounds replace the stopgaps (D2); mu
 onboarding and UI pass against the playbook's Gate 3 checklist; playtests recorded with the
 playtest issue form.
 
+| PR | Contents |
+| --- | --- |
+| 9.1 `phase-9/juice` | Squash and stretch on jumps and landings, dust where things land, bursts for keys, doors, power-ups, portals and clears; all view-only and off with reduced motion (GDD §9) |
+
 Done when: no third-party stopgap art is left, and Gate 3 passes.
 
 ## Phase 10: cutover and launch (Gate 4)
