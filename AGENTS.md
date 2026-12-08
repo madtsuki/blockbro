@@ -143,6 +143,7 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | Server locally | `pnpm --filter @blockbro/server dev` | 4 |
 | Brand tokens: regenerate the CSS, the game's `data/brand.json` and font | `pnpm --filter @blockbro/brand generate` | 5 |
 | Website locally (with the web build) | `pnpm --filter @blockbro/website dev` | 6 |
+| Website smoke test (Playwright, after `… build`) | `pnpm --filter @blockbro/website test:e2e` | 6 |
 | Changeset | `pnpm changeset` | 0 |
 
 ## 10. Working in this repo

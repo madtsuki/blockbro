@@ -127,8 +127,8 @@ and find themselves on a leaderboard.
 
 | PR | Contents |
 | --- | --- |
-| 6.1 `phase-6/website` | `apps/website` with Kensai's setup (Next.js, Tailwind CSS v4, shadcn/ui), tokens from `packages/brand`, landing page, credits and licences page, privacy page |
-| 6.2 `phase-6/play` | CI exports the game and copies it into `public/play/`; the `/play` page with a click-to-play gate; cache headers; `/api/*` rewritten to the server; the determinism spike also runs in Firefox and WebKit (DECISION.md) |
+| 6.1 `phase-6/website` | `apps/website` with Kensai's setup (Next.js, Tailwind CSS v4, shadcn/ui), tokens from `packages/brand`, landing page, credits and licences page, privacy page; the `/play` page with a click-to-play gate, `scripts/copy-game.mjs` copying the export into `public/play/`, its cache headers and `/api/*` rewritten to the server |
+| 6.2 `phase-6/play` | The deployed site ships the web export that CI builds; the determinism spike also runs in Firefox and WebKit (DECISION.md) |
 | 6.3 `phase-6/leaderboards` | Leaderboard and player pages |
 | 6.4 `phase-6/release` | Vercel production deploy, the domain (D9), an itch.io page fed by the same export, release workflow from changesets |
 

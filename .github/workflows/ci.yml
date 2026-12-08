@@ -111,7 +111,8 @@ jobs:
           include-templates: true
       - run: pnpm --filter @blockbro/game addons
       - run: pnpm --filter @blockbro/game godot:import
-      - run: pnpm --filter @blockbro/game export:web
+      - id: export
+        run: pnpm --filter @blockbro/game export:web
       - name: Record a native run log
         run: |
           log="$RUNNER_TEMP/spike.ndjson"
@@ -124,3 +125,13 @@ jobs:
       - name: Show the page when the spike fails
         if: failure()
         run: cat apps/blockbro/export/test-results/*/error-context.md || true
+      # The website with this export copied into /play: its smoke test clicks through the gate and
+      # checks the game's frame loads. It reuses the Chromium installed above (same Playwright).
+      - name: Website smoke test with the web build
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        run: |
+          pnpm --filter @blockbro/website build
+          pnpm --filter @blockbro/website test:e2e
+      - name: Show the website page when its smoke test fails
+        if: failure()
+        run: cat apps/website/test-results/*/error-context.md || true

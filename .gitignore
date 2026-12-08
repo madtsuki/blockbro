@@ -8,6 +8,8 @@ build/
 coverage/
 *.tsbuildinfo
 .vercel/
+# Next.js rewrites it on every dev and build run
+next-env.d.ts
 
 # Godot 4: the editor cache is rebuilt from the project files
 .godot/
