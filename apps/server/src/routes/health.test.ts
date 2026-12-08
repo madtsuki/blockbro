@@ -1,4 +1,4 @@
-import { healthResponseSchema } from "@blockbro/contracts";
+import { errorResponseSchema, healthResponseSchema } from "@blockbro/contracts";
 import { createTestDatabase } from "@blockbro/db/testing";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../createApp.js";
@@ -23,6 +23,7 @@ describe("GET /health", () => {
     try {
       const response = await app.inject({ method: "GET", url: "/health" });
       expect(response.statusCode).toBe(503);
+      expect(errorResponseSchema.parse(response.json()).error.code).toBe("internal");
     } finally {
       await app.close();
     }

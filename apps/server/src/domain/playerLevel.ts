@@ -1,26 +1,33 @@
-import { MAX_PLAYER_LEVEL, PLAYER_LEVEL_MAX_XP } from "@blockbro/contracts";
+import { PLAYER_LEVEL_MAX_XP } from "@blockbro/contracts";
 
-/**
- * A player's level after banking XP, ported from the Unity-era API's `applyCompletionStats`
- * (`api/src/routes/session-scene.ts`): from the current level, step up while the total XP is past
- * the level's threshold.
- */
-export function levelAfter(currentLevel: number, totalXp: number): number {
-  let level = currentLevel === 0 ? 1 : currentLevel;
-  if (totalXp > maxXpOf(level)) {
-    let newLevel = level;
-    for (let step = 0; step < MAX_PLAYER_LEVEL; step += 1) {
-      newLevel += 1;
-      if (totalXp > maxXpOf(newLevel)) {
-        continue;
-      }
-      break;
-    }
-    level = newLevel;
-  }
-  return level;
+export interface PlayerLevel {
+  /** 1 to MAX_PLAYER_LEVEL. */
+  readonly level: number;
+  /** The XP bar for this level runs from levelStartXp to levelEndXp. At the last level, XP keeps
+   * counting past levelEndXp. */
+  readonly levelStartXp: number;
+  readonly levelEndXp: number;
 }
 
-function maxXpOf(level: number): number {
-  return PLAYER_LEVEL_MAX_XP[level - 1] ?? 0;
+/**
+ * A player's level for the XP they have banked: level n holds up to `PLAYER_LEVEL_MAX_XP[n - 1]`,
+ * and past the end of the table a player stays at the last level. Derived from XP on every read,
+ * so there is no stored level to drift.
+ *
+ * Replaces the Unity-era `applyCompletionStats` loop, which stepped up from the stored level while
+ * XP was past the next threshold and read a missing threshold as 0: past the end of the table every
+ * step "passed", and a level 100 player with more than the last threshold became level 200.
+ */
+export function playerLevelForXp(xp: number): PlayerLevel {
+  if (!Number.isSafeInteger(xp) || xp < 0) {
+    throw new RangeError(`XP must be a non-negative integer, got ${xp}`);
+  }
+  let levelStartXp = 0;
+  for (const [index, levelEndXp] of PLAYER_LEVEL_MAX_XP.entries()) {
+    if (xp <= levelEndXp || index === PLAYER_LEVEL_MAX_XP.length - 1) {
+      return { level: index + 1, levelStartXp, levelEndXp };
+    }
+    levelStartXp = levelEndXp;
+  }
+  throw new Error("PLAYER_LEVEL_MAX_XP is empty");
 }

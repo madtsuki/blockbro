@@ -1,14 +1,14 @@
 import type { Database } from "@blockbro/db";
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
-import { ZodError } from "zod";
-import { BearerTokenError } from "./auth/bearer.js";
-import { LevelTimeError } from "./domain/levelTime.js";
+import { registerErrorHandlers } from "./http/errorHandler.js";
 import { healthRoutes } from "./routes/health.js";
 
 export interface AppOptions {
   readonly db: Database;
   /** Pino logger options; off in tests. */
   readonly logger?: FastifyServerOptions["logger"];
+  /** The largest request body in bytes; larger ones answer 413. Fastify's default is 1 MiB. */
+  readonly bodyLimit?: number;
 }
 
 /**
@@ -20,6 +20,7 @@ export async function createApp(options: AppOptions): Promise<FastifyInstance> {
     logger: options.logger ?? false,
     // Vercel puts the client's address in X-Forwarded-For.
     trustProxy: true,
+    ...(options.bodyLimit === undefined ? {} : { bodyLimit: options.bodyLimit }),
   });
 
   // An empty JSON body reads as {}, so bodiless POSTs work whatever headers the client sends.
@@ -35,23 +36,7 @@ export async function createApp(options: AppOptions): Promise<FastifyInstance> {
     void parseJson(request, text, done);
   });
 
-  app.setErrorHandler((error, request, reply) => {
-    if (error instanceof ZodError) {
-      return reply.code(400).send();
-    }
-    if (error instanceof LevelTimeError) {
-      return reply.code(error.status).send();
-    }
-    // Malformed JSON: a SyntaxError from the Unity-era parser, FST_ERR_CTP_INVALID_JSON_BODY from Fastify's.
-    if (error instanceof SyntaxError || (error instanceof Error && "code" in error && error.code === "FST_ERR_CTP_INVALID_JSON_BODY")) {
-      return reply.code(400).send();
-    }
-    if (error instanceof BearerTokenError) {
-      return reply.code(401).send();
-    }
-    request.log.error(error);
-    return reply.code(500).send();
-  });
+  registerErrorHandlers(app);
 
   await app.register(healthRoutes, { db: options.db });
 

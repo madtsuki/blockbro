@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LevelTimeError, MAX_LEVEL_RUN_TICKS, readClaimedTicks, validateLevelTicks } from "./levelTime.js";
+import { uploadLevelRunRequestSchema } from "@blockbro/contracts";
+import { LevelTimeError, MAX_LEVEL_RUN_TICKS, validateLevelTicks } from "./levelTime.js";
 
 // Ported from the Unity-era API's src/routes/scene-time.test.ts, in ticks (600 = the old 10,000 ms
 // target). Its "rejects slower overwrites" case is gone: every level run is its own row now, and
@@ -26,10 +27,15 @@ describe("validateLevelTicks", () => {
   });
 });
 
-describe("readClaimedTicks", () => {
-  it("reads numbers and numeric strings", () => {
-    expect(readClaimedTicks(640)).toBe(640);
-    expect(readClaimedTicks("640")).toBe(640);
-    expect(readClaimedTicks("abc")).toBeUndefined();
+describe("claimed ticks", () => {
+  const upload = { level: "dawn", exit: 1, log: "{}" };
+
+  // The Unity-era route took a time as a number or a string and called Number() on it, so a German
+  // PC's "12345,6" became NaN and "640" passed as a number.
+  it("are JSON integers: strings, decimals and locale formats are refused", () => {
+    expect(uploadLevelRunRequestSchema.safeParse({ ...upload, ticks: 640 }).success).toBe(true);
+    for (const ticks of ["640", "12345,6", 640.5, "6.4e2", null]) {
+      expect(uploadLevelRunRequestSchema.safeParse({ ...upload, ticks }).success).toBe(false);
+    }
   });
 });

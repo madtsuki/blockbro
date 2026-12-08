@@ -3,6 +3,7 @@ import type { Database } from "@blockbro/db";
 import { sql } from "drizzle-orm";
 import type { FastifyPluginCallback } from "fastify";
 import type { z } from "zod";
+import { errorBody } from "../http/errors.js";
 
 export interface HealthRouteOptions {
   readonly db: Database;
@@ -15,7 +16,7 @@ export const healthRoutes: FastifyPluginCallback<HealthRouteOptions> = (app, { d
       await db.execute(sql`select 1`);
     } catch (error) {
       request.log.error(error, "health: database unreachable");
-      return reply.code(503).send();
+      return reply.code(503).send(errorBody("internal", "The database is unreachable."));
     }
     const body: z.infer<typeof healthResponseSchema> = { status: "ok" };
     return body;

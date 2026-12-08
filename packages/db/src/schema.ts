@@ -1,6 +1,6 @@
 import { ADVENTURE_STATUSES, LEVEL_RUN_STATUSES } from "@blockbro/contracts";
 import { sql } from "drizzle-orm";
-import { check, doublePrecision, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, doublePrecision, foreignKey, index, integer, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /**
  * The server's tables (GDD §13). Times are integer ticks at 60 per second and XP is an integer.
@@ -62,6 +62,8 @@ export const adventures = pgTable(
     completedAt: timestamp("completed_at", { withTimezone: true }),
   },
   (table) => [
+    // The target of level_runs' owner key below.
+    unique("adventures_id_player_id_key").on(table.id, table.playerId),
     index("adventures_player_id_status_idx").on(table.playerId, table.status),
     index("adventures_completed_total_ticks_idx").on(table.totalTicks).where(sql`${table.status} = 'completed'`),
     check("adventures_status_check", sql`${table.status} in ('active', 'completed', 'abandoned')`),
@@ -82,9 +84,7 @@ export const levelRuns = pgTable(
     playerId: uuid("player_id")
       .notNull()
       .references(() => players.id, { onDelete: "cascade" }),
-    adventureId: uuid("adventure_id")
-      .notNull()
-      .references(() => adventures.id, { onDelete: "cascade" }),
+    adventureId: uuid("adventure_id").notNull(),
     /** 1-based order within the adventure run. */
     position: integer("position").notNull(),
     levelId: text("level_id").notNull(),
@@ -108,6 +108,13 @@ export const levelRuns = pgTable(
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
   },
   (table) => [
+    // A level run belongs to an adventure of the same player: the database refuses a run filed
+    // under someone else's adventure even if a query forgets to check.
+    foreignKey({
+      name: "level_runs_adventure_owner_fk",
+      columns: [table.adventureId, table.playerId],
+      foreignColumns: [adventures.id, adventures.playerId],
+    }).onDelete("cascade"),
     uniqueIndex("level_runs_adventure_id_position_idx").on(table.adventureId, table.position),
     index("level_runs_player_id_idx").on(table.playerId),
     index("level_runs_level_id_ticks_idx").on(table.levelId, table.ticks).where(sql`${table.status} <> 'rejected'`),

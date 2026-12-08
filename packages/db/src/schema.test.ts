@@ -78,6 +78,29 @@ describe("the schema on Postgres", () => {
     await expect(database.db.insert(levelRuns).values({ ...run, exit: 2 })).rejects.toThrow();
   });
 
+  it("refuses a level run filed under another player's adventure", async () => {
+    const owner = await newPlayer();
+    const intruder = await newPlayer();
+    const [adventure] = await database.db.insert(adventures).values({ playerId: owner.id, currentLevel: "dawn" }).returning();
+    const run = {
+      adventureId: adventure?.id ?? "",
+      position: 1,
+      levelId: "dawn",
+      exit: 1,
+      nextLevel: "mirage",
+      ticks: 600,
+      xp: 100,
+      log: "",
+      logBytes: 0,
+      simVersion: 1,
+      gameVersion: "0.1.0",
+      levelHash: "0123456789abcdef",
+      tuningHash: "0123456789abcdef",
+    };
+    await expect(database.db.insert(levelRuns).values({ ...run, playerId: intruder.id })).rejects.toThrow();
+    await database.db.insert(levelRuns).values({ ...run, playerId: owner.id });
+  });
+
   it("erases everything of a player's when the player is deleted", async () => {
     const player = await newPlayer();
     await database.db.insert(adventures).values({ playerId: player.id, currentLevel: "dawn" });

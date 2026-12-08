@@ -21,6 +21,9 @@ string) and Docker locally; Drizzle owns the schema in `packages/db`.
 - The HTTP status is the truth. Never answer 200 with `status: 404` in the body. Not found is 404,
   a bad body is 400, a missing or bad token is 401, someone else's resource is 404 (not 403, so ids
   cannot be probed), a conflict is 409. 500 only for bugs.
+- Parse requests with `parseRequest` (`src/http/parse.ts`), which answers a mismatch with 400 naming
+  the field, and fail with the helpers in `src/http/errors.ts`. Every error body is
+  `errorResponseSchema`; anything else thrown is a bug and answers 500 without its message.
 - Numbers travel as JSON numbers, never as locale-formatted strings. (The Unity client sent
   `float.ToString()`, which writes `12345,6` on a German PC.)
 - REST-style paths and verbs (`POST /runs`, `GET /leaderboards/:level`), versioned under `/v1`.
@@ -29,7 +32,9 @@ string) and Docker locally; Drizzle owns the schema in `packages/db`.
 
 - Every query that reads or writes a player's data filters by the authenticated player id, on
   every table it touches, including parent rows looked up by id. (The Unity-era API looked up
-  sessions by id alone, so any player could write to another player's session.)
+  sessions by id alone, so any player could write to another player's session.) Routes reach a
+  player's data only through the `PlayerScope` that `authenticate` returns
+  (`src/data/playerScope.ts`); a new query goes there, not in the route.
 - The client is not trusted with results. A run's time and completion come from the server
   replaying its input log, or are marked unverified (docs/MIGRATION.md, phase 7).
 - Rate-limit writes per player and per IP.
@@ -41,6 +46,10 @@ string) and Docker locally; Drizzle owns the schema in `packages/db`.
 - Schema changes are Drizzle migrations in `packages/db/migrations`, generated, reviewed and
   committed. Never `drizzle-kit push` against a shared database.
 - Times are integer milliseconds or ticks; XP is an integer. No floats for money-like values.
+- `count` and `sum` return bigint, which node-postgres hands over as a string: use `countRows` and
+  `sumOf` (`src/data/integers.ts`), which give numbers or fail loudly.
+- Read every generated migration. drizzle-kit can order constraints wrongly (a foreign key before
+  the unique key it references); reorder the statements by hand and say so in a comment.
 - Soft delete (`deleted_at`) only where a player can restore something; otherwise delete.
 
 ## Secrets and config
