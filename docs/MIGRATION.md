@@ -194,6 +194,10 @@ Done when: no third-party stopgap art is left, and Gate 3 passes.
 - Launch on the web; Steam when phase 8 is done and D8 says so.
 - Archive the Unity repository with a README pointing here.
 
+| PR | Contents |
+| --- | --- |
+| 10.1 `phase-10/cutover` | [LAUNCH.md](LAUNCH.md): the inventory rerun (the same 487 used files) with where each Unity asset stands, the Gate 4 checklist, the launch steps and the archive README for the Unity repository |
+
 ## Size
 
 Roughly 45 pull requests: 2 in phase 0, 4 in phase 1, 6 each in phases 2, 3 and 5, 5 in phase 4, 4

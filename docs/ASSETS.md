@@ -7,7 +7,7 @@ who owns it, and what happens to it in the rewrite. Read with [MIGRATION.md](MIG
 the Unity build settings, the `Resources/` folder and `ProjectSettings/` through every prefab,
 material, animation, sprite library and tile asset they reach. "Used" means reachable from a
 shipped scene. The script is [tools/unity-inventory.py](../tools/unity-inventory.py); rerun it before closing
-the migration.
+the migration. The rerun of 2026-12-08 and where each asset stands are in [LAUNCH.md](LAUNCH.md).
 
 | | Files | Size |
 | --- | ---: | ---: |
