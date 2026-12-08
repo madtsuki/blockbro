@@ -11,6 +11,13 @@ signal cleared(exit: int, ticks: int)
 
 ## Pixels on screen per level pixel.
 const ZOOM := 2.0
+## Screen shake: pixels the camera is thrown for a hard landing and for falling out, and how fast
+## (pixels a second) it settles. Scaled by the shake option; none with reduced motion.
+const LANDING_SHAKE := 2.0
+const FALL_SHAKE := 5.0
+const SHAKE_SETTLE := 24.0
+## A block or key landing at least this fast (sub-pixels a tick) shakes the screen.
+const HARD_LANDING := 4 * SimConst.SUBPIXEL
 
 ## The level played when nothing else is started.
 @export var level_id := "playground"
@@ -39,6 +46,7 @@ var _views := Node2D.new()
 var _hitboxes := HitboxView.new()
 var _camera := Camera2D.new()
 var _hud := CanvasLayer.new()
+var _shake := 0.0
 
 
 func _init() -> void:
@@ -75,6 +83,13 @@ func _ready() -> void:
 		push_error("cannot play %s: %s" % [level_id, world.errors + tuning.errors])
 		return
 	start(world, tuning, level_id)
+
+
+func _process(delta: float) -> void:
+	if _shake <= 0.0:
+		return
+	_shake = maxf(0.0, _shake - SHAKE_SETTLE * delta)
+	_camera.offset = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
 
 
 func _physics_process(_delta: float) -> void:
@@ -120,8 +135,15 @@ func tick(mask: int) -> void:
 	_sync()
 	for event: SimEvent in events:
 		match event.type:
-			SimEvent.PORTAL_USED, SimEvent.PLAYER_FELL:
+			SimEvent.PORTAL_USED:
 				player_view.reset_physics_interpolation()
+			SimEvent.PLAYER_FELL:
+				player_view.reset_physics_interpolation()
+				shake(FALL_SHAKE)
+			SimEvent.BLOCK_LANDED, SimEvent.KEY_LANDED:
+				var speed: int = event.data.get("speed", 0)
+				if speed >= HARD_LANDING:
+					shake(LANDING_SHAKE)
 			SimEvent.BLOCK_RESPAWNED, SimEvent.KEY_RESPAWNED:
 				var index: int = event.data.get("item", -1)
 				item_views[index].reset_physics_interpolation()
@@ -134,6 +156,12 @@ func tick(mask: int) -> void:
 				_show_cleared(exit, ticks)
 	overlay.show_state(recorder)
 	_hitboxes.show_state(recorder.sim, recorder.state)
+
+
+## Throws the camera up to `strength` pixels (scaled by the shake option); it settles by itself.
+## Cosmetic only: it never touches the sim.
+func shake(strength: float) -> void:
+	_shake = maxf(_shake, Settings.shake_for(strength))
 
 
 ## F1: the overlay and the hitboxes together.
@@ -169,6 +197,10 @@ func _views_of(entities: Array[SimEntity]) -> Array[EntityView]:
 		var view := EntityView.new()
 		var size := Vector2(entity.w, entity.h)
 		view.setup(entity.kind, size, _colour_of(entity), _label_of(entity))
+		if entity.kind == SimEntity.KEY:
+			view.marks = [entity.number]
+		elif entity.kind == SimEntity.DOOR:
+			view.marks = entity.keys.duplicate()
 		view.position = Vector2(entity.rect().position) / SimConst.SUBPIXEL
 		_views.add_child(view)
 		views.append(view)

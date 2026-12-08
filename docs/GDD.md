@@ -200,6 +200,18 @@ Master, music and effects volume; key and button remapping; reduced motion; scre
 text size; colour-blind-safe key and door colours with a shape or number on each. Saved on the
 device, never in a run log.
 
+- **Where:** Options on the main menu, and over the pause menu. Changes apply at once.
+- **Volumes:** 0–100 on the Master, Music and Effects buses; 0 mutes.
+- **Controls:** pick an action, press a key or pad button. It replaces that device's controls for
+  the action and is taken from any other action that had it; sticks keep their defaults. Esc
+  cancels (except when binding Pause). Reset puts every control back.
+- **Text size:** 100, 125 or 150% of every font size in the UI Theme.
+- **Reduced motion:** no screen shake, and bars show their end at once.
+- **Screen shake:** 0–100% of the shake for a hard landing or falling out of the level.
+- **Keys and doors:** every key shows its number and its shape (circle, triangle, square, diamond,
+  star, heart, plus, crescent, drop, from the brand tokens); doors show the shapes, in the keys'
+  colours, and the numbers of the keys they open for.
+
 ## 9c. Teaching
 
 Dawn teaches walk, jump, pick up and throw by layout, with no text walls. A first-time player gets

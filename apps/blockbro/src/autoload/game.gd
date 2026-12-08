@@ -11,7 +11,8 @@ const NEXT_LEVEL_DELAY := 1.0
 var graph: LevelGraph
 ## The adventure run being played, or null.
 var run: AdventureRun
-## The screen shown: MainMenu, CharacterSelect, Play or ResultsScreen. Null before the first.
+## The screen shown: MainMenu, CharacterSelect, OptionsScreen, Play or ResultsScreen. Null before
+## the first.
 var screen: Node
 ## The level being played in the run, or null.
 var play: Play
@@ -44,6 +45,7 @@ func open_menu() -> void:
 	var menu := MainMenu.new()
 	menu.play_pressed.connect(start_adventure)
 	menu.characters_pressed.connect(open_characters)
+	menu.options_pressed.connect(open_options)
 	menu.quit_pressed.connect(quit)
 	_show(menu)
 
@@ -54,6 +56,13 @@ func open_characters() -> void:
 	select.chosen.connect(_choose_character)
 	select.back_pressed.connect(open_menu)
 	_show(select)
+
+
+func open_options() -> void:
+	_leave_run()
+	var options := OptionsScreen.new()
+	options.back_pressed.connect(open_menu)
+	_show(options)
 
 
 ## Starts an adventure run at the graph's start level.

@@ -60,6 +60,9 @@ func _init(run: AdventureRun, xp_before: int) -> void:
 
 func _ready() -> void:
 	again_button.grab_focus()
+	if Settings.reduced_motion:
+		finish_fill()
+		return
 	var fill := create_tween()
 	fill.tween_property(xp_bar, "value", float(_xp_after), FILL_TIME)
 

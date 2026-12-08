@@ -12,6 +12,8 @@ var size := Vector2.ZERO
 var colour := Color.WHITE
 ## Drawn on top: key and door numbers.
 var label := ""
+## Keys: its number. Doors: the keys it opens for. Each is drawn as its KeyMark shape.
+var marks: Array[int] = []
 ## Buttons: pressed. Doors: open. The player: boosted.
 var active := false
 ## The player: -1 facing left, 1 facing right.
@@ -48,12 +50,16 @@ func _draw() -> void:
 			_draw_block(box)
 		SimEntity.KEY:
 			draw_rect(box, colour)
-			draw_rect(Rect2(2, 2, 6, size.y - 4), ViewPalette.INK)
-			_draw_label(box)
+			draw_rect(box, ViewPalette.INK, false, 1.0)
+			var half := size.y / 2
+			for number: int in marks:
+				KeyMark.draw(self, number, Vector2(half, half), half - 3, ViewPalette.INK)
+			_draw_label(Rect2(Vector2(half, 0), Vector2(size.x - half, size.y)))
 		SimEntity.DOOR:
 			draw_rect(box, ViewPalette.DOOR_OPEN if active else colour)
 			draw_rect(box, ViewPalette.INK, false, 2.0)
-			_draw_label(Rect2(box.position, Vector2(size.x, 24)))
+			_draw_door_marks()
+			_draw_label(Rect2(Vector2(0, 18), Vector2(size.x, 16)))
 		SimEntity.BUTTON:
 			var height := size.y * (0.5 if active else 1.0)
 			draw_rect(Rect2(Vector2(2, size.y - height), Vector2(size.x - 4, height)), colour)
@@ -75,6 +81,14 @@ func _draw_player(box: Rect2) -> void:
 		draw_rect(Rect2(box.position, Vector2(size.x, size.y * 0.25)), trim)
 	var eye_x := size.x * (0.7 if facing > 0 else 0.3)
 	draw_circle(Vector2(eye_x, size.y * 0.3), 2.5, ViewPalette.INK)
+
+
+## The shape of each key the door opens for, in the key's colour, in a row across the top.
+func _draw_door_marks() -> void:
+	var step := size.x / (marks.size() + 1)
+	for i: int in marks.size():
+		var number := marks[i]
+		KeyMark.draw(self, number, Vector2(step * (i + 1), 10), 6.0, Brand.key_colour(number))
 
 
 func _draw_block(box: Rect2) -> void:

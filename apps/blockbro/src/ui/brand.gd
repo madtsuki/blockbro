@@ -10,6 +10,8 @@ const HEADING_SIZE := "font_size.4xl"
 ## Shown for a missing colour token, so it stands out.
 const MISSING := Color.MAGENTA
 
+## Text size in percent of the brand's (the text size option).
+static var text_size := 100
 static var _tokens: Dictionary = { }
 static var _theme: Theme
 
@@ -62,12 +64,25 @@ static func theme() -> Theme:
 	return _theme
 
 
+## Scales every font size in the Theme to `percent` of the brand's. Screens using the Theme update.
+static func set_text_size(percent: int) -> void:
+	text_size = percent
+	var built := theme()
+	built.default_font_size = _scaled(BODY_SIZE)
+	built.set_font_size("font_size", "HeadingLabel", _scaled(HEADING_SIZE))
+	built.set_font_size("font_size", "CaptionLabel", _scaled("font_size.sm"))
+
+
+static func _scaled(key: String) -> int:
+	return Fixed.div_floor(number(key) * text_size, 100)
+
+
 static func _build_theme() -> Theme:
 	var built := Theme.new()
 	var body := font("semibold")
 	if body != null:
 		built.default_font = body
-	built.default_font_size = number(BODY_SIZE)
+	built.default_font_size = _scaled(BODY_SIZE)
 	var ink := colour("color.foreground")
 	built.set_color("font_color", "Label", ink)
 	built.set_constant("outline_size", "Label", 0)
@@ -80,12 +95,12 @@ static func _build_theme() -> Theme:
 	built.set_color("font_focus_color", "Button", colour("color.primary_foreground"))
 	built.set_color("font_disabled_color", "Button", colour("color.muted_foreground"))
 	built.set_type_variation("HeadingLabel", "Label")
-	built.set_font_size("font_size", "HeadingLabel", number(HEADING_SIZE))
+	built.set_font_size("font_size", "HeadingLabel", _scaled(HEADING_SIZE))
 	var heading := font("bold")
 	if heading != null:
 		built.set_font("font", "HeadingLabel", heading)
 	built.set_type_variation("CaptionLabel", "Label")
-	built.set_font_size("font_size", "CaptionLabel", number("font_size.sm"))
+	built.set_font_size("font_size", "CaptionLabel", _scaled("font_size.sm"))
 	built.set_color("font_color", "CaptionLabel", colour("color.muted_foreground"))
 	built.set_stylebox("background", "ProgressBar", _bar_box("color.muted"))
 	built.set_stylebox("fill", "ProgressBar", _bar_box("color.success"))
