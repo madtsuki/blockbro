@@ -105,15 +105,23 @@ static func pick(state: SimState, world: SimWorld, tuning: Tuning, events: Array
 
 ## True when nothing rests on item `index`: no solid item and not the player.
 static func is_free(state: SimState, tuning: Tuning, index: int) -> bool:
-	var item := state.items[index]
-	var above := Rect2i(item.x, item.y - 1, item.w, 1)
-	if above.intersects(SimSpace.player_rect(state.player, tuning)):
+	var item := state.items[index].rect()
+	if rests_on(SimSpace.player_rect(state.player, tuning), item):
 		return false
 	for i: int in state.items.size():
 		var other := state.items[i]
-		if i != index and other.is_solid() and not other.carried and above.intersects(other.rect()):
+		if i != index and other.is_solid() and not other.carried and rests_on(other.rect(), item):
 			return false
 	return true
+
+
+## True when `top` sits on `under`: its bottom edge on `under`'s top edge, overlapping sideways.
+static func rests_on(top: Rect2i, under: Rect2i) -> bool:
+	return (
+		top.end.y == under.position.y
+		and top.position.x < under.end.x
+		and under.position.x < top.end.x
+	)
 
 
 ## Throws or drops the carried item.

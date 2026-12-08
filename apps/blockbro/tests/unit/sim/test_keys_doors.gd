@@ -8,7 +8,7 @@ const RIGHT := SimConst.RIGHT
 const ACT := SimConst.ACT
 ## Key 1 on the floor, a door for key 1 against the right wall.
 const DOOR_ROOM := ["#..........#", "#..........#", "#P.K......D#", "############"]
-const OPEN_ROWS := ["#..........#", "#..........#", "#P.........#", "############"]
+const OPEN_ROWS := ["#..........#", "#..........#", "#..........#", "############"]
 
 
 func test_keys_do_not_stop_the_player() -> void:
