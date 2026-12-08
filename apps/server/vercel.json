@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@blockbro/server",
+  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@blockbro/server && pnpm --filter @blockbro/db migrate",
   "fluid": true
 }

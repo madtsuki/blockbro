@@ -75,6 +75,12 @@ the limits hold across function instances: see `RATE_LIMITS` in
 [src/http/rateLimit.ts](src/http/rateLimit.ts). Sign-up and recovery allow 20 an hour per address;
 uploads 60 a minute per player.
 
+## Deploying
+
+Vercel with Neon: the runbook is [docs/DEPLOY.md](../../docs/DEPLOY.md). Check a running server with
+`pnpm build && pnpm --filter @blockbro/server smoke <url>`, which plays an adventure run through the
+API and erases the guest it made.
+
 ## Configuration
 
 Read and validated once in [src/env.ts](src/env.ts); [.env.example](.env.example) lists every

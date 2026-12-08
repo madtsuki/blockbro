@@ -117,6 +117,12 @@ game is retired, they break [server.md](../.agents/rules/server.md) in the ways 
 found by id alone), and 4.4 replaces them with `/v1`: porting them meant about 1,000 lines written
 to be deleted two pull requests later. 4.3 fixes the ported modules instead, each fix with its test.
 
+Deviation in 4.5: it ships the deploy configuration, the runbook ([DEPLOY.md](DEPLOY.md)) and a
+smoke script, not the Neon database or the Vercel project: those belong to the project's accounts
+and are created by hand following the runbook. The scripted client runs in-process in CI
+(`apps/server/src/scriptedClient.test.ts`) and against a deployment with
+`pnpm --filter @blockbro/server smoke <url>` once one exists.
+
 ## Phase 5: game flow, UI and sound
 
 | PR | Contents |

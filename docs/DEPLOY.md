@@ -1,0 +1,110 @@
+# Deploying the server
+
+`apps/server` runs on Vercel as one function on Fluid compute, with Postgres on Neon. This page is
+the runbook: the one-time setup is done by hand under the project's own accounts (nothing in the
+repo creates accounts, projects or databases), and every deploy after that is a push.
+
+| Piece | Where | Set by |
+| --- | --- | --- |
+| Build, migrations, Fluid compute | [apps/server/vercel.json](../apps/server/vercel.json) | The repo |
+| Node.js 22 | `engines` in [apps/server/package.json](../apps/server/package.json) | The repo |
+| Configuration | Vercel environment variables, validated by [src/env.ts](../apps/server/src/env.ts) | By hand, below |
+| A database branch per pull request | Neon's Vercel integration | By hand, below |
+
+## One-time setup
+
+### 1. Neon
+
+1. Create a project, `blockbro`, on Postgres 17 (the version Docker and PGlite run here), in AWS
+   `us-east-1`, next to Vercel's default function region (`iad1`, Washington, D.C.).
+2. From **Connect**, note two connection strings for the `main` branch: the **pooled** one (its
+   host ends in `-pooler`) for the server, and the **direct** one for migrations. Both end in
+   `?sslmode=require`.
+
+### 2. Vercel
+
+1. **Add New → Project**, import `madtsuki/blockbro`.
+2. **Root Directory:** `apps/server`. Vercel detects Fastify from `src/server.ts`; leave the build
+   and install commands empty, `vercel.json` sets them. Keep **Include files outside the root
+   directory in the Build Step** on: the build needs `packages/`.
+3. **Settings → Functions:** Fluid compute is on (`vercel.json`); keep the region next to Neon.
+   Under **Root Directory**, turn on **Skip deployment** so commits that touch neither the server
+   nor the packages it uses do not deploy.
+4. **Environment variables**, for Production (Preview comes from Neon's integration, step 3):
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Neon's pooled connection string |
+| `DATABASE_URL_UNPOOLED` | Neon's direct connection string; only migrations use it |
+| `ENABLE_EXPERIMENTAL_COREPACK` | `1`, so the build uses the pnpm version in the root `packageManager` (pnpm 11) |
+| `CORS_ALLOWED_ORIGINS` | Hosts of the web build other than our own, e.g. `https://*.itch.zone`; empty until then |
+| `STEAM_WEB_API_KEY` | Optional, mark **Sensitive**. Turns on `POST /v1/auth/steam` for desktop builds |
+| `STEAM_APP_ID` | Optional; defaults to BlockBro's |
+| `RUN_LOG_MAX_BYTES` | Optional; default 1 MiB, at most 2 MiB so an upload fits Vercel's 4.5 MB request limit |
+| `LOG_LEVEL` | Optional; `info` by default |
+
+Set `ENABLE_EXPERIMENTAL_COREPACK` for Preview too. Never give Preview the production database
+URLs: every build applies migrations, and a pull request's migration must not reach production
+before it merges.
+
+### 3. A database branch per pull request
+
+Install **Neon's Vercel integration** and connect the Neon project to the Vercel project with
+preview branches on. Each Git branch's previews then get a Neon branch (`preview/<git-branch>`,
+copied from `main`) and their own `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct),
+and each preview build migrates that branch. Have the integration delete a Neon branch when its
+Git branch is deleted, or branches pile up against the plan's limits.
+
+Without the integration, leave the database variables unset for Preview: preview builds skip
+migrations, and the preview server fails at start with a message naming `DATABASE_URL`.
+
+Previews sit behind Vercel's Deployment Protection. To smoke-test one from a terminal, create a
+**Protection Bypass for Automation** secret (Settings → Deployment Protection) and pass it as
+`VERCEL_AUTOMATION_BYPASS_SECRET`.
+
+## Every deploy
+
+A pull request gets a preview; a merge to `main` deploys production. The build, from
+`vercel.json`:
+
+1. `pnpm install --frozen-lockfile` at the repo root.
+2. `pnpm turbo run build --filter=@blockbro/server`: the shared packages and the server.
+3. `pnpm --filter @blockbro/db migrate`: applies `packages/db/migrations` over the direct
+   connection. A production build without a database URL fails; a preview without one skips.
+4. Vercel bundles `src/server.ts` into the function.
+
+Migrations run before the new code takes traffic, and the previous deployment keeps running
+against the new schema until then (and again after a rollback). So a migration must leave the
+previous code working: add columns nullable or with a default, add tables freely, and drop or
+rename only in a later release, once nothing reads the old shape. Never `drizzle-kit push`.
+
+## Check it
+
+```sh
+curl https://<deployment>/health        # {"status":"ok"}; 503 means the database is unreachable
+pnpm build
+pnpm --filter @blockbro/server smoke https://<deployment>
+```
+
+The smoke script makes a guest, plays an adventure run along the level graph's shortest path,
+checks the profile and the leaderboard against the contracts, and erases the guest. This is the
+phase 4 check in [MIGRATION.md](MIGRATION.md): a scripted client completes an adventure run
+through the API.
+
+## When something breaks
+
+- **Roll back:** Vercel's Instant Rollback to the previous deployment. The schema stays as it is;
+  that is why migrations keep the previous code working.
+- **Data:** Neon restores a branch to a point in time within the plan's history window. Restore
+  into a new branch first and compare before touching `main`.
+- **Logs:** the function's logs in Vercel, JSON from pino at `LOG_LEVEL`. Errors the server did
+  not expect are logged with their stack and answered 500 without details.
+
+## Follow-ups
+
+- `rate_limits` keeps one row per endpoint and player or address. Delete rows idle for a day
+  (`delete from rate_limits where updated_at < now() - interval '1 day'`) on a schedule, such as a
+  Vercel cron route, once the table grows.
+- A domain for the API (`api.blockbro.madtsuki.com` or a rewrite from the website, D9) and the
+  website's origin in `CORS_ALLOWED_ORIGINS`, in phase 6.
+- Vercel's Hobby plan is for non-commercial use; revisit with D8.

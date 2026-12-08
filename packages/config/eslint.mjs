@@ -75,7 +75,7 @@ export function baseConfig(tsconfigRootDir) {
       ...tseslint.configs.disableTypeChecked,
       languageOptions: {
         ...tseslint.configs.disableTypeChecked.languageOptions,
-        globals: { console: "readonly", process: "readonly", URL: "readonly" },
+        globals: { console: "readonly", fetch: "readonly", process: "readonly", URL: "readonly" },
       },
     },
     {
