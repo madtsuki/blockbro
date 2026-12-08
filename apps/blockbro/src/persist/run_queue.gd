@@ -75,16 +75,16 @@ func add(key: String, level: String, exit: int, ticks: int, log_text: String) ->
 
 ## Run `key` reached the end: it leaves the queue once its uploads are sent.
 func finish(key: String) -> void:
-	_set(key, "finished", true)
+	_change(key, "finished", true)
 
 
 ## Run `key` was left before the end: the server's copy is closed, then it leaves the queue.
 func abandon(key: String) -> void:
-	_set(key, "abandoned", true)
+	_change(key, "abandoned", true)
 
 
 func set_server_id(key: String, id: String) -> void:
-	_set(key, "server_id", id)
+	_change(key, "server_id", id)
 
 
 ## The first thing to send: `{ "run": run, "upload": upload }` for a cleared level (an abandoned
@@ -98,7 +98,7 @@ func next() -> Dictionary:
 		var uploads: Array = run["uploads"]
 		if not uploads.is_empty():
 			return { "run": run, "upload": uploads[0] }
-		var closed := run["abandoned"] and not str(run["server_id"]).is_empty()
+		var closed: bool = run["abandoned"] and not str(run["server_id"]).is_empty()
 		if closed:
 			return { "run": run }
 		if run["finished"] or run["abandoned"]:
@@ -166,7 +166,7 @@ func server_ids() -> Array[String]:
 	return ids
 
 
-func _set(key: String, field: String, value: Variant) -> void:
+func _change(key: String, field: String, value: Variant) -> void:
 	var run := find(key)
 	if run.is_empty():
 		return
