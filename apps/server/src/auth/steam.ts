@@ -7,6 +7,17 @@ import { z } from "zod";
  */
 export const STEAM_TICKET_IDENTITY = "blockbro";
 export const STEAM_API_BASE_URL = "https://api.steampowered.com";
+/** BlockBro's Steam app id. */
+export const STEAM_APP_ID = 2506350;
+
+/** Steam answered and refused the ticket (the server answers 401). Any other failure means Steam
+ * could not be asked. */
+export class SteamTicketError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SteamTicketError";
+  }
+}
 
 const steamAuthResponseSchema = z.object({
   response: z.object({
@@ -34,7 +45,7 @@ export async function authenticateTicket(
   baseUrl = STEAM_API_BASE_URL,
 ): Promise<string> {
   if (!ticketHex) {
-    throw new Error("missing steam ticket");
+    throw new SteamTicketError("missing steam ticket");
   }
   if (!apiKey) {
     throw new Error("STEAM_WEB_API_KEY is not set");
@@ -58,15 +69,15 @@ export async function authenticateTicket(
 export function parseSteamAuthBody(body: string): string {
   const parsed = steamAuthResponseSchema.parse(JSON.parse(body));
   if (parsed.response.error) {
-    throw new Error(`steam auth error ${parsed.response.error.errorcode}: ${parsed.response.error.errordesc}`);
+    throw new SteamTicketError(`steam auth error ${parsed.response.error.errorcode}: ${parsed.response.error.errordesc}`);
   }
 
   const steamId = parsed.response.params?.steamid;
   if (parsed.response.params?.result !== "OK" || !steamId) {
-    throw new Error("steam ticket was not accepted");
+    throw new SteamTicketError("steam ticket was not accepted");
   }
   if (parsed.response.params.publisherbanned) {
-    throw new Error("steam account is publisher banned");
+    throw new SteamTicketError("steam account is publisher banned");
   }
 
   return steamId;

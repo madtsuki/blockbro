@@ -11,7 +11,13 @@ const { db, pool } = connect(env.DATABASE_URL);
 // On Fluid compute one instance serves many requests; release idle connections before it suspends.
 attachDatabasePool(pool);
 
-const app = await createApp({ db, logger: { level: env.LOG_LEVEL } });
+const app = await createApp({
+  db,
+  logger: { level: env.LOG_LEVEL },
+  runLogMaxBytes: env.RUN_LOG_MAX_BYTES,
+  corsAllowedOrigins: env.CORS_ALLOWED_ORIGINS,
+  ...(env.STEAM_WEB_API_KEY === undefined ? {} : { steam: { webApiKey: env.STEAM_WEB_API_KEY, appId: env.STEAM_APP_ID } }),
+});
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {

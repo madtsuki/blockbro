@@ -21,12 +21,14 @@ export function toSafeInteger(value: unknown): number {
   throw new TypeError(`Expected a safe integer from the database, got ${typeof value} ${String(value)}`);
 }
 
-/** `count(*)` as a number. */
-export function countRows(): SQL<number> {
-  return sql<number>`count(*)`.mapWith(toSafeInteger);
+/** `count(*)` as a number, of the rows matching `filter` when given. */
+export function countRows(filter?: SQLWrapper): SQL<number> {
+  const count = filter === undefined ? sql`count(*)` : sql`count(*) filter (where ${filter})`;
+  return sql<number>`${count}`.mapWith(toSafeInteger);
 }
 
-/** `sum(expression)` as a number, 0 over no rows. */
-export function sumOf(expression: SQLWrapper): SQL<number> {
-  return sql<number>`coalesce(sum(${expression}), 0)`.mapWith(toSafeInteger);
+/** `sum(expression)` as a number, 0 over no rows, of the rows matching `filter` when given. */
+export function sumOf(expression: SQLWrapper, filter?: SQLWrapper): SQL<number> {
+  const total = filter === undefined ? sql`sum(${expression})` : sql`sum(${expression}) filter (where ${filter})`;
+  return sql<number>`coalesce(${total}, 0)`.mapWith(toSafeInteger);
 }

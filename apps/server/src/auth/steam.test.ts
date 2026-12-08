@@ -1,6 +1,6 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { describe, expect, it } from "vitest";
-import { authenticateTicket, parseSteamAuthBody } from "./steam.js";
+import { listen } from "../test/listen.js";
+import { authenticateTicket, parseSteamAuthBody, SteamTicketError } from "./steam.js";
 
 // Ported from the Unity-era API's src/auth/steam.test.ts.
 
@@ -12,6 +12,7 @@ describe("parseSteamAuthBody", () => {
 
   it("rejects a steam error payload", () => {
     expect(() => parseSteamAuthBody(`{"response":{"error":{"errorcode":101,"errordesc":"Invalid ticket"}}}`)).toThrow(/101/);
+    expect(() => parseSteamAuthBody(`{"response":{"error":{"errorcode":101,"errordesc":"Invalid ticket"}}}`)).toThrow(SteamTicketError);
   });
 
   it("rejects publisher-banned accounts and bodies of the wrong shape", () => {
@@ -40,25 +41,3 @@ describe("authenticateTicket", () => {
     }
   });
 });
-
-function listen(
-  handler: (request: IncomingMessage, response: ServerResponse) => void,
-): Promise<{ url: string; close: () => Promise<void> }> {
-  const server = createServer(handler);
-  return new Promise((resolve, reject) => {
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      if (!address || typeof address === "string") {
-        reject(new Error("failed to bind"));
-        return;
-      }
-      resolve({
-        url: `http://127.0.0.1:${address.port}`,
-        close: () =>
-          new Promise((done, fail) => {
-            server.close((error) => (error ? fail(error) : done()));
-          }),
-      });
-    });
-  });
-}

@@ -108,10 +108,12 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   restarts the time. It comes back after `powerup_respawn_ticks`. Events: `powerup_taken`,
   `powerup_ended`, `powerup_respawned`.
 - **Adventure run.** Starts at Dawn, follows the doors chosen, ends at The End. Total time and XP
-  are summed per run. A cleared level shows for a second, then the next one starts; the HUD shows
-  the level's time and the run's. The pause menu (Esc, Start) resumes, restarts the level or leaves
-  for the main menu, and shows the build version. The results screen lists each level's door, time
-  and XP, and fills the XP bar.
+  are summed per run; the run's XP is banked on the player when it reaches the end, as in Unity,
+  and an abandoned run banks nothing. Up to three runs at once, like Unity's three save slots. A
+  cleared level shows for a second, then the next one starts; the HUD shows the level's time and
+  the run's. The pause menu (Esc, Start) resumes, restarts the level or leaves for the main menu,
+  and shows the build version. The results screen lists each level's door, time and XP, and fills
+  the XP bar.
 - **XP and player level.** XP per level from base XP × difficulty × target time ÷ player time, with a
   floor of half the base XP, in integer maths (difficulty in hundredths, rounded down;
   `xpForLevelRun` in `packages/contracts`). Unity added half the base XP to any award below the
@@ -228,7 +230,12 @@ See docs/MIGRATION.md.
 
 Server-held, versioned in `packages/db` migrations: players, runs (with logs), best times,
 adventure progress, XP and stats. Device-held: options, bindings, chosen character, an offline
-queue of runs to upload.
+queue of runs to upload, and the account's bearer token.
+
+Accounts start as guests (docs/MIGRATION.md D6): the first launch gets a generated pseudonym, a
+bearer token and a recovery code, which the game shows once and which restores the account on
+another device. Desktop builds can sign in with Steam instead. XP, the player level and stats are
+derived from the player's runs on every read, so nothing stored can drift from them.
 
 ## 14. Distribution and money *(open)*
 

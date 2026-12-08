@@ -9,7 +9,15 @@ const URL_ENV = { DATABASE_URL: "postgres://blockbro:blockbro@localhost:5432/blo
 
 describe("parseEnv", () => {
   it("reads a postgres URL and fills defaults", () => {
-    expect(parseEnv(URL_ENV)).toEqual({ ...URL_ENV, HOST: "0.0.0.0", PORT: 3000, LOG_LEVEL: "info" });
+    expect(parseEnv(URL_ENV)).toEqual({
+      ...URL_ENV,
+      HOST: "0.0.0.0",
+      PORT: 3000,
+      LOG_LEVEL: "info",
+      CORS_ALLOWED_ORIGINS: [],
+      RUN_LOG_MAX_BYTES: 1024 * 1024,
+      STEAM_APP_ID: 2506350,
+    });
     expect(parseEnv({ DATABASE_URL: "postgresql://user:pass@ep-x-pooler.neon.tech/neondb?sslmode=require" }).DATABASE_URL).toMatch(
       /^postgresql:/,
     );
@@ -25,5 +33,22 @@ describe("parseEnv", () => {
   it("reads PORT as a number and treats empty values as unset", () => {
     expect(parseEnv({ ...URL_ENV, PORT: "8080", HOST: "" })).toMatchObject({ PORT: 8080, HOST: "0.0.0.0" });
     expect(() => parseEnv({ ...URL_ENV, PORT: "80.5" })).toThrow(ZodError);
+  });
+
+  it("reads the CORS allowlist, wildcards included, and refuses a bare *", () => {
+    const env = parseEnv({ ...URL_ENV, CORS_ALLOWED_ORIGINS: " https://html.itch.zone/, https://*.itch.zone ,http://localhost:5173" });
+    expect(env.CORS_ALLOWED_ORIGINS).toEqual(["https://html.itch.zone", "https://*.itch.zone", "http://localhost:5173"]);
+    expect(() => parseEnv({ ...URL_ENV, CORS_ALLOWED_ORIGINS: "*" })).toThrow(ZodError);
+    expect(() => parseEnv({ ...URL_ENV, CORS_ALLOWED_ORIGINS: "https://example.com/path" })).toThrow(ZodError);
+  });
+
+  it("caps run logs so an upload fits Vercel's request limit", () => {
+    expect(parseEnv({ ...URL_ENV, RUN_LOG_MAX_BYTES: "65536" }).RUN_LOG_MAX_BYTES).toBe(65_536);
+    expect(() => parseEnv({ ...URL_ENV, RUN_LOG_MAX_BYTES: String(4 * 1024 * 1024) })).toThrow(ZodError);
+  });
+
+  it("leaves Steam off without a Web API key", () => {
+    expect(parseEnv(URL_ENV).STEAM_WEB_API_KEY).toBeUndefined();
+    expect(parseEnv({ ...URL_ENV, STEAM_WEB_API_KEY: "key", STEAM_APP_ID: "480" })).toMatchObject({ STEAM_WEB_API_KEY: "key", STEAM_APP_ID: 480 });
   });
 });

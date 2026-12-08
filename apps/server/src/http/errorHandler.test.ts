@@ -7,7 +7,8 @@ import { createTestApp, type TestApp } from "../test/testApp.js";
 import { conflict, rateLimited } from "./errors.js";
 import { parseRequest } from "./parse.js";
 
-const BODY_LIMIT = 256;
+// With 1 KiB run logs the body limit is 66 KiB (room for an escaped log and the other fields).
+const RUN_LOG_MAX_BYTES = 1024;
 
 function expectError(response: LightMyRequestResponse, status: number, code: ErrorCode): string {
   expect(response.statusCode).toBe(status);
@@ -20,7 +21,7 @@ describe("error responses", () => {
   let testApp: TestApp;
 
   beforeAll(async () => {
-    testApp = await createTestApp({ bodyLimit: BODY_LIMIT });
+    testApp = await createTestApp({ runLogMaxBytes: RUN_LOG_MAX_BYTES });
     const { app } = testApp;
     app.post("/runs", (request) => parseRequest(z.strictObject({ ticks: ticksSchema }), request.body, "body"));
     app.get("/conflict", () => {
@@ -57,7 +58,7 @@ describe("error responses", () => {
 
   // The Unity-era handler answered Fastify's own client errors with 500.
   it("answers a body over the limit with 413", async () => {
-    const response = await testApp.app.inject({ method: "POST", url: "/runs", payload: { ticks: 640, log: "x".repeat(BODY_LIMIT) } });
+    const response = await testApp.app.inject({ method: "POST", url: "/runs", payload: { ticks: 640, log: "x".repeat(100_000) } });
     expectError(response, 413, "payload_too_large");
   });
 

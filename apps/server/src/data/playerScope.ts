@@ -3,13 +3,14 @@ import {
   adventures,
   levelRuns,
   players,
+  playerTokens,
   type AdventureRow,
   type Database,
   type LevelRunRow,
   type PlayerRow,
 } from "@blockbro/db";
-import { and, asc, desc, eq } from "drizzle-orm";
-import { countRows } from "./integers.js";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { countRows, toSafeInteger } from "./integers.js";
 
 /** A level run to record; the scope supplies the player. */
 export type NewLevelRun = Omit<typeof levelRuns.$inferInsert, "id" | "playerId" | "createdAt" | "verifiedAt">;
@@ -44,6 +45,36 @@ export class PlayerScope {
   async player(): Promise<PlayerRow | undefined> {
     const rows = await this.db.select().from(players).where(eq(players.id, this.playerId)).limit(1);
     return rows[0];
+  }
+
+  /** Inside `transaction`: the player's row, locked so per-player checks (three active runs) hold. */
+  async lockPlayer(): Promise<PlayerRow | undefined> {
+    const rows = await this.db.select().from(players).where(eq(players.id, this.playerId)).limit(1).for("update");
+    return rows[0];
+  }
+
+  async rename(displayName: string): Promise<PlayerRow | undefined> {
+    const rows = await this.db
+      .update(players)
+      .set({ displayName, updatedAt: new Date() })
+      .where(eq(players.id, this.playerId))
+      .returning();
+    return rows[0];
+  }
+
+  /** The old code stops working. */
+  async replaceRecoveryCodeHash(recoveryCodeHash: string): Promise<void> {
+    await this.db.update(players).set({ recoveryCodeHash, updatedAt: new Date() }).where(eq(players.id, this.playerId));
+  }
+
+  async addToken(tokenHash: string): Promise<void> {
+    await this.db.insert(playerTokens).values({ playerId: this.playerId, tokenHash });
+  }
+
+  /** Erases the player and, by cascade, their tokens, adventure runs and level runs. */
+  async deletePlayer(): Promise<boolean> {
+    const rows = await this.db.delete(players).where(eq(players.id, this.playerId)).returning({ id: players.id });
+    return rows.length > 0;
   }
 
   async countActiveAdventures(): Promise<number> {
@@ -92,6 +123,15 @@ export class PlayerScope {
       .from(levelRuns)
       .where(and(eq(levelRuns.playerId, this.playerId), eq(levelRuns.adventureId, adventureId)))
       .orderBy(asc(levelRuns.position));
+  }
+
+  /** Inside `transaction`, after `lockAdventure`: the position the next level run takes. */
+  async nextLevelRunPosition(adventureId: string): Promise<number> {
+    const rows = await this.db
+      .select({ last: sql<number>`coalesce(max(${levelRuns.position}), 0)`.mapWith(toSafeInteger) })
+      .from(levelRuns)
+      .where(and(eq(levelRuns.playerId, this.playerId), eq(levelRuns.adventureId, adventureId)));
+    return (rows[0]?.last ?? 0) + 1;
   }
 
   async insertLevelRun(levelRun: NewLevelRun): Promise<LevelRunRow> {
