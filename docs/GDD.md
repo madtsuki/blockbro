@@ -98,7 +98,7 @@ verified runs) and the developer key bindings keyed to machine ids.
 
 The Unity world has 31 level scenes. 28 are in the door graph, Vortex is in the graph but no door
 leads to it, and Caves, Mistwood and Portalglade are not in the graph. Full list, object counts
-and links: docs/ASSETS.md and docs/MIGRATION.md.
+and links: [ASSETS.md](ASSETS.md#levels) and [MIGRATION.md](MIGRATION.md).
 
 Level checks (phase 3): every level has a recorded solution that clears it through each of its
 doors; every key and door is reachable; no ledge needs a frame-exact jump.

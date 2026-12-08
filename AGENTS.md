@@ -119,7 +119,7 @@ same pull request.
 
 ## 9. Commands
 
-Commands land with the phase that adds them (`docs/MIGRATION.md`).
+Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.md)).
 
 | Task | Command | Phase |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ Commands land with the phase that adds them (`docs/MIGRATION.md`).
 
 ## 10. Working in this repo
 
-- Stacked pull requests, one concern each, following the phases in docs/MIGRATION.md. A sim change
+- Stacked pull requests, one concern each, following the phases in [docs/MIGRATION.md](docs/MIGRATION.md). A sim change
   is separate from a client change where possible.
 - Only one session edits `src/sim/` at a time. Measure (fuzz, replays) from a clean checkout of a
   commit, not a tree someone is editing.

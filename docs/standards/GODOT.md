@@ -116,7 +116,7 @@ and [autoloads versus nodes](https://docs.godotengine.org/en/stable/tutorials/be
 ## Physics
 
 BlockBro's gameplay does not use Godot physics bodies (decision D1 in
-`docs/MIGRATION.md`): the sim does its own integer collision so runs are
+[MIGRATION.md](../MIGRATION.md#decisions-needed)): the sim does its own integer collision so runs are
 deterministic. Godot physics is still fine for cosmetic things (particles, debris that never affects
 play).
 
