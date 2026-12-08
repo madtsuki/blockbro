@@ -8,8 +8,16 @@ var rng := SimRng.ZERO_SEED
 ## The input mask of the previous tick, to tell a press from a hold.
 var prev_mask := 0
 var player := SimPlayer.new()
-## Blocks, in SimWorld.items order.
+## Blocks and keys, in SimWorld.items order.
 var items: Array[SimItem] = []
+## SimConst.RUNNING, or SimConst.CLEARED once a key opened a door. A cleared run ignores input.
+var result := SimConst.RUNNING
+## The door slot the level was left through (SimEntity.exit); 0 while running.
+var exit := 0
+## The tick of the first play input, when the level clock starts; -1 before it.
+var started_tick := -1
+## The tick the door opened; -1 while running.
+var cleared_tick := -1
 
 
 ## The next random 32-bit value; advances the run's RNG.
@@ -33,6 +41,10 @@ func to_dict() -> Dictionary:
 		"prev_mask": prev_mask,
 		"player": player.to_dict(),
 		"items": item_dicts,
+		"result": result,
+		"exit": exit,
+		"started_tick": started_tick,
+		"cleared_tick": cleared_tick,
 	}
 
 
@@ -45,7 +57,18 @@ static func from_dict(values: Dictionary) -> SimState:
 	state.player = SimPlayer.from_dict(player_values)
 	for item_values: Dictionary in values["items"]:
 		state.items.append(SimItem.from_dict(item_values))
+	state.result = values["result"]
+	state.exit = values["exit"]
+	state.started_tick = values["started_tick"]
+	state.cleared_tick = values["cleared_tick"]
 	return state
+
+
+## The level time in ticks: from the first play input to the door. 0 until cleared.
+func level_ticks() -> int:
+	if result != SimConst.CLEARED:
+		return 0
+	return cleared_tick - started_tick
 
 
 ## An independent copy.

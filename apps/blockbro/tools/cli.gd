@@ -167,9 +167,14 @@ static func random_inputs(input_seed: int, ticks: int) -> PackedInt32Array:
 	return masks
 
 
-## The current state as a dictionary: tick, hash, held mask, player in sub-pixels and pixels.
+## The current state as a dictionary: tick, hash, held mask, result, player and items in sub-pixels
+## and pixels, and the level's doors.
 static func observation(recorder: RunRecorder) -> Dictionary:
-	var player := recorder.state.player
+	var state := recorder.state
+	var player := state.player
+	var doors: Array[Dictionary] = []
+	for door: SimEntity in recorder.sim.world.doors:
+		doors.append(door.to_dict())
 	var items: Array[Dictionary] = []
 	for item: SimItem in recorder.state.items:
 		var values := item.to_dict()
@@ -183,11 +188,15 @@ static func observation(recorder: RunRecorder) -> Dictionary:
 		"player": player.to_dict(),
 		"player_px": [Fixed.to_px(player.x), Fixed.to_px(player.y)],
 		"items": items,
+		"doors": doors,
+		"result": "cleared" if state.result == SimConst.CLEARED else "running",
+		"exit": state.exit,
+		"level_ticks": state.level_ticks(),
 	}
 
 
-## The level around the player as text: `#` solid, `.` empty, `@` player, `B` block (`b` while
-## carried).
+## The level around the player as text: `#` solid, `.` empty, `@` player, `B` block, `K` key
+## (lower case while carried), `D` door.
 static func ascii(recorder: RunRecorder) -> String:
 	var world := recorder.sim.world
 	var player := recorder.state.player
@@ -208,7 +217,7 @@ static func ascii(recorder: RunRecorder) -> String:
 		"tick %d  hash %s  mask %s" % [state.tick, state.state_hash(), mask],
 		"player px (%d, %d)  v (%d, %d)  %s" % px,
 	]
-	var marks := _item_marks(state)
+	var marks := _marks(recorder)
 	for row: int in range(first_row, mini(first_row + VIEW_ROWS, world.height)):
 		var line := ""
 		for col: int in range(first_col, mini(first_col + VIEW_COLS, world.width)):
@@ -225,16 +234,27 @@ static func ascii(recorder: RunRecorder) -> String:
 	return "\n".join(lines)
 
 
-## The tile each item's centre is in, mapped to its ASCII mark. Later items win a shared tile.
-static func _item_marks(state: SimState) -> Dictionary:
+## Tiles mapped to their ASCII mark: every tile a door covers, then the tile each item's centre is
+## in. Later marks win a shared tile.
+static func _marks(recorder: RunRecorder) -> Dictionary:
 	var marks := { }
-	for item: SimItem in state.items:
-		var tile := Vector2i(
-			Fixed.div_floor(item.x + (item.w >> 1), SimConst.TILE),
-			Fixed.div_floor(item.y + (item.h >> 1), SimConst.TILE),
-		)
-		marks[tile] = "b" if item.carried else "B"
+	for door: SimEntity in recorder.sim.world.doors:
+		var rect := door.rect()
+		var first := _tile_of(rect.position)
+		var last := _tile_of(rect.end - Vector2i.ONE)
+		for row: int in range(first.y, last.y + 1):
+			for col: int in range(first.x, last.x + 1):
+				marks[Vector2i(col, row)] = "D"
+	for item: SimItem in recorder.state.items:
+		var mark := "K" if item.kind == SimEntity.KEY else "B"
+		var centre := Vector2i(item.x + (item.w >> 1), item.y + (item.h >> 1))
+		marks[_tile_of(centre)] = mark.to_lower() if item.carried else mark
 	return marks
+
+
+static func _tile_of(point: Vector2i) -> Vector2i:
+	var tile := SimConst.TILE
+	return Vector2i(Fixed.div_floor(point.x, tile), Fixed.div_floor(point.y, tile))
 
 
 static func _level_new(options: Dictionary, log_path: String) -> Outcome:

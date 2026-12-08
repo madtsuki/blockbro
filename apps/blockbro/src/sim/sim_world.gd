@@ -16,6 +16,10 @@ const CHAR_EMPTY := "."
 const CHAR_SPAWN := "P"
 ## ASCII rows only: a block centred in the tile.
 const CHAR_BLOCK := "B"
+## ASCII rows only: key number 1 centred in the tile.
+const CHAR_KEY := "K"
+## ASCII rows only: a door for key 1, exit 1, standing on the tile's bottom edge (two tiles tall).
+const CHAR_DOOR := "D"
 
 ## Size in tiles.
 var width := 0
@@ -24,13 +28,16 @@ var height := 0
 var tiles: PackedByteArray = []
 ## Where the player's feet start (bottom centre of its hitbox), in pixels.
 var spawn := Vector2i.ZERO
-## Blocks, in level order. A run's SimState.items follow the same order.
+## Things that can be carried (blocks, then keys, in level order). A run's SimState.items follow
+## the same order.
 var items: Array[SimEntity] = []
+var doors: Array[SimEntity] = []
 ## Why the level could not be read. Empty when valid.
 var errors: Array[String] = []
 
 
-## Reads ASCII rows, top row first: `#` solid, `.` empty, `P` spawn, `B` block. Check `is_valid()`.
+## Reads ASCII rows, top row first: `#` solid, `.` empty, `P` spawn, `B` block, `K` key 1, `D` door
+## for key 1. Check `is_valid()`.
 static func from_ascii(rows: PackedStringArray) -> SimWorld:
 	var world := SimWorld.new()
 	var spawns := world.fill_rows(rows, true)
@@ -57,6 +64,16 @@ static func from_level(values: Dictionary) -> SimWorld:
 		world.errors.append("expected one spawn (P or `spawn`), found %d" % spawns)
 	for value: Variant in world.list_of(values, "blocks"):
 		world.add_block(world.point_of(value, "block"))
+	for value: Variant in world.list_of(values, "keys"):
+		var key := world.object_of(value, "key")
+		world.add_key(world.point_of(key.get("at"), "key"), world.number_of(key, "number", "key"))
+	for value: Variant in world.list_of(values, "doors"):
+		var door := world.object_of(value, "door")
+		var keys: Array[int] = []
+		for number: Variant in world.list_of(door, "keys"):
+			keys.append(world.number_of({ "n": number }, "n", "door key"))
+		var exit := world.int_of(door, "exit", "door exit", 1, SimConst.MAX_EXIT)
+		world.add_door(world.point_of(door.get("at"), "door"), keys, exit)
 	return world
 
 
@@ -93,9 +110,9 @@ func to_rows() -> PackedStringArray:
 ## Short hash of the level's content, for run log headers.
 func content_hash() -> String:
 	var entities: Array[Dictionary] = []
-	for entity: SimEntity in items:
+	for entity: SimEntity in items + doors:
 		entities.append(entity.to_dict())
-	var content := { "rows": Array(to_rows()), "spawn": [spawn.x, spawn.y], "items": entities }
+	var content := { "rows": Array(to_rows()), "spawn": [spawn.x, spawn.y], "entities": entities }
 	return JSON.stringify(content, "", true).sha256_text().left(16)
 
 
@@ -128,13 +145,19 @@ func fill_rows(rows: PackedStringArray, with_entities: bool) -> int:
 			var cell := row[x]
 			grid[y * width + x] = SOLID if cell == CHAR_SOLID else EMPTY
 			var centre := Vector2i(x * SimConst.TILE_PX + half, y * SimConst.TILE_PX + half)
+			var bottom := (y + 1) * SimConst.TILE_PX
 			if cell == CHAR_SOLID or cell == CHAR_EMPTY:
 				continue
 			if cell == CHAR_SPAWN:
-				spawn = Vector2i(centre.x, (y + 1) * SimConst.TILE_PX)
+				spawn = Vector2i(centre.x, bottom)
 				spawns += 1
 			elif with_entities and cell == CHAR_BLOCK:
 				add_block(centre)
+			elif with_entities and cell == CHAR_KEY:
+				add_key(centre, 1)
+			elif with_entities and cell == CHAR_DOOR:
+				var key_one: Array[int] = [1]
+				add_door(Vector2i(centre.x, bottom - (SimConst.DOOR_H_PX >> 1)), key_one, 1)
 			else:
 				errors.append("unknown tile '%s' at %d,%d" % [cell, x, y])
 	tiles = grid
@@ -147,6 +170,21 @@ func add_block(at: Vector2i) -> void:
 	items.append(SimEntity.new(SimEntity.BLOCK, at.x, at.y, size, size))
 
 
+## Reader helper: key `number` centred on `at`.
+func add_key(at: Vector2i, number: int) -> void:
+	var key := SimEntity.new(SimEntity.KEY, at.x, at.y, SimConst.KEY_W_PX, SimConst.KEY_H_PX)
+	key.number = number
+	items.append(key)
+
+
+## Reader helper: a door centred on `at` that opens for `keys` and leads out through `exit`.
+func add_door(at: Vector2i, keys: Array[int], exit: int) -> void:
+	var door := SimEntity.new(SimEntity.DOOR, at.x, at.y, SimConst.DOOR_W_PX, SimConst.DOOR_H_PX)
+	door.keys = keys
+	door.exit = exit
+	doors.append(door)
+
+
 ## Reader helper: `values[key]` as a list; missing means empty.
 func list_of(values: Dictionary, key: String) -> Array:
 	var value: Variant = values.get(key, [])
@@ -154,6 +192,28 @@ func list_of(values: Dictionary, key: String) -> Array:
 		errors.append("%s must be a list" % key)
 		return []
 	return value
+
+
+## Reader helper: `value` as an object.
+func object_of(value: Variant, what: String) -> Dictionary:
+	if typeof(value) != TYPE_DICTIONARY:
+		errors.append("%s must be an object, got %s" % [what, str(value)])
+		return { }
+	return value
+
+
+## Reader helper: `values[key]`, an int from `low` to `high`.
+func int_of(values: Dictionary, key: String, what: String, low: int, high: int) -> int:
+	var value: Variant = values.get(key)
+	if typeof(value) != TYPE_INT or int(value) < low or int(value) > high:
+		errors.append("%s must be a whole number from %d to %d, got %s" % [what, low, high, value])
+		return low
+	return int(value)
+
+
+## Reader helper: a key number.
+func number_of(values: Dictionary, key: String, what: String) -> int:
+	return int_of(values, key, what, 1, SimConst.MAX_KEY)
 
 
 ## Reader helper: an `[x, y]` pair of ints.

@@ -8,7 +8,8 @@ All positions and sizes are integer **pixels**. The origin is the top-left corne
 grows right, y grows **down**. One tile is 32 × 32 px. `at` is always the entity's **centre**;
 `spawn` is the player's feet. `src/sim/sim_world.gd` reads the file (`SimWorld.from_level`);
 entity sizes are constants in `src/sim/sim_const.gd`. Tests also build worlds from ASCII rows
-(`SimWorld.from_ascii`), where `B` places a block centred in its tile.
+(`SimWorld.from_ascii`), where `B` places a block and `K` key 1 centred in their tile, and `D` a
+door for key 1 (exit 1) standing on the tile's bottom edge.
 
 ```json
 {

@@ -6,7 +6,8 @@ func test_sandbox_loads() -> void:
 	var world := LevelLibrary.load_world("sandbox")
 	assert_true(world.is_valid(), str(world.errors))
 	assert_has(LevelLibrary.ids(), "sandbox")
-	assert_eq(world.items.size(), 5, "the sandbox has blocks to play with")
+	assert_eq(world.items.size(), 6, "the sandbox has blocks and a key to play with")
+	assert_eq(world.doors.size(), 1)
 
 
 func test_every_level_file_loads() -> void:

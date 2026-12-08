@@ -1,7 +1,8 @@
 class_name CarryRules
-## ACT with empty hands picks up the block in front; ACT while carrying throws or drops it
+## ACT with empty hands picks up the block or key in front; ACT while carrying throws or drops it
 ## (docs/GDD.md §2). Running throws far and flat, jumping throws high, standing drops it at the
-## feet in front.
+## feet in front. ACT while carrying a key in front of a door tries the door instead: the right key
+## opens it and clears the level; a wrong key is refused and stays in hand.
 
 const HOW_RUN := "run"
 const HOW_JUMP := "jump"
@@ -19,9 +20,47 @@ static func act(
 	if (pressed & SimConst.ACT) == 0:
 		return
 	if state.player.carrying >= 0:
-		release(state, world, tuning, events)
+		if not try_door(state, world, tuning, events):
+			release(state, world, tuning, events)
 	else:
 		pick(state, world, tuning, events)
+
+
+## With a key in hand at a door: opens the first door there that takes the key and clears the
+## level, or refuses. Returns false when there is no key in hand or no door at the player.
+static func try_door(
+	state: SimState,
+	world: SimWorld,
+	tuning: Tuning,
+	events: Array[SimEvent],
+) -> bool:
+	var player := state.player
+	var key := state.items[player.carrying]
+	if key.kind != SimEntity.KEY:
+		return false
+	var body := SimSpace.player_rect(player, tuning)
+	var refused := -1
+	for i: int in world.doors.size():
+		var door := world.doors[i]
+		if not body.intersects(door.rect()):
+			continue
+		if door.keys.has(key.number):
+			state.result = SimConst.CLEARED
+			state.exit = door.exit
+			state.cleared_tick = state.tick
+			var tick := state.tick
+			var opened := { "door": i, "exit": door.exit }
+			events.append(SimEvent.new(tick, SimEvent.DOOR_OPENED, opened))
+			var cleared := { "exit": door.exit, "ticks": state.level_ticks() }
+			events.append(SimEvent.new(tick, SimEvent.LEVEL_CLEARED, cleared))
+			return true
+		if refused < 0:
+			refused = i
+	if refused < 0:
+		return false
+	var data := { "door": refused, "key": key.number }
+	events.append(SimEvent.new(state.tick, SimEvent.DOOR_REFUSED, data))
+	return true
 
 
 ## Picks up the nearest free item within reach in front of the player, if it fits above the head.
@@ -60,7 +99,8 @@ static func pick(state: SimState, world: SimWorld, tuning: Tuning, events: Array
 		picked.x = was.position.x
 		picked.y = was.position.y
 		return
-	events.append(SimEvent.new(state.tick, SimEvent.BLOCK_PICKED, { "item": best }))
+	var type := SimEvent.item_type(picked.kind, "picked")
+	events.append(SimEvent.new(state.tick, type, { "item": best }))
 
 
 ## True when nothing rests on item `index`: no solid item and not the player.
@@ -101,7 +141,7 @@ static func release(
 		_:
 			_drop_in_front(state, world, tuning, index)
 	var data := { "item": index, "how": how }
-	events.append(SimEvent.new(state.tick, SimEvent.BLOCK_THROWN, data))
+	events.append(SimEvent.new(state.tick, SimEvent.item_type(item.kind, "thrown"), data))
 
 
 ## A throw keeps the player's own velocity and adds `forward` in the facing direction and `up`.

@@ -1,7 +1,7 @@
 class_name ItemRules
 ## Items that are not carried fall, slide to a stop and stack. They collide with tiles, solid items
-## and the player's body (a block can land on the player's head). An item that falls out of the
-## bottom of the level goes back to where the level placed it.
+## (blocks) and the player's body (a block can land on the player's head); nothing collides with a
+## key. An item that falls out of the bottom of the level goes back to where the level placed it.
 
 
 ## Moves every item that is not carried by one tick, in level order.
@@ -25,14 +25,16 @@ static func step(state: SimState, world: SimWorld, tuning: Tuning, events: Array
 		if new_y != item.y + item.vy:
 			if item.vy > 0 and not was_on_ground:
 				var data := { "item": i, "speed": item.vy }
-				events.append(SimEvent.new(state.tick, SimEvent.BLOCK_LANDED, data))
+				var landed := SimEvent.item_type(item.kind, "landed")
+				events.append(SimEvent.new(state.tick, landed, data))
 			item.vy = 0
 		item.y = new_y
 		item.on_ground = TileCollision.on_ground(world, item.rect(), solids)
 
 		if item.y >= bottom:
 			respawn(state, world, i)
-			events.append(SimEvent.new(state.tick, SimEvent.BLOCK_RESPAWNED, { "item": i }))
+			var respawned := SimEvent.item_type(item.kind, "respawned")
+			events.append(SimEvent.new(state.tick, respawned, { "item": i }))
 
 
 ## Puts item `index` back where the level placed it, at rest and out of the player's hands.

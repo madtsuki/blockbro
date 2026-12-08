@@ -31,12 +31,23 @@ func new_state(run_seed: int) -> SimState:
 
 
 ## Advances `state` by one tick with the input `mask` held, and returns the events of that tick.
-## Order: ACT (pick up, throw), the player moves, items move.
+## Order: the level clock, ACT (doors, pick up, throw), the player moves, items move. Once the
+## level is cleared nothing moves; the tick still counts.
 func step(state: SimState, mask: int) -> Array[SimEvent]:
 	var events: Array[SimEvent] = []
 	var held := mask & SimConst.ALL_INPUTS
 	var pressed := held & ~state.prev_mask
+	if state.result != SimConst.RUNNING:
+		state.prev_mask = held
+		state.tick += 1
+		return events
+	if state.started_tick < 0 and (held & SimConst.PLAY_INPUTS) != 0:
+		state.started_tick = state.tick
 	CarryRules.act(state, world, tuning, pressed, events)
+	if state.result != SimConst.RUNNING:
+		state.prev_mask = held
+		state.tick += 1
+		return events
 	PlayerRules.step(state, world, tuning, held, pressed, events)
 	ItemRules.step(state, world, tuning, events)
 	if state.player.y >= world.height * SimConst.TILE:
@@ -44,7 +55,8 @@ func step(state: SimState, mask: int) -> Array[SimEvent]:
 		var held_item := state.player.carrying
 		if held_item >= 0:
 			ItemRules.respawn(state, world, held_item)
-			events.append(SimEvent.new(state.tick, SimEvent.BLOCK_RESPAWNED, { "item": held_item }))
+			var respawned := SimEvent.item_type(state.items[held_item].kind, "respawned")
+			events.append(SimEvent.new(state.tick, respawned, { "item": held_item }))
 		state.player = spawn_player()
 		_settle_player(state)
 	state.prev_mask = held

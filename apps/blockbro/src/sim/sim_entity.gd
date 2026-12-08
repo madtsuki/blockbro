@@ -3,6 +3,8 @@ class_name SimEntity
 ## set up. Read-only during a run; what changes lives in SimState.
 
 const BLOCK := "block"
+const KEY := "key"
+const DOOR := "door"
 
 var kind: String
 ## Centre, in pixels.
@@ -11,6 +13,12 @@ var y: int
 ## Size, in pixels.
 var w: int
 var h: int
+## Keys: the key number, 1 to SimConst.MAX_KEY.
+var number := 0
+## Doors: the key numbers it opens for.
+var keys: Array[int] = []
+## Doors: which door slot it is, 1 to SimConst.MAX_EXIT. data/levels.json says where it leads.
+var exit := 0
 
 
 func _init(p_kind: String, p_x: int, p_y: int, p_w: int, p_h: int) -> void:
@@ -32,4 +40,10 @@ func rect() -> Rect2i:
 
 
 func to_dict() -> Dictionary:
-	return { "kind": kind, "x": x, "y": y, "w": w, "h": h }
+	var values := { "kind": kind, "x": x, "y": y, "w": w, "h": h }
+	if kind == KEY:
+		values["number"] = number
+	elif kind == DOOR:
+		values["keys"] = keys.duplicate()
+		values["exit"] = exit
+	return values

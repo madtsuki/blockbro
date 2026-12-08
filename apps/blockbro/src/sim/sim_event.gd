@@ -5,14 +5,25 @@ class_name SimEvent
 const PLAYER_JUMPED := "player_jumped"
 const PLAYER_LANDED := "player_landed"
 const PLAYER_FELL := "player_fell"
-## `data.item`: index into SimState.items.
+## Item events come in a block_ and a key_ flavour (`item_type`). `data.item` is the index into
+## SimState.items.
 const BLOCK_PICKED := "block_picked"
-## `data.item`, `data.how`: CarryRules.HOW_RUN, HOW_JUMP or HOW_DROP.
+const KEY_PICKED := "key_picked"
+## `data.how`: CarryRules.HOW_RUN, HOW_JUMP or HOW_DROP.
 const BLOCK_THROWN := "block_thrown"
-## `data.item`, `data.speed`: falling speed when it landed.
+const KEY_THROWN := "key_thrown"
+## `data.speed`: falling speed when it landed.
 const BLOCK_LANDED := "block_landed"
-## `data.item`: it fell out of the level and is back where the level placed it.
+const KEY_LANDED := "key_landed"
+## It fell out of the level and is back where the level placed it.
 const BLOCK_RESPAWNED := "block_respawned"
+const KEY_RESPAWNED := "key_respawned"
+## `data.door`, `data.exit`: a carried key opened a door.
+const DOOR_OPENED := "door_opened"
+## `data.door`, `data.key`: the carried key does not open this door.
+const DOOR_REFUSED := "door_refused"
+## `data.exit`, `data.ticks` (level time): the run is over.
+const LEVEL_CLEARED := "level_cleared"
 
 var tick: int
 var type: String
@@ -27,3 +38,9 @@ func _init(p_tick: int, p_type: String, p_data: Dictionary = { }) -> void:
 
 func to_dict() -> Dictionary:
 	return { "tick": tick, "type": type, "data": data }
+
+
+## The event type for an item of `kind` (SimEntity.BLOCK or KEY): `item_type(KEY, "picked")` is
+## KEY_PICKED.
+static func item_type(kind: String, what: String) -> String:
+	return "%s_%s" % [kind, what]

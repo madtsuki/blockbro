@@ -62,7 +62,7 @@ feet (Unity values in §7).
 ## 3. Winning a level
 
 Carry a key into a door it opens and press Act. The level's time is the number of ticks from the
-first input to the door, at 60 ticks per second. The final level, The End, leads to the run's
+first input (any control but Report) to the door, at 60 ticks per second. The final level, The End, leads to the run's
 results screen.
 
 **Stalls.** A level can be made unwinnable (a key thrown into a pit). Restart is one button and
@@ -82,9 +82,14 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   front (throws keep the player's own speed). A falling block can land on the player's head. A
   block that falls out of the level comes back where the level placed it. Events: `block_picked`,
   `block_thrown` (`how`: run, jump, drop), `block_landed`, `block_respawned`.
-- **Keys and doors.** A key has a number (Unity: the first `true` in a list of bools); a door opens
-  for the key numbers it lists. Each level has up to three doors (`door1..door3`), each leading to a
-  different next level. Events: `key_picked`, `door_opened`, `level_cleared`.
+- **Keys and doors.** A key has a number from 1 to 9 (Unity: the first `true` in a list of bools)
+  and is carried, thrown and dropped like a block, but nothing collides with it. A door opens for
+  the key numbers it lists: carry a key into it and press Act. The right key opens it and clears
+  the level through that door's exit; a wrong key is refused and stays in hand; Act at a door with
+  a block in hand throws the block as usual. Each level has up to three doors (`door1..door3`, exits
+  1 to 3), each leading to a different next level (`data/levels.json`). A cleared level ignores
+  input. Events: `key_picked`, `key_thrown`, `key_landed`, `key_respawned`, `door_opened`,
+  `door_refused`, `level_cleared` (`exit`, `ticks`).
 - **Buttons and gates.** A button pressed by a block or the player moves its gates 2.5 tiles in a
   set direction; releasing it moves them back. Events: `button_down`, `button_up`, `gate_moved`.
 - **Portals.** Paired portals move the player to the twin portal (red/blue, green/pink). Events:
