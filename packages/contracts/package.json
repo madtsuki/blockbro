@@ -1,0 +1,32 @@
+{
+  "name": "@blockbro/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "sync-levels": "node scripts/sync-levels.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@blockbro/config": "workspace:*",
+    "@types/node": "^22.19.13",
+    "eslint": "^9.39.3",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

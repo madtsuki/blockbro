@@ -1,0 +1,323 @@
+{
+  "format": 1,
+  "levels": {
+    "ascent": {
+      "base_xp": 250,
+      "difficulty": 1,
+      "exits": [
+        "gridlock",
+        "neonverse"
+      ],
+      "in_adventure": true,
+      "name": "Ascent",
+      "target_ticks": 300
+    },
+    "awakening": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "stackopolis",
+        "nebula"
+      ],
+      "in_adventure": true,
+      "name": "Awakening",
+      "target_ticks": 600
+    },
+    "blockgate": {
+      "base_xp": 200,
+      "difficulty": 2,
+      "exits": [
+        "two_realms",
+        "awakening",
+        "ascent"
+      ],
+      "in_adventure": true,
+      "name": "Blockgate",
+      "target_ticks": 600
+    },
+    "crypt": {
+      "base_xp": 250,
+      "difficulty": 2,
+      "exits": [
+        "two_realms",
+        "lost_woods",
+        "nirvana"
+      ],
+      "in_adventure": true,
+      "name": "Crypt",
+      "target_ticks": 300
+    },
+    "crystaline": {
+      "base_xp": 200,
+      "difficulty": 3.5,
+      "exits": [
+        "crypt",
+        "fallen",
+        "stackopolis"
+      ],
+      "in_adventure": true,
+      "name": "Crystaline",
+      "target_ticks": 4033
+    },
+    "dark_forest": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "the_end",
+        "the_end"
+      ],
+      "in_adventure": true,
+      "name": "Dark Forest",
+      "target_ticks": 680
+    },
+    "dawn": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "mirage",
+        "origins"
+      ],
+      "in_adventure": true,
+      "name": "Dawn",
+      "target_ticks": 600
+    },
+    "echoes": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "trapped",
+        "nexus"
+      ],
+      "in_adventure": true,
+      "name": "Echoes",
+      "target_ticks": 600
+    },
+    "fallen": {
+      "base_xp": 250,
+      "difficulty": 1,
+      "exits": [
+        "echoes",
+        "lost_woods",
+        "peak"
+      ],
+      "in_adventure": true,
+      "name": "Fallen",
+      "target_ticks": 300
+    },
+    "grass_lands": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "the_end",
+        "the_end"
+      ],
+      "in_adventure": true,
+      "name": "Grass Lands",
+      "target_ticks": 600
+    },
+    "gridlock": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "neonverse",
+        "nirvana",
+        "dark_forest"
+      ],
+      "in_adventure": true,
+      "name": "Gridlock",
+      "target_ticks": 600
+    },
+    "hopfinity": {
+      "base_xp": 150,
+      "difficulty": 3,
+      "exits": [
+        "trapped",
+        "dark_forest"
+      ],
+      "in_adventure": true,
+      "name": "Hopfinity",
+      "target_ticks": 2765
+    },
+    "lost_woods": {
+      "base_xp": 400,
+      "difficulty": 3,
+      "exits": [
+        "gridlock",
+        "awakening",
+        "echoes"
+      ],
+      "in_adventure": true,
+      "name": "Lost Woods",
+      "target_ticks": 600
+    },
+    "mellow": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "fallen",
+        "crystaline"
+      ],
+      "in_adventure": true,
+      "name": "Mellow",
+      "target_ticks": 606
+    },
+    "mirage": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "mellow",
+        "peak"
+      ],
+      "in_adventure": true,
+      "name": "Mirage",
+      "target_ticks": 842
+    },
+    "nebula": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "dark_forest",
+        "hopfinity"
+      ],
+      "in_adventure": true,
+      "name": "Nebula",
+      "target_ticks": 600
+    },
+    "neonverse": {
+      "base_xp": 150,
+      "difficulty": 3,
+      "exits": [
+        "nirvana",
+        "grass_lands"
+      ],
+      "in_adventure": true,
+      "name": "Neonverse",
+      "target_ticks": 3279
+    },
+    "nexus": {
+      "base_xp": 400,
+      "difficulty": 3,
+      "exits": [
+        "skyward_ascent",
+        "stackopolis",
+        null
+      ],
+      "in_adventure": true,
+      "name": "Nexus",
+      "target_ticks": 600
+    },
+    "nirvana": {
+      "base_xp": 150,
+      "difficulty": 3,
+      "exits": [
+        "the_end",
+        "the_end"
+      ],
+      "in_adventure": true,
+      "name": "Nirvana",
+      "target_ticks": 2765
+    },
+    "origins": {
+      "base_xp": 250,
+      "difficulty": 1,
+      "exits": [
+        "blockgate",
+        "peak"
+      ],
+      "in_adventure": true,
+      "name": "Origins",
+      "target_ticks": 300
+    },
+    "peak": {
+      "base_xp": 100,
+      "difficulty": 2,
+      "exits": [
+        "crypt",
+        "blockgate"
+      ],
+      "in_adventure": true,
+      "name": "Peak",
+      "target_ticks": 966
+    },
+    "shadowvault": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "gridlock",
+        "blockgate",
+        "crystaline"
+      ],
+      "in_adventure": true,
+      "name": "Shadowvault",
+      "target_ticks": 600
+    },
+    "skyward_ascent": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "the_end",
+        "the_end"
+      ],
+      "in_adventure": true,
+      "name": "Skyward Ascent",
+      "target_ticks": 600
+    },
+    "stackopolis": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "hopfinity",
+        "nebula",
+        "trapped"
+      ],
+      "in_adventure": true,
+      "name": "Stackopolis",
+      "target_ticks": 600
+    },
+    "the_end": {
+      "base_xp": 10,
+      "difficulty": 1,
+      "exits": [
+        "end",
+        "end"
+      ],
+      "in_adventure": true,
+      "name": "The End",
+      "target_ticks": 49
+    },
+    "trapped": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "the_end",
+        "the_end"
+      ],
+      "in_adventure": true,
+      "name": "Trapped",
+      "target_ticks": 600
+    },
+    "two_realms": {
+      "base_xp": 100,
+      "difficulty": 1,
+      "exits": [
+        "nebula",
+        "ascent"
+      ],
+      "in_adventure": true,
+      "name": "Two Realms",
+      "target_ticks": 600
+    },
+    "vortex": {
+      "base_xp": 115,
+      "difficulty": 1.5,
+      "exits": [
+        "shadowvault",
+        "peak"
+      ],
+      "in_adventure": true,
+      "name": "Vortex",
+      "target_ticks": 812
+    }
+  },
+  "start": "dawn"
+}

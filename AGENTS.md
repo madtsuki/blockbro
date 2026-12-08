@@ -141,6 +141,10 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | Agent CLI | `pnpm -s game:cli <verb>` (`help` lists verbs) | 1 |
 | Web export, serve it, browser determinism check | `pnpm --filter @blockbro/game export:web`, `… serve:web`, `… spike:web` | 1 |
 | Convert the Unity levels ([tools/unity-level-converter](tools/unity-level-converter/README.md)) | `pnpm --filter @blockbro/unity-level-converter convert -- --unity <BlockBro-old> --out apps/blockbro` | 3 |
+| Build the shared packages (the server and tests import their `dist/`) | `pnpm build` | 4 |
+| Copy the game's level graph into the API contracts | `pnpm --filter @blockbro/contracts sync-levels` | 4 |
+| Database migration after a schema change (never `push`) | `pnpm --filter @blockbro/db generate --name <change>` | 4 |
+| Apply migrations (`DATABASE_URL_UNPOOLED` or `DATABASE_URL`) | `pnpm --filter @blockbro/db migrate` | 4 |
 | Server locally | `pnpm --filter @blockbro/server dev` | 4 |
 | Brand tokens: regenerate the CSS, the game's `data/brand.json` and font | `pnpm --filter @blockbro/brand generate` | 5 |
 | Website locally (with the web build) | `pnpm --filter @blockbro/website dev` | 6 |

@@ -1,0 +1,45 @@
+{
+  "name": "@blockbro/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    }
+  },
+  "files": [
+    "dist",
+    "migrations"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "generate": "drizzle-kit generate",
+    "migrate": "node scripts/migrate.mjs",
+    "migrate:dev": "node scripts/migrate.mjs --dev"
+  },
+  "dependencies": {
+    "@blockbro/contracts": "workspace:*",
+    "@types/pg": "^8.23.1",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@blockbro/config": "workspace:*",
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "^22.19.13",
+    "drizzle-kit": "^0.31.9",
+    "eslint": "^9.39.3",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7",
+    "zod": "^4.6.7"
+  }
+}
