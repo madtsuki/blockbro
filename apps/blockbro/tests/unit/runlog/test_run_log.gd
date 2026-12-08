@@ -40,10 +40,11 @@ func test_inputs_are_written_only_when_they_change() -> void:
 		recorder.step(SimConst.RIGHT)
 	for _i: int in 30:
 		recorder.step(0)
-	var inputs := recorder.run_log.records.filter(
-		func(record: Dictionary) -> bool: return record["type"] == "input"
-	)
-	assert_eq(inputs.size(), 2)
+	var inputs := 0
+	for record: Dictionary in recorder.run_log.records:
+		if record["type"] == "input":
+			inputs += 1
+	assert_eq(inputs, 2)
 
 
 func test_hash_every_sixty_ticks() -> void:

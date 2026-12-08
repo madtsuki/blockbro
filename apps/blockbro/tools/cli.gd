@@ -167,19 +167,12 @@ static func ascii(recorder: RunRecorder) -> String:
 	var bottom := Fixed.div_floor(player.y + height - 1, SimConst.TILE)
 	var first_col := clampi(left - (VIEW_COLS >> 1), 0, maxi(0, world.width - VIEW_COLS))
 	var first_row := clampi(top - (VIEW_ROWS >> 1), 0, maxi(0, world.height - VIEW_ROWS))
+	var state := recorder.state
+	var footing := "ground" if player.on_ground else "air"
+	var px := [Fixed.to_px(player.x), Fixed.to_px(player.y), player.vx, player.vy, footing]
 	var lines: PackedStringArray = [
-		"tick %d  hash %s  mask %s" % [
-			recorder.state.tick,
-			recorder.state.state_hash(),
-			mask_text(recorder.held_mask),
-		],
-		"player px (%d, %d)  v (%d, %d)  %s" % [
-			Fixed.to_px(player.x),
-			Fixed.to_px(player.y),
-			player.vx,
-			player.vy,
-			"ground" if player.on_ground else "air",
-		],
+		"tick %d  hash %s  mask %s" % [state.tick, state.state_hash(), mask_text(recorder.held_mask)],
+		"player px (%d, %d)  v (%d, %d)  %s" % px,
 	]
 	for row: int in range(first_row, mini(first_row + VIEW_ROWS, world.height)):
 		var line := ""

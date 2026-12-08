@@ -19,7 +19,8 @@ func test_ids_cannot_escape_the_levels_folder() -> void:
 
 
 func test_whole_floats_become_ints_at_any_depth() -> void:
-	var value: Dictionary = JsonInts.parse("{\"a\": 1, \"b\": [2, {\"c\": 3}], \"d\": 1.5}")["value"]
+	var text := "{\"a\": 1, \"b\": [2, {\"c\": 3}], \"d\": 1.5}"
+	var value: Dictionary = JsonInts.parse(text)["value"]
 	assert_eq(typeof(value["a"]), TYPE_INT)
 	var inner: Array = value["b"]
 	assert_eq(typeof(inner[0]), TYPE_INT)
