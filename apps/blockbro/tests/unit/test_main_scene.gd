@@ -1,5 +1,9 @@
 extends GutTest
-## The entry scene loads headless, shows the version and plays the playground.
+## The entry scene loads headless, shows the version and opens the main menu.
+
+
+func after_each() -> void:
+	Game.close()
 
 
 func test_main_scene_shows_version() -> void:
@@ -10,16 +14,10 @@ func test_main_scene_shows_version() -> void:
 	assert_string_contains(label.text, version)
 
 
-func test_main_scene_plays_the_playground() -> void:
+func test_main_scene_opens_the_main_menu() -> void:
 	var main := _main()
-	var plays: Array[Play] = []
-	for child: Node in main.get_children():
-		if child is Play:
-			plays.append(child as Play)
-	assert_eq(plays.size(), 1)
-	var play := plays[0]
-	assert_eq(play.level_id, "playground")
-	assert_not_null(play.recorder)
+	assert_true(Game.screen is MainMenu, str(Game.screen))
+	assert_eq(main.mouse_filter, Control.MOUSE_FILTER_IGNORE, "clicks reach the menu under it")
 
 
 func _main() -> Control:

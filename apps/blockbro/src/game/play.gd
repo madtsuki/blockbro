@@ -3,8 +3,8 @@ extends Node2D
 ## Plays one level: steps the sim at 60 Hz through a RunRecorder and puts the views where the sim's
 ## bodies are. The engine's physics interpolation smooths the views between ticks; teleports reset
 ## it. Input comes through the Input Map (PlayInput); the debug action (F1) shows the overlay and
-## hitboxes, the restart action (R, gamepad Y) starts the level again. Until the game flow lands
-## (phase 5) this is the whole game.
+## hitboxes, the restart action (R, gamepad Y) starts the level again. The game flow (autoload
+## `Game`) puts one in for each level of an adventure run; on its own it plays `level_id`.
 
 ## A key opened a door: the run is over.
 signal cleared(exit: int, ticks: int)
@@ -17,6 +17,11 @@ const ZOOM := 2.0
 @export var run_seed := 1
 ## False in tests, which call `tick` themselves.
 var running := true
+## The look of the player; null for the plain placeholder.
+var character: CharacterDef
+## True: once cleared, the restart action plays the level again. False in an adventure run, which
+## moves on to the next level instead.
+var replay_after_clear := true
 var recorder: RunRecorder
 var player_view := EntityView.new()
 var item_views: Array[EntityView] = []
@@ -79,7 +84,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(InputActions.DEBUG):
 		toggle_debug()
-	elif event.is_action_pressed(InputActions.RESTART):
+	elif event.is_action_pressed(InputActions.RESTART) and _may_restart():
 		restart()
 
 
@@ -148,7 +153,9 @@ func _build_views(world: SimWorld, tuning: Tuning) -> void:
 	portal_views = _views_of(world.portals)
 	item_views = _views_of(world.items)
 	var size := Vector2(tuning.player_width_px, tuning.player_height_px)
-	player_view.setup(EntityView.PLAYER, size, ViewPalette.PLAYER)
+	var body := ViewPalette.PLAYER if character == null else character.colour
+	player_view.setup(EntityView.PLAYER, size, body)
+	player_view.trim = Color.TRANSPARENT if character == null else character.trim
 	_camera.position = size / 2
 
 
@@ -212,10 +219,17 @@ func _sync() -> void:
 
 
 func _show_cleared(exit: int, ticks: int) -> void:
-	var seconds := float(ticks) / SimConst.TICKS_PER_SECOND
-	banner.text = "Cleared through door %d in %.2f s. R to play again." % [exit, seconds]
+	banner.text = "Cleared through door %d in %s" % [exit, UiKit.clock(ticks)]
+	if replay_after_clear:
+		banner.text += ". R to play again."
 	banner.visible = true
 	cleared.emit(exit, ticks)
+
+
+func _may_restart() -> bool:
+	if recorder == null:
+		return false
+	return replay_after_clear or recorder.state.result == SimConst.RUNNING
 
 
 func _all_views() -> Array[Node2D]:

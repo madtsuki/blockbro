@@ -16,6 +16,8 @@ var label := ""
 var active := false
 ## The player: -1 facing left, 1 facing right.
 var facing := 1
+## The player: the character's cap, hair or hat, drawn across the top. Transparent for none.
+var trim := Color.TRANSPARENT
 
 
 func setup(p_kind: String, p_size: Vector2, p_colour: Color, p_label: String = "") -> EntityView:
@@ -69,6 +71,8 @@ func _draw() -> void:
 
 func _draw_player(box: Rect2) -> void:
 	draw_rect(box, ViewPalette.PLAYER_BOOSTED if active else colour)
+	if trim.a > 0.0:
+		draw_rect(Rect2(box.position, Vector2(size.x, size.y * 0.25)), trim)
 	var eye_x := size.x * (0.7 if facing > 0 else 0.3)
 	draw_circle(Vector2(eye_x, size.y * 0.3), 2.5, ViewPalette.INK)
 

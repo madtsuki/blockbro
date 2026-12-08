@@ -84,6 +84,11 @@ static func _build_theme() -> Theme:
 	var heading := font("bold")
 	if heading != null:
 		built.set_font("font", "HeadingLabel", heading)
+	built.set_type_variation("CaptionLabel", "Label")
+	built.set_font_size("font_size", "CaptionLabel", number("font_size.sm"))
+	built.set_color("font_color", "CaptionLabel", colour("color.muted_foreground"))
+	built.set_stylebox("background", "ProgressBar", _bar_box("color.muted"))
+	built.set_stylebox("fill", "ProgressBar", _bar_box("color.success"))
 	return built
 
 
@@ -98,6 +103,16 @@ static func _box(fill: String, radius: String, shadow: String) -> StyleBoxFlat:
 	box.shadow_size = 1
 	box.shadow_offset = Vector2(number("%s.offset_x" % shadow), number("%s.offset_y" % shadow))
 	box.set_content_margin_all(number("space.4"))
+	return box
+
+
+## A bar part: a filled box with the thick ink border and fully rounded ends.
+static func _bar_box(fill: String) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = colour(fill)
+	box.set_border_width_all(number("border.thick"))
+	box.border_color = colour("color.border")
+	box.set_corner_radius_all(number("radius.full"))
 	return box
 
 

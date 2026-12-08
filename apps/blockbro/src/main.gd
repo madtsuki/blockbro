@@ -1,6 +1,6 @@
 extends Control
-## Entry scene: plays the playground level until the game flow lands (docs/MIGRATION.md, phase 5),
-## with the build version in a corner.
+## Entry scene: opens the main menu (the `Game` autoload runs the flow from there), with the build
+## version in a corner.
 ##
 ## On the web, `?spike` in the page URL runs the determinism check on the run log the page put in
 ## `window.blockbroSpikeLog`, and leaves the result in `window.blockbroSpikeResult`
@@ -21,9 +21,9 @@ func _ready() -> void:
 	var corner := Control.PRESET_BOTTOM_LEFT
 	_version_label.set_anchors_and_offsets_preset(corner, Control.PRESET_MODE_MINSIZE, 8)
 	_version_label.modulate.a = 0.6
-	var play := Play.new()
-	add_child(play)
-	move_child(play, 0)
+	_version_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Game.open_menu()
 
 
 func _run_spike() -> void:

@@ -65,8 +65,10 @@ Carry a key into a door it opens and press Act. The level's time is the number o
 first input (any control but Report) to the door, at 60 ticks per second. The final level, The End, leads to the run's
 results screen.
 
-**Stalls.** A level can be made unwinnable (a key thrown into a pit). Restart is one button and
-costs only time; the timer keeps counting in an adventure run *(proposed)*.
+**Stalls.** A level can be made unwinnable (a key thrown into a pit). Restart is one button. A
+level's time counts from the first input of the attempt that clears it, so a restart costs the
+time already played but nothing is added to the run; the run's time is the sum of its level times,
+as the server adds them up.
 
 ## 4. Systems
 
@@ -106,11 +108,16 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   restarts the time. It comes back after `powerup_respawn_ticks`. Events: `powerup_taken`,
   `powerup_ended`, `powerup_respawned`.
 - **Adventure run.** Starts at Dawn, follows the doors chosen, ends at The End. Total time and XP
-  are summed per run.
+  are summed per run. A cleared level shows for a second, then the next one starts; the HUD shows
+  the level's time and the run's. The pause menu (Esc, Start) resumes, restarts the level or leaves
+  for the main menu, and shows the build version. The results screen lists each level's door, time
+  and XP, and fills the XP bar.
 - **XP and player level.** XP per level from base XP × difficulty × target time ÷ player time, with a
   floor; player levels from a threshold table (`player-level.json` in the Unity API).
 - **Characters.** Cosmetic skins with the same hitbox: BlockBro (default), CapBro, Lumberjack, Monkey,
-  Violet, and Stevo (drawn, not yet wired up in Unity).
+  Violet, and Stevo (drawn, not yet wired up in Unity). All are available from the start until
+  unlocks are decided *(open)*; the choice is kept on the device. Code-drawn placeholders until
+  our art is cleared (D3).
 - **Free roam.** A mode with no timer or XP, used for testing in Unity. Keep or drop *(open)*.
 
 Dropped from Unity: the request "obfuscation" in `Spaceship.cs` (replaced by server sessions and
