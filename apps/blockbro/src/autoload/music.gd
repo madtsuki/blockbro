@@ -39,5 +39,9 @@ func play_track() -> bool:
 	return true
 
 
+func stop_track() -> void:
+	_player.stop()
+
+
 func is_playing() -> bool:
 	return _player.playing

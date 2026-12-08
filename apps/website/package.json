@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-game.mjs",
+    "predev": "node scripts/copy-game.mjs && node scripts/copy-art.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/copy-game.mjs",
+    "prebuild": "node scripts/copy-game.mjs && node scripts/copy-art.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

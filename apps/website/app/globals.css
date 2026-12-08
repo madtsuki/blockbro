@@ -37,6 +37,28 @@
   color: var(--bb-color-night-foreground);
 }
 
+/** Lettering like the game's logo on its store icon: the fill sits on a thick ink outline. */
+@utility outlined-text {
+  -webkit-text-stroke: 0.16em var(--bb-color-border);
+  paint-order: stroke fill;
+  text-shadow: 0 0.07em 0 var(--bb-color-border);
+}
+
+/**
+ * A strip of --frames animation frames side by side (components/IdleStrip.tsx), in a box one frame
+ * wide: it slides one frame at a time, the whole loop taking --loop.
+ */
+@utility strip-frames {
+  width: calc(var(--frames) * 100%);
+  animation: strip-frames var(--loop) steps(var(--frames)) infinite;
+}
+
+@keyframes strip-frames {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 /** One of the 2 stacked idle frames (--frame: 0 or 1), each shown for 600ms in turn. */
 @utility idle-frame {
   animation: idle-frame 1.2s steps(1, end) infinite;
@@ -61,5 +83,8 @@
   }
   .idle-frame:first-child {
     opacity: 1;
+  }
+  .strip-frames {
+    animation: none;
   }
 }

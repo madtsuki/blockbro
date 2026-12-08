@@ -33,7 +33,7 @@ export default function CreditsPage() {
       <h1>Credits and licences</h1>
       <p>
         BlockBro is made by its authors and contributors. This page lists what the game and this website are built
-        from, and the licence each part comes under. Everything here is either our own work or openly licensed.
+        from, and the licence each part comes under: our own work, open licences, and the level art we licensed.
       </p>
 
       <h2>Code</h2>
@@ -44,11 +44,17 @@ export default function CreditsPage() {
       </p>
 
       <h2>Art</h2>
-      {/* Our sprites replace the placeholders once their licence is decided (docs/MIGRATION.md D3). */}
       <p>
-        The pictures on this website are placeholders, drawn in code, until we decide the licence for our art. The
-        game’s own characters, keys, doors and crates are © the BlockBro authors, all rights reserved for now, and the
-        code’s licence does not cover them.
+        BlockBro’s characters, keys and doors are © the BlockBro authors, all rights reserved for now; the code’s
+        licence does not cover them. The levels are drawn with the 2D Platformer Tileset and Arkham Interactive’s
+        Toony Skies from the Unity Asset Store, used under the Asset Store’s licence, which lets them ship inside the
+        game but not be shared on their own. The pictures on this website are screenshots of the game.
+      </p>
+
+      <h2>Music and sound</h2>
+      <p>
+        The music and the jump and running sounds come from the first version of BlockBro. The other sound effects are
+        made by the game itself, in code.
       </p>
 
       <h2>Font</h2>
