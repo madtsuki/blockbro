@@ -59,7 +59,7 @@ request; the rest are checked by hand on the deployed site before Gate 2 is tick
 | Item | How it is checked | State |
 | --- | --- | --- |
 | Plays from Dawn to The End in the browser | Solution replays for the levels that have one (CI); a full run on the deployed site | Partly: recorded human solutions for every level are still to come (MIGRATION 3.3–3.6) |
-| Same results as the desktop build | Determinism spike: Chromium required; Firefox and WebKit reported (CI) | Chromium yes; Firefox and WebKit as reported |
+| Same results as the desktop build | Determinism spike in Chromium and WebKit (required) and Firefox (reported) on CI | Chromium and WebKit yes; Firefox as reported |
 | Keyboard, gamepad and touch | Input tests (CI); a phone and a gamepad on the deployed site | By hand |
 | Loads behind a click-to-play gate, sound starts on that click | Website smoke test (CI) | Yes |
 | Times and XP shown; the player is on a leaderboard | Server smoke test (DEPLOY.md); the leaderboards page | After the first deploy |
