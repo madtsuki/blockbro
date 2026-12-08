@@ -1,11 +1,12 @@
 ---
-description: TypeScript standards for the server, the website and shared packages
-globs: "apps/server/**/*.ts,apps/website/**/*.{ts,tsx},packages/**/*.{ts,tsx}"
+description: TypeScript standards for the server, the website, shared packages and repo tools
+globs: "apps/server/**/*.ts,apps/website/**/*.{ts,tsx},packages/**/*.{ts,tsx},tools/**/*.ts"
 alwaysApply: false
 paths:
   - "apps/server/**/*.ts"
   - "apps/website/**/*.{ts,tsx}"
   - "packages/**/*.{ts,tsx}"
+  - "tools/**/*.ts"
 ---
 
 # TypeScript

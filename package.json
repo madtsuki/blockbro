@@ -13,6 +13,7 @@
     "check:agents": "bash scripts/check-agent-files.sh",
     "check:links": "node scripts/check-links.mjs",
     "game:cli": "pnpm --silent --filter @blockbro/game cli",
+    "mcp": "node tools/mcp/src/main.ts",
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-game-version.mjs"
   },

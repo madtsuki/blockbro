@@ -76,7 +76,7 @@ packages/
   contracts/           Zod schemas for every API request and response
   db/                  Drizzle schema and migrations
   brand/               design tokens for the website and the game Theme
-tools/                 repo-level tools (the Unity level converter)
+tools/                 repo-level tools: mcp/ (the MCP server, §5), the Unity level converter
 art-src/               layered art sources; never imported by Godot
 docs/                  GDD, standards, plans
 ```
@@ -100,8 +100,26 @@ reproduce the run. Logs carry no names or personal data.
 `act --mask RIGHT+JUMP [--ticks]`, `observe [--format json|ascii]`, `replay load <log>`,
 `replay seek <tick> [--truncate]`, `replay diff <a> <b>`. The session is a run log
 (`--log`, default `user://cli/session.ndjson`): each call replays it, acts and saves it. ASCII
-observation stays under about 3 KB. `fuzz --runs` comes with the fuzzer in phase 2; an MCP server
-exposing the same verbs comes in phase 7.
+observation stays under about 3 KB. `fuzz --runs` comes with the fuzzer in phase 2.
+
+`pnpm -s mcp` starts an MCP server on stdio (`tools/mcp`, Node 22.18 or later) with one tool per
+verb: `level_new`, `step`, `act`, `observe` (ASCII by default), `replay_load`, `replay_seek` and
+`replay_diff`. Each call runs the CLI once and takes the same `log`; relative paths are read from
+the repo root. A non-zero exit comes back as a tool error with the CLI's output and stderr. Calls
+run one at a time, each stopped after 60 s (`BLOCKBRO_MCP_TIMEOUT_MS`). Godot comes from
+`GODOT_BIN` or `PATH`, as for the CLI. To add it to an MCP client, with `<repo>` the checkout's
+absolute path:
+
+```json
+{
+  "mcpServers": {
+    "blockbro": { "command": "pnpm", "args": ["-s", "--dir", "<repo>", "mcp"] }
+  }
+}
+```
+
+On Windows, a client that cannot start `pnpm` directly needs `"command": "cmd"` and
+`"args": ["/c", "pnpm", "-s", "--dir", "<repo>", "mcp"]`.
 
 ## 6. Testing
 
@@ -111,7 +129,7 @@ exposing the same verbs comes in phase 7.
 - Fuzz: random-input runs per level; no error, no out-of-range value, nothing outside the level.
 - Determinism check: the replays produce the same hashes in a native headless run and in the web
   build (nightly).
-- Server and website: Vitest; website end-to-end with Playwright.
+- Server, website and the MCP server: Vitest; website end-to-end with Playwright.
 
 ## 7. Device-only state
 
@@ -140,6 +158,7 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | Sim guard: banned APIs in `src/sim/` | `pnpm --filter @blockbro/game check:sim` | 1 |
 | GDScript tests (GUT) and replays | `pnpm --filter @blockbro/game test` | 1 |
 | Agent CLI | `pnpm -s game:cli <verb>` (`help` lists verbs) | 1 |
+| MCP server for the agent CLI (stdio; client config in §5) | `pnpm -s mcp` | 7 |
 | Web export, serve it, browser determinism check | `pnpm --filter @blockbro/game export:web`, `… serve:web`, `… spike:web` | 1 |
 | Convert the Unity levels ([tools/unity-level-converter](tools/unity-level-converter/README.md)) | `pnpm --filter @blockbro/unity-level-converter convert -- --unity <BlockBro-old> --out apps/blockbro` | 3 |
 | Build the shared packages (the server and tests import their `dist/`) | `pnpm build` | 4 |
