@@ -127,14 +127,18 @@ doors; every key and door is reachable; no ledge needs a frame-exact jump.
 
 ## 6. Controls
 
-Input mask *(proposed)*: `LEFT RIGHT UP DOWN JUMP ACT REPORT`, one bit each. Pause and restart are
-outside the sim. UP and DOWN are reserved for aiming throws and dropping through platforms.
+Input mask: `LEFT RIGHT UP DOWN JUMP ACT REPORT`, one bit each. Pause and restart are outside the
+sim. UP and DOWN are reserved for aiming throws and dropping through platforms. Every device goes
+through the Input Map (`src/input/input_actions.gd`), so the sim only ever sees the mask.
 
 | Device | Mapping |
 | --- | --- |
-| Keyboard | Arrows or A/D, Space or W to jump, E or J to act, R restart, Esc pause |
-| Gamepad | Stick or D-pad, A jump, X act, Y restart, Start pause |
-| Touch | Left and right buttons on the left thumb, Jump and Act on the right thumb |
+| Keyboard | Arrows or A/D (Up arrow, Down arrow or S for up and down), Space or W to jump, E or J to act, R restart, Esc pause, F8 report a bug, F1 debug overlay |
+| Gamepad | Left stick or D-pad, A jump, X act, Y restart, Start pause |
+| Touch | Left and right buttons on the left thumb, Jump and Act on the right thumb; shown only on touch screens |
+
+Remapped controls are saved on the device (`user://bindings.cfg`); only remapped actions are
+saved, the rest keep their defaults. The options screen that edits them comes in phase 5.4.
 
 Forgiveness, from the playbook's feel page, each a tuning key with a test pinning it:
 

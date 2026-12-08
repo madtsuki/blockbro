@@ -1,17 +1,17 @@
 class_name PlayInput
-## The input mask for this tick (docs/GDD.md §6). Keyboard only, on fixed keys, until the Input Map
-## lands (docs/MIGRATION.md 2.6).
+## The input mask for this tick (docs/GDD.md §6): one bit per held action. Keyboard, gamepad and
+## the touch controls all go through the Input Map (InputActions), so the sim never sees a device.
 
-## Each mask bit with the physical keys that hold it.
-const KEYS := {
-	SimConst.LEFT: [KEY_LEFT, KEY_A],
-	SimConst.RIGHT: [KEY_RIGHT, KEY_D],
-	SimConst.UP: [KEY_UP, KEY_W],
-	SimConst.DOWN: [KEY_DOWN, KEY_S],
-	SimConst.JUMP: [KEY_SPACE, KEY_K],
-	SimConst.ACT: [KEY_E, KEY_J],
+## Each mask bit with the action that holds it, in reading order for `mask_text`.
+const ACTIONS := {
+	SimConst.LEFT: InputActions.MOVE_LEFT,
+	SimConst.RIGHT: InputActions.MOVE_RIGHT,
+	SimConst.UP: InputActions.MOVE_UP,
+	SimConst.DOWN: InputActions.MOVE_DOWN,
+	SimConst.JUMP: InputActions.JUMP,
+	SimConst.ACT: InputActions.ACT,
+	SimConst.REPORT: InputActions.REPORT,
 }
-## Mask bits in reading order, for `mask_text`.
 const NAMES := {
 	SimConst.LEFT: "LEFT",
 	SimConst.RIGHT: "RIGHT",
@@ -23,13 +23,13 @@ const NAMES := {
 }
 
 
-## The bits whose keys are held now.
+## The bits whose actions are held now.
 static func mask() -> int:
 	var held := 0
-	for bit: int in KEYS:
-		for key: int in KEYS[bit]:
-			if Input.is_physical_key_pressed(key as Key):
-				held |= bit
+	for bit: int in ACTIONS:
+		var action: StringName = ACTIONS[bit]
+		if InputMap.has_action(action) and Input.is_action_pressed(action):
+			held |= bit
 	return held
 
 

@@ -2,8 +2,9 @@ class_name Play
 extends Node2D
 ## Plays one level: steps the sim at 60 Hz through a RunRecorder and puts the views where the sim's
 ## bodies are. The engine's physics interpolation smooths the views between ticks; teleports reset
-## it. F1 shows the debug overlay and hitboxes, R restarts. Until the game flow lands (phase 5)
-## this is the whole game.
+## it. Input comes through the Input Map (PlayInput); the debug action (F1) shows the overlay and
+## hitboxes, the restart action (R, gamepad Y) starts the level again. Until the game flow lands
+## (phase 5) this is the whole game.
 
 ## A key opened a door: the run is over.
 signal cleared(exit: int, ticks: int)
@@ -26,6 +27,7 @@ var door_views: Array[EntityView] = []
 var portal_views: Array[EntityView] = []
 var overlay := DebugOverlay.new()
 var banner := Label.new()
+var touch := TouchControls.new()
 
 var _tiles := TilesView.new()
 var _views := Node2D.new()
@@ -51,10 +53,12 @@ func _init() -> void:
 	banner.add_theme_color_override("font_outline_color", Color.BLACK)
 	_hud.add_child(banner)
 	add_child(_hud)
+	add_child(touch)
 	add_child(overlay)
 
 
 func _ready() -> void:
+	InputActions.install(BindingsFile.read())
 	if recorder != null:
 		return
 	var world := LevelLibrary.load_world(level_id)
@@ -70,13 +74,12 @@ func _physics_process(_delta: float) -> void:
 		tick(PlayInput.mask())
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_echo():
 		return
-	if key.physical_keycode == KEY_F1:
+	if event.is_action_pressed(InputActions.DEBUG):
 		toggle_debug()
-	elif key.physical_keycode == KEY_R:
+	elif event.is_action_pressed(InputActions.RESTART):
 		restart()
 
 
