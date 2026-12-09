@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/madtsuki/madtsuki/main/schema/v1/madtsuki.schema.json",
+  "schemaVersion": 1,
+  "slug": "blockbro",
+  "defaultLocale": "en",
+  "title": "BlockBro",
+  "tagline": "A block-stacking puzzle platformer for the browser. Carry, throw and stack blocks to reach the key, then pick your door.",
+  "description": "One block-filled level at a time: carry blocks, throw them, stack them and stand on them to reach a key, then pick the door the key opens. Each door leads to a different next level, so every run through the world takes its own path to The End.\n\nLevels take ten seconds to a minute once solved. The clock runs from your first step, and the fastest runs go on the leaderboard.\n\n- **Blocks are the toolkit:** pick one up from any side, then throw it far and flat on the run, high on a jump, or drop it at your feet.\n- **Your path through the world:** two or three doors per level, opened by matching keys, branch the run from Dawn to The End.\n- **Fair times:** every run is its input log, and the server replays it before a time counts.\n\nPlays with keyboard, gamepad, or touch on phones.",
+  "type": "game",
+  "status": "alpha",
+  "tags": ["speedrun", "leaderboards", "deterministic", "replays", "godot", "gdscript", "pixel-art", "open-source"],
+  "genres": ["puzzle-platformer", "platformer", "puzzle"],
+  "platforms": ["web"],
+  "languages": ["en"],
+  "players": {
+    "min": 1,
+    "max": 1,
+    "modes": ["single-player"]
+  },
+  "controls": ["keyboard", "gamepad", "touch"],
+  "license": "AGPL-3.0-only",
+  "links": [
+    { "kind": "play", "url": "https://blockbro.madtsuki.com/play" },
+    { "kind": "homepage", "url": "https://blockbro.madtsuki.com" },
+    { "kind": "other", "url": "https://blockbro.madtsuki.com/leaderboards", "label": "Leaderboards" },
+    { "kind": "docs", "url": "https://github.com/madtsuki/blockbro/blob/main/docs/GDD.md", "label": "Game design" },
+    { "kind": "issues", "url": "https://github.com/madtsuki/blockbro/issues" }
+  ],
+  "logos": {
+    "icon": { "src": "apps/website/app/icon.svg", "alt": "BlockBro icon", "width": 64, "height": 64 }
+  },
+  "colors": {
+    "primary": "#c8231b",
+    "accent": "#8fd3f4",
+    "background": "#fff6e8",
+    "foreground": "#1c1210"
+  },
+  "credits": [
+    { "name": "The Fredoka Project Authors", "roles": ["Font (Fredoka, SIL OFL 1.1)"], "url": "https://github.com/hafontia/Fredoka-One" },
+    { "name": "Arkham Interactive", "roles": ["Skies (Toony Skies, Unity Asset Store licence)"] },
+    { "name": "Godot Engine contributors", "roles": ["Game engine (MIT)"], "url": "https://godotengine.org" }
+  ]
+}
