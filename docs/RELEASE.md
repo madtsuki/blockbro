@@ -18,9 +18,11 @@ website setup is in [DEPLOY.md](DEPLOY.md).
    - the desktop builds to Steam's `beta` branch, from [steam.yml](../.github/workflows/steam.yml)
      (STEAM.md).
 
-Pull requests opened with the workflow's own token do not start other workflows, so CI does not
-run on **Version packages** by itself. It only changes versions and changelogs; if a check is
-wanted, close and reopen it, or push an empty commit to its branch.
+The workflow opens and updates **Version packages** with `RELEASE_TOKEN`, an organization secret
+of madtsuki that this repository can read. It must be able to write contents and pull requests
+here. Because it is not the built-in `GITHUB_TOKEN`, CI runs on **Version packages** like on any
+other pull request, and the repository does not need "Allow GitHub Actions to create and approve
+pull requests". If the token expires or is revoked, the `version` job fails until it is replaced.
 
 Nothing is published to npm: every package is private.
 
