@@ -47,7 +47,9 @@ export function checkUpload(upload: LevelRunUpload, maxLogBytes: number): Checke
   }
 
   const check = checkRunLog(upload.log);
-  if (!check.ok) {
+  // `=== false`, not `!check.ok`: Vercel's build type-checks without strictNullChecks, where only an
+  // equality test narrows the union.
+  if (check.ok === false) {
     throw badRequest(`The run log is not valid: ${check.errors.join("; ")}.`);
   }
   const { header, end } = check;
