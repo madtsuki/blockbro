@@ -36,13 +36,15 @@ Its README starts with a warning that it must never be made public. It holds:
 
 ## Getting them
 
-`apps/blockbro/private-assets.json` pins the repository and the commit to use. After `addons`:
+`pnpm setup:game` gets them as part of the game's first-time setup
+([apps/blockbro/README.md](../apps/blockbro/README.md#setup)), between the addons and the first
+import. To get them on their own, for instance after the pin changes:
 
 ```sh
 pnpm --filter @blockbro/game private-assets
 ```
 
-copies that commit's `game/` folder into `apps/blockbro/assets/private/`, which git ignores. It uses
+`apps/blockbro/private-assets.json` pins the repository and the commit to use. The script copies that commit's `game/` folder into `apps/blockbro/assets/private/`, which git ignores. It uses
 your own git credentials, or the GitHub CLI's sign-in over https, and never asks for a password.
 Without access it says so and exits 0; `--require` makes that an error. `BLOCKBRO_ASSETS_DIR=<a
 checkout of blockbro-assets>` copies from a local checkout instead (for working on the art), and

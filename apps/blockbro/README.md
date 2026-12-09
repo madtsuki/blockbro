@@ -13,10 +13,20 @@ The Godot 4.7 project. Standards: [docs/standards/GODOT.md](../../docs/standards
 
 ```sh
 pnpm install
-pnpm --filter @blockbro/game addons   # pinned third-party addons (GUT) into addons/
-pnpm --filter @blockbro/game private-assets   # the original art and audio, if you can read the private repo
-pnpm --filter @blockbro/game godot:import   # first import; builds .godot/
+pnpm setup:game
 ```
+
+`setup:game` runs, in order:
+
+1. `addons`: the pinned third-party addons (GUT) into `addons/`.
+2. `private-assets`: the original art and audio from the private repository
+   ([docs/PRIVATE_ASSETS.md](../../docs/PRIVATE_ASSETS.md)) into `assets/private/`. Without read
+   access it says so and carries on; the game then draws its stand-in art and plays no music.
+3. `godot:import`: the first import, which builds `.godot/`. A fresh checkout or worktree fails
+   with "Identifier not declared" errors until this has run.
+
+Run it again after pulling a change to the addons or the pinned assets commit. Each step is also a
+script of its own (`pnpm --filter @blockbro/game <step>`).
 
 Open the editor with `godot --editor --path apps/blockbro`. The first time Godot opens the project
 it writes a `.uid` file next to each script; commit them.
