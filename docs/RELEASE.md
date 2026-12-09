@@ -18,6 +18,11 @@ website setup is in [DEPLOY.md](DEPLOY.md).
    - the desktop builds to Steam's `beta` branch, from [steam.yml](../.github/workflows/steam.yml)
      (STEAM.md).
 
+The workflow needs no token of its own: it uses the built-in `GITHUB_TOKEN`. It does need one
+repository setting, which a repository admin turns on once: **Settings → Actions → General →
+Workflow permissions → Allow GitHub Actions to create and approve pull requests**. Without it the
+`version` job fails when it opens **Version packages**.
+
 Pull requests opened with the workflow's own token do not start other workflows, so CI does not
 run on **Version packages** by itself. It only changes versions and changelogs; if a check is
 wanted, close and reopen it, or push an empty commit to its branch.
