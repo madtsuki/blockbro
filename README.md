@@ -24,7 +24,10 @@ A Turborepo monorepo managed with pnpm.
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) first. It is the contract for humans and coding agents alike.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md): setup, reporting bugs, and making a pull request.
+[AGENTS.md](AGENTS.md) is the contract for humans and coding agents alike. Everyone here follows
+the [code of conduct](CODE_OF_CONDUCT.md); security problems go through [SECURITY.md](SECURITY.md),
+never a public issue.
 
 ## License
 
