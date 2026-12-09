@@ -6,6 +6,7 @@
   "scripts": {
     "postinstall": "node scripts/setup-agents.mjs --quiet",
     "setup:agents": "node scripts/setup-agents.mjs",
+    "setup:game": "pnpm --filter @blockbro/game bootstrap",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
