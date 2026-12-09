@@ -89,9 +89,10 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   placed it. Events: `block_picked`, `block_thrown` (`how`: run, jump, drop), `block_landed`,
   `block_respawned`.
 - **Keys and doors.** A key has a number from 1 to 9 (Unity: the first `true` in a list of bools)
-  and is carried, thrown and dropped like a block, but nothing collides with it. A door opens for
-  the key numbers it lists: carry a key into it and press Act. The right key opens it and clears
-  the level through that door's exit; a wrong key is refused and stays in hand; Act at a door with
+  and is picked up, carried, thrown and dropped like a block, but nothing collides with it, so
+  one let go where nothing else fits drops at the player's feet. A door opens for the key numbers
+  it lists: carry a key into it and press Act. The right key opens it and clears the level
+  through that door's exit; a wrong key is refused and stays in hand; Act at a door with
   a block in hand throws the block as usual. Each level has up to three doors (`door1..door3`, exits
   1 to 3), each leading to a different next level (`data/levels.json`). A cleared level ignores
   input. Events: `key_picked`, `key_thrown`, `key_landed`, `key_respawned`, `door_opened`,

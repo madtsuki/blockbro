@@ -115,7 +115,8 @@ static func is_free(state: SimState, index: int) -> bool:
 
 ## Throws or drops the carried item. It leaves the hands full size, so it needs room: a throw
 ## starts above the head (centred, else flush with a side of the hitbox), else in front at the
-## feet; a drop goes in front at the feet, else above the head. Where none fits (facing a wall
+## feet; a drop goes in front at the feet, else above the head. A key, which stops nothing, may
+## also go at the player's feet in the player's own space. Where none fits (a block, facing a wall
 ## under a low ceiling) it stays in hand.
 static func release(
 	state: SimState,
@@ -146,6 +147,12 @@ static func release(
 	spots.append_array(in_front if how == HOW_DROP else above)
 	spots.append_array(above if how == HOW_DROP else in_front)
 	var solids := SimSpace.item_solids(state, world, tuning, index)
+	if not item.is_solid():
+		# A key stops nothing, so it may also go down into the player's own space, feet level.
+		var feet := body.end.y - item.h
+		for spot: Rect2i in above:
+			spots.append(Rect2i(spot.position.x, feet, item.w, item.h))
+		solids.erase(body)
 	var spot := Rect2i()
 	for candidate: Rect2i in spots:
 		if not TileCollision.blocked(world, candidate, solids):
