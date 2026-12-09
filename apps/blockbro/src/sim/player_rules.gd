@@ -2,8 +2,8 @@ class_name PlayerRules
 ## How the player runs and jumps in one tick. Forgiveness from docs/GDD.md §6: coyote time, a jump
 ## buffer, variable jump height (releasing JUMP while rising cuts the jump short), apex hang
 ## (lighter gravity near the top of a jump while JUMP is held) and corner correction (a rising body
-## that clips a ceiling corner by a few pixels slides past it). The player collides as its body:
-## the hitbox plus a carried item above the head.
+## that clips a ceiling corner by a few pixels slides past it). The player collides as its hitbox
+## alone: a carried item is held in the hands and collides with nothing.
 
 
 ## Advances the player by one tick. `pressed` holds the bits that went down this tick.

@@ -5,7 +5,8 @@ class_name GateRules
 ## a gate stops flush against the player or an item in its way, and carries what rests on it. A
 ## rising gate stops when its load cannot go higher, so nothing is ever crushed.
 
-## Body id of the player (with what it carries); items use their index in SimState.items.
+## Body id of the player (its hitbox; what it carries is not solid); items use their index in
+## SimState.items.
 const PLAYER := -1
 
 

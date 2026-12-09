@@ -3,7 +3,7 @@ class_name SimConst
 ## replays (.agents/rules/sim.md, "Changing the sim").
 
 ## Bumped whenever the same inputs would give different results. Written into every run log header.
-const VERSION := 5
+const VERSION := 6
 const TICKS_PER_SECOND := 60
 ## Sub-pixel units per pixel. Positions and velocities are integers in these units.
 const SUBPIXEL := 256
