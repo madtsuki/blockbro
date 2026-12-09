@@ -2,4 +2,4 @@
 "@blockbro/server": patch
 ---
 
-Vercel now finds the Fastify app: `src/server.ts` imports `fastify` itself, which Vercel's build looks for in the entry point rather than in the files it imports.
+The server builds on Vercel: `src/server.ts` imports `fastify` itself, which Vercel looks for in the entry point, and `tsconfig.json` names its `typeRoots`, so Vercel's compile (from a temporary tsconfig outside the repo that extends ours) finds `@types/node` and the fetch `Response` type.
