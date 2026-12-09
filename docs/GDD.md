@@ -85,7 +85,9 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   block that falls out of the level comes back where the level placed it. Events: `block_picked`,
   `block_thrown` (`how`: run, jump, drop), `block_landed`, `block_respawned`.
 - **Keys and doors.** A key has a number from 1 to 9 (Unity: the first `true` in a list of bools)
-  and is carried, thrown and dropped like a block, but nothing collides with it. A door opens for
+  and is carried, thrown and dropped like a block, but nothing collides with it: it needs no
+  headroom, a carried key does not make the body taller, and one let go under a low ceiling drops
+  at the player's feet. A door opens for
   the key numbers it lists: carry a key into it and press Act. The right key opens it and clears
   the level through that door's exit; a wrong key is refused and stays in hand; Act at a door with
   a block in hand throws the block as usual. Each level has up to three doors (`door1..door3`, exits

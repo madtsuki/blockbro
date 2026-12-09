@@ -13,12 +13,16 @@ static func player_rect(player: SimPlayer, tuning: Tuning) -> Rect2i:
 	)
 
 
-## The player's body for collision: the hitbox, plus the carried item above the head.
+## The player's body for collision: the hitbox, plus a carried block above the head. A carried key
+## stops nothing, so it is not part of the body and fits wherever the player does.
 static func body_rect(state: SimState, tuning: Tuning) -> Rect2i:
 	var body := player_rect(state.player, tuning)
 	if state.player.carrying < 0:
 		return body
-	return body.merge(state.items[state.player.carrying].rect())
+	var carried := state.items[state.player.carrying]
+	if not carried.is_solid():
+		return body
+	return body.merge(carried.rect())
 
 
 ## Puts the carried item above the player's head, centred.
