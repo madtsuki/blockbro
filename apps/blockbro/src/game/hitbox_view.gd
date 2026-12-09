@@ -11,7 +11,8 @@ func show_state(sim: Sim, state: SimState) -> void:
 	var world := sim.world
 	var rects: Array[Rect2i] = [SimSpace.body_rect(state, sim.tuning)]
 	for item: SimItem in state.items:
-		rects.append(item.rect())
+		if not item.carried:
+			rects.append(item.rect())
 	for i: int in world.gates.size():
 		rects.append(SimSpace.gate_rect(state, world, i))
 	for entity: SimEntity in world.doors + world.buttons + world.portals + world.powerups:

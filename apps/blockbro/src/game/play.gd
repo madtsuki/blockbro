@@ -25,6 +25,11 @@ const HARD_LANDING := 4 * SimConst.SUBPIXEL
 ## teleport (a portal, a fall) that its smoothing must not draw.
 const GHOST_ALPHA := 0.4
 const GHOST_JUMP_PX := 2.0 * SimConst.TILE_PX
+## A carried block or key is drawn this size in the player's hands, in front of the player. The sim
+## holds it centred on the hitbox, where it collides with nothing.
+const CARRIED_SCALE := 0.5
+## How far a carried item is drawn ahead of the hands' middle, toward where the player faces.
+const CARRIED_FORWARD_PX := 4.0
 
 ## The level played when nothing else is started.
 @export var level_id := "playground"
@@ -345,8 +350,7 @@ func _sync() -> void:
 	var moving := absi(player.vx) >= EntityView.RUN_SPEED
 	Sfx.set_running(player.on_ground and moving and state.result == SimConst.RUNNING)
 	for i: int in item_views.size():
-		var item := state.items[i]
-		item_views[i].position = _px(Vector2i(item.x, item.y))
+		_place_item(item_views[i], state.items[i], player.facing)
 	for i: int in gate_views.size():
 		gate_views[i].position = _px(SimSpace.gate_rect(state, world, i).position)
 	for i: int in button_views.size():
@@ -361,6 +365,20 @@ func _sync() -> void:
 		ghost_view.set_animation(_animation_of(ghost.player()))
 		if was.distance_to(ghost_view.position) > GHOST_JUMP_PX:
 			ghost_view.reset_physics_interpolation()
+
+
+## Puts an item's view where the sim has it: full size, or shrunk in the hands while carried.
+static func _place_item(view: EntityView, item: SimItem, facing: int) -> void:
+	var at := _px(Vector2i(item.x, item.y))
+	if not item.carried:
+		view.scale = Vector2.ONE
+		view.z_index = 0
+		view.position = at
+		return
+	view.scale = Vector2.ONE * CARRIED_SCALE
+	view.z_index = 1
+	var shift := view.size * (1.0 - CARRIED_SCALE) / 2
+	view.position = at + shift + Vector2(CARRIED_FORWARD_PX * facing, 0)
 
 
 func _show_cleared(exit: int, ticks: int) -> void:
