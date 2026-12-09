@@ -1,5 +1,4 @@
 ---
-"@blockbro/contracts": minor
 "@blockbro/server": minor
 "@blockbro/website": patch
 ---

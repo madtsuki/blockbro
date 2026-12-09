@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copy @blockbro/game's version (apps/blockbro/package.json, bumped by `changeset version`) into
 // the Godot project's `config/version`, which the title screen, the pause menu and every run log
-// show. Runs as part of `pnpm version-packages` (docs/RELEASE.md).
+// show. Runs as part of `pnpm release:version` (docs/RELEASE.md).
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
