@@ -36,3 +36,6 @@ jobs:
           version-script: pnpm version-packages
           pr-title: Version packages
           commit-message: Version packages
+          # An organization secret: pull requests it opens start CI, unlike the built-in token
+          # (docs/RELEASE.md).
+          github-token: ${{ secrets.RELEASE_TOKEN }}
