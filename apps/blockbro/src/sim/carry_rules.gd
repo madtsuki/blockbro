@@ -89,6 +89,7 @@ static func pick(state: SimState, world: SimWorld, tuning: Tuning, events: Array
 		return
 	var picked := state.items[best]
 	var was := picked.rect()
+	var was_on_ground := picked.on_ground
 	picked.carried = true
 	player.carrying = best
 	SimSpace.place_carried(state, tuning)
@@ -98,6 +99,7 @@ static func pick(state: SimState, world: SimWorld, tuning: Tuning, events: Array
 		player.carrying = -1
 		picked.x = was.position.x
 		picked.y = was.position.y
+		picked.on_ground = was_on_ground
 		return
 	var type := SimEvent.item_type(picked.kind, "picked")
 	events.append(SimEvent.new(state.tick, type, { "item": best }))
@@ -134,6 +136,7 @@ static func release(
 		how = HOW_RUN
 	item.carried = false
 	player.carrying = -1
+	_out_of_walls(state, world, tuning, index)
 	match how:
 		HOW_JUMP:
 			_throw(item, player, tuning.throw_jump_vx, tuning.throw_jump_vy)
@@ -150,6 +153,30 @@ static func _throw(item: SimItem, player: SimPlayer, forward: int, up: int) -> v
 	var limit := Tuning.SPEED_LIMIT
 	item.vx = clampi(player.vx + player.facing * forward, -limit, limit)
 	item.vy = clampi(player.vy - up, -limit, limit)
+
+
+## A key carried through a low passage pokes into the ceiling above the head. Let go there, it is
+## moved down into the player's own space, feet level, centred or against whichever side is clear.
+static func _out_of_walls(state: SimState, world: SimWorld, tuning: Tuning, index: int) -> void:
+	var item := state.items[index]
+	var gates: Array[Rect2i] = []
+	for i: int in world.gates.size():
+		gates.append(SimSpace.gate_rect(state, world, i))
+	if not TileCollision.blocked(world, item.rect(), gates):
+		return
+	var body := SimSpace.player_rect(state.player, tuning)
+	var y := body.end.y - item.h
+	var xs: Array[int] = [
+		body.position.x + Fixed.div_floor(body.size.x - item.w, 2),
+		body.position.x,
+		body.end.x - item.w,
+	]
+	item.y = y
+	item.x = xs[0]
+	for x: int in xs:
+		if not TileCollision.blocked(world, Rect2i(x, y, item.w, item.h), gates):
+			item.x = x
+			return
 
 
 ## Sets the item down at the player's feet, in front. Where that is blocked, it is let go above the

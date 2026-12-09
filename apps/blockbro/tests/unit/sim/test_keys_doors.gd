@@ -8,6 +8,8 @@ const RIGHT := SimConst.RIGHT
 const ACT := SimConst.ACT
 ## Key 1 on the floor, a door for key 1 against the right wall.
 const DOOR_ROOM := ["#..........#", "#..........#", "#P.K......D#", "############"]
+## A passage one tile high: the player fits, a key above the head does not.
+const LOW_PASSAGE := ["############", "#P.K.......#", "############"]
 const OPEN_ROWS := ["#..........#", "#..........#", "#..........#", "############"]
 
 
@@ -25,6 +27,30 @@ func test_a_key_is_picked_up_like_a_block() -> void:
 	var events := Fixtures.hold(sim, state, RIGHT | ACT, 1)
 	assert_has(Fixtures.types(events), SimEvent.KEY_PICKED)
 	assert_eq(state.player.carrying, 0)
+
+
+func test_a_key_in_a_low_passage_is_picked_up_and_carried() -> void:
+	var sim := Fixtures.make_sim(LOW_PASSAGE)
+	var state := sim.new_state(1)
+	Fixtures.hold(sim, state, RIGHT, 20)
+	var events := Fixtures.hold(sim, state, RIGHT | ACT, 1)
+	assert_has(Fixtures.types(events), SimEvent.KEY_PICKED, "a key needs no headroom")
+	var x := state.player.x
+	Fixtures.hold(sim, state, RIGHT, 20)
+	assert_gt(state.player.x, x, "a carried key does not catch on the ceiling")
+
+
+func test_a_key_let_go_in_a_low_passage_is_clear_of_the_ceiling() -> void:
+	var sim := Fixtures.make_sim(LOW_PASSAGE)
+	var state := sim.new_state(1)
+	Fixtures.hold(sim, state, RIGHT, 20)
+	Fixtures.hold(sim, state, RIGHT | ACT, 1)
+	Fixtures.hold(sim, state, 0, 30)
+	Fixtures.hold(sim, state, ACT, 1)
+	Fixtures.hold(sim, state, 0, 30)
+	var key := state.items[0]
+	assert_false(TileCollision.blocked(sim.world, key.rect(), []), "not inside a tile")
+	assert_true(key.on_ground, "rests on the floor")
 
 
 func test_the_right_key_opens_the_door_and_clears_the_level() -> void:
