@@ -16,7 +16,8 @@
     "game:cli": "pnpm --silent --filter @blockbro/game cli",
     "mcp": "node tools/mcp/src/main.ts",
     "changeset": "changeset",
-    "version-packages": "changeset version && node scripts/sync-game-version.mjs"
+    "release:version": "changeset version && node scripts/sync-game-version.mjs",
+    "release:tag": "sh scripts/release-tag.sh"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",

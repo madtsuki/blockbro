@@ -1,41 +1,87 @@
-# Keeps a "Version packages" pull request open while main has changesets (docs/RELEASE.md).
-# Merging it bumps the versions, writes the changelogs and sets the game's version in
-# project.godot; that push to main then deploys (deploy-website.yml). The packages are private,
-# so nothing is published to npm.
+# Release: on a game version tag (game-v1.2.3, pushed by version.yml), publish the GitHub release.
+# The body is this version's section of apps/blockbro/CHANGELOG.md. The builds themselves ship from
+# main: the web export through deploy-website.yml, the desktop builds through steam.yml. The server
+# and website have their own versions (server-v*, website-v* tags) and no GitHub release.
+#
+# A manual run given a tag whose release failed publishes that tag's release (docs/RELEASE.md).
 name: release
 
 on:
   push:
-    branches: [main]
+    tags: ["game-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "An existing game tag (game-vX.Y.Z) with no release: publish it."
+        type: string
+        required: true
 
+# a tag push and a manual run for the same tag never publish at once
+concurrency:
+  group: ${{ github.workflow }}-${{ (inputs.tag && format('refs/tags/{0}', inputs.tag)) || github.ref }}
+
+# read-only by default; the publish job takes exactly the write scope it needs
 permissions:
   contents: read
 
-concurrency:
-  group: release
-  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  version:
+  publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: write # pushes the changeset-release/main branch
-      pull-requests: write # opens and updates its pull request
+      contents: write # create the GitHub release
     steps:
+      # a manual run reads the given tag's source; a tag push, the tag that triggered it
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        with:
-          version-script: pnpm version-packages
-          pr-title: Version packages
-          commit-message: Version packages
-          # An organization secret: pull requests it opens start CI, unlike the built-in token
-          # (docs/RELEASE.md).
-          github-token: ${{ secrets.RELEASE_TOKEN }}
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || '' }}
+          persist-credentials: false
+      - name: Version
+        id: v
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then tag=$GITHUB_REF_NAME; else tag=$INPUT_TAG; fi
+          # tag names may only be versions: nothing else ever reaches a shell
+          case "$tag" in *[!A-Za-z0-9.+-]*) echo "not a version tag: $tag"; exit 1 ;; esac
+          case "$tag" in game-v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a version tag: $tag"; exit 1 ;; esac
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "$tag already has a release"; exit 1
+          fi
+
+          pkg=$(node -p "require('./apps/blockbro/package.json').version" | tr -cd 'A-Za-z0-9.+-')
+          if [ "game-v$pkg" != "$tag" ]; then
+            echo "tag $tag does not match apps/blockbro/package.json $pkg"; exit 1
+          fi
+
+          # only the newest stable version is marked latest, so an older tag published late
+          # never replaces a newer release there
+          latest=false
+          newest=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" --jq '.[].name' | { grep -E '^game-v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sed 's/^game-v//' | sort -V | tail -n 1)
+          if [ "$tag" = "game-v$newest" ]; then latest=true; fi
+
+          {
+            echo "version=$pkg"
+            echo "tag=$tag"
+            echo "latest=$latest"
+          } >> "$GITHUB_OUTPUT"
+      - name: Release notes
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: node scripts/release-notes.mjs blockbro "$VERSION" > release-notes.md && cat release-notes.md
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+          VERSION: ${{ steps.v.outputs.version }}
+          LATEST: ${{ steps.v.outputs.latest }}
+        run: |
+          prerelease=false
+          case "$TAG" in *-*) prerelease=true ;; esac
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$TAG" --notes-file release-notes.md \
+            --prerelease="$prerelease" --latest="$LATEST"

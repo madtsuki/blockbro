@@ -5,12 +5,26 @@ website setup is in [DEPLOY.md](DEPLOY.md).
 
 ## From a pull request to players
 
-1. Every pull request that changes a package carries a changeset (`pnpm changeset`); CI checks it.
-2. When it merges, [release.yml](../.github/workflows/release.yml) opens or updates the **Version
-   packages** pull request. It bumps each changed package's version, writes its `CHANGELOG.md`, and
-   copies `@blockbro/game`'s version into `project.godot` (`pnpm version-packages`), which the title
-   screen, the pause menu and every run log show.
-3. Merging **Version packages** is the release. That push to `main` deploys:
+The same flow as the other madtsuki and osbytes repositories (Kensai's is the model).
+
+1. Every pull request carries a changeset (`pnpm changeset`, or `pnpm changeset --empty` for a
+   change players won't notice); CI checks it.
+2. Only the three apps have versions and changelogs: the game (`@blockbro/game`), the server
+   (`@blockbro/server`) and the website (`@blockbro/website`). The shared packages and tools are
+   internal and listed under `ignore` in `.changeset/config.json`, so a changeset names only apps.
+3. When it merges, [version.yml](../.github/workflows/version.yml) opens or updates the **Release**
+   pull request, titled with the versions it will produce, for example "Release game v0.2.0,
+   website v0.1.1". It bumps each changed app's version, writes its `CHANGELOG.md`, and copies the
+   game's version into `project.godot` (`pnpm release:version`), which the title screen, the pause
+   menu and every run log show.
+4. Merging **Release** is the release. `version.yml` then runs `pnpm release:tag`
+   ([scripts/release-tag.sh](../scripts/release-tag.sh)), which pushes `game-vX.Y.Z`,
+   `server-vX.Y.Z` and `website-vX.Y.Z` for whichever changed. A `game-v*` tag starts
+   [release.yml](../.github/workflows/release.yml), which publishes the GitHub release with that
+   version's section of `apps/blockbro/CHANGELOG.md` as its notes
+   ([scripts/release-notes.mjs](../scripts/release-notes.mjs)). If that fails, run **release** by
+   hand with the tag.
+5. The same push to `main` deploys:
    - the server with the run verifier, from the `server` job of
      [deploy-website.yml](../.github/workflows/deploy-website.yml) (DEPLOY.md, VERIFY.md);
    - the website with the new web export, from [deploy-website.yml](../.github/workflows/deploy-website.yml);
@@ -18,11 +32,12 @@ website setup is in [DEPLOY.md](DEPLOY.md).
    - the desktop builds to Steam's `beta` branch, from [steam.yml](../.github/workflows/steam.yml)
      (STEAM.md).
 
-The workflow opens and updates **Version packages** with `RELEASE_TOKEN`, an organization secret
-of madtsuki that this repository can read. It must be able to write contents and pull requests
-here. Because it is not the built-in `GITHUB_TOKEN`, CI runs on **Version packages** like on any
-other pull request, and the repository does not need "Allow GitHub Actions to create and approve
-pull requests". If the token expires or is revoked, the `version` job fails until it is replaced.
+`version.yml` opens the **Release** pull request and pushes the tags with `RELEASE_TOKEN`, an
+organization secret of madtsuki that this repository can read. It must be able to write contents
+and pull requests here. Because it is not the built-in `GITHUB_TOKEN`, CI runs on **Release** like
+on any other pull request and the tags start `release.yml`; the repository does not need "Allow
+GitHub Actions to create and approve pull requests". If the token expires or is revoked, the
+`version` job fails until it is replaced.
 
 Nothing is published to npm: every package is private.
 
