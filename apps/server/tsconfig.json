@@ -2,7 +2,6 @@
   "extends": "@blockbro/config/tsconfig.base.json",
   "compilerOptions": {
     "types": ["node"],
-    "typeRoots": ["./node_modules/@types"],
     "noEmit": true
   },
   "include": ["src", "*.config.ts"]
