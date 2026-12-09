@@ -54,7 +54,7 @@ theme, characters, names, art and levels are BlockBro's own.
 | --- | --- |
 | Move | Run left and right |
 | Jump | Jump; height depends on how long it is held *(proposed)* |
-| Act | Pick up the block or key in front; throw or drop what is carried; open a door with a carried key |
+| Act | Pick up the nearest block or key on any side (beside, above or underfoot); throw or drop what is carried; open a door with a carried key |
 
 Carrying changes the throw: running throws far and flat, jumping throws high, standing drops at the
 feet (Unity values in §7).
@@ -78,18 +78,21 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   the player back at the spawn *(proposed: or restarts the level)*. Events: `player_jumped`,
   `player_landed`, `player_fell`.
 - **Blocks.** Solid 32 px boxes that fall, slide to a stop, stack and do not rotate; they cannot
-  be pushed. Act picks up the nearest block within reach in front of the player, if nothing rests
-  on it and it fits above the head; carrying makes the player's body taller. Act again throws it:
+  be pushed. Act picks up the nearest block within reach on any side of the player (beside,
+  above, or the one underfoot; on a tie, the one faced) if no tile lies between them and nothing
+  rests on it. A carried block is held shrunk in the hands and collides with nothing, so the
+  player fits through any gap the player alone fits through. Act again lets it go at full size:
   running throws far and flat, in the air throws high, standing still sets it down at the feet in
-  front (throws keep the player's own speed). A falling block can land on the player's head. A
-  block that falls out of the level comes back where the level placed it. Events: `block_picked`,
-  `block_thrown` (`how`: run, jump, drop), `block_landed`, `block_respawned`.
+  front (throws keep the player's own speed). A throw starts above the head, else in front; a drop
+  goes in front, else above the head; where neither has room it stays in hand. A falling block
+  can land on the player's head. A block that falls out of the level comes back where the level
+  placed it. Events: `block_picked`, `block_thrown` (`how`: run, jump, drop), `block_landed`,
+  `block_respawned`.
 - **Keys and doors.** A key has a number from 1 to 9 (Unity: the first `true` in a list of bools)
-  and is carried, thrown and dropped like a block, but nothing collides with it: it needs no
-  headroom, a carried key does not make the body taller, and one let go under a low ceiling drops
-  at the player's feet. A door opens for
-  the key numbers it lists: carry a key into it and press Act. The right key opens it and clears
-  the level through that door's exit; a wrong key is refused and stays in hand; Act at a door with
+  and is picked up, carried, thrown and dropped like a block, but nothing collides with it, so
+  one let go where nothing else fits drops at the player's feet. A door opens for the key numbers
+  it lists: carry a key into it and press Act. The right key opens it and clears the level
+  through that door's exit; a wrong key is refused and stays in hand; Act at a door with
   a block in hand throws the block as usual. Each level has up to three doors (`door1..door3`, exits
   1 to 3), each leading to a different next level (`data/levels.json`). A cleared level ignores
   input. Events: `key_picked`, `key_thrown`, `key_landed`, `key_respawned`, `door_opened`,

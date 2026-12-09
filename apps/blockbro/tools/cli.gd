@@ -220,8 +220,9 @@ static func observation(recorder: RunRecorder) -> Dictionary:
 	}
 
 
-## The level around the player as text: `#` solid, `.` empty, `@` player, `B` block, `K` key
-## (lower case while carried), `D` door, `O` portal, `_` button, `G` gate, `*` power-up.
+## The level around the player as text: `#` solid, `.` empty, `@` player, `B` block, `K` key,
+## `D` door, `O` portal, `_` button, `G` gate, `*` power-up. A carried item is held in the hands,
+## under the `@`; the player line names it (`holding b2` for item 2, a block; `k` for a key).
 static func ascii(recorder: RunRecorder) -> String:
 	var world := recorder.sim.world
 	var player := recorder.state.player
@@ -236,11 +237,18 @@ static func ascii(recorder: RunRecorder) -> String:
 	var first_row := clampi(top - (VIEW_ROWS >> 1), 0, maxi(0, world.height - VIEW_ROWS))
 	var state := recorder.state
 	var footing := "ground" if player.on_ground else "air"
-	var px := [Fixed.to_px(player.x), Fixed.to_px(player.y), player.vx, player.vy, footing]
+	var px := [
+		Fixed.to_px(player.x),
+		Fixed.to_px(player.y),
+		player.vx,
+		player.vy,
+		footing,
+		_holding(state),
+	]
 	var mask := mask_text(recorder.held_mask)
 	var lines: PackedStringArray = [
 		"tick %d  hash %s  mask %s" % [state.tick, state.state_hash(), mask],
-		"player px (%d, %d)  v (%d, %d)  %s" % px,
+		"player px (%d, %d)  v (%d, %d)  %s%s" % px,
 	]
 	var marks := _marks(recorder)
 	for row: int in range(first_row, mini(first_row + VIEW_ROWS, world.height)):
@@ -257,6 +265,15 @@ static func ascii(recorder: RunRecorder) -> String:
 				line += "."
 		lines.append(line)
 	return "\n".join(lines)
+
+
+## `  holding b2` while carrying item 2, a block (`k` for a key); empty with free hands.
+static func _holding(state: SimState) -> String:
+	var index := state.player.carrying
+	if index < 0:
+		return ""
+	var kind := "k" if state.items[index].kind == SimEntity.KEY else "b"
+	return "  holding %s%d" % [kind, index]
 
 
 ## Tiles mapped to their ASCII mark: every tile a door, portal, button or gate covers, then the tile
@@ -279,7 +296,8 @@ static func _marks(recorder: RunRecorder) -> Dictionary:
 	for item: SimItem in state.items:
 		var mark := "K" if item.kind == SimEntity.KEY else "B"
 		var centre := Vector2i(item.x + (item.w >> 1), item.y + (item.h >> 1))
-		marks[_tile_of(centre)] = mark.to_lower() if item.carried else mark
+		if not item.carried:
+			marks[_tile_of(centre)] = mark
 	return marks
 
 

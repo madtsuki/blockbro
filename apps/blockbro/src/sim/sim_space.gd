@@ -1,6 +1,6 @@
 class_name SimSpace
-## Where bodies are this tick, for collision: the player's hitbox, its body while carrying, and the
-## solid rectangles each moving thing collides with besides the tiles.
+## Where bodies are this tick, for collision: the player's hitbox, where a carried item is held,
+## and the solid rectangles each moving thing collides with besides the tiles.
 
 
 ## The player's own hitbox, in sub-pixels.
@@ -13,26 +13,20 @@ static func player_rect(player: SimPlayer, tuning: Tuning) -> Rect2i:
 	)
 
 
-## The player's body for collision: the hitbox, plus a carried block above the head. A carried key
-## stops nothing, so it is not part of the body and fits wherever the player does.
+## The player's body for collision: the hitbox alone. A carried item is held shrunk in the hands
+## and collides with nothing, so the player fits wherever the hitbox does.
 static func body_rect(state: SimState, tuning: Tuning) -> Rect2i:
-	var body := player_rect(state.player, tuning)
-	if state.player.carrying < 0:
-		return body
-	var carried := state.items[state.player.carrying]
-	if not carried.is_solid():
-		return body
-	return body.merge(carried.rect())
+	return player_rect(state.player, tuning)
 
 
-## Puts the carried item above the player's head, centred.
+## Puts the carried item in the player's hands: centred on the hitbox. It is not solid there.
 static func place_carried(state: SimState, tuning: Tuning) -> void:
 	if state.player.carrying < 0:
 		return
 	var item := state.items[state.player.carrying]
 	var body := player_rect(state.player, tuning)
 	item.x = body.position.x + Fixed.div_floor(body.size.x - item.w, 2)
-	item.y = body.position.y - item.h
+	item.y = body.position.y + Fixed.div_floor(body.size.y - item.h, 2)
 	item.vx = 0
 	item.vy = 0
 	item.on_ground = false
