@@ -1,3 +1,6 @@
+// undici's own fetch rather than the global one: Vercel's type check sees the global Response as an
+// empty type, so `ok`, `status` and `text()` did not exist on it there.
+import { fetch } from "undici";
 import { z } from "zod";
 
 /**

@@ -1,5 +1,7 @@
 import { connect } from "@blockbro/db";
 import { attachDatabasePool } from "@vercel/functions";
+// Vercel finds the Fastify app by an import of "fastify" in this file, not in the files it imports.
+import type { FastifyInstance } from "fastify";
 import { createApp } from "./createApp.js";
 import { loadEnv } from "./env.js";
 import { chooseVerifier } from "./runs/godotVerifier.js";
@@ -17,7 +19,7 @@ const { verifier, note } = chooseVerifier({
   timeoutMs: env.RUN_VERIFIER_TIMEOUT_MS,
 });
 
-const app = await createApp({
+const app: FastifyInstance = await createApp({
   db,
   logger: { level: env.LOG_LEVEL },
   runLogMaxBytes: env.RUN_LOG_MAX_BYTES,
