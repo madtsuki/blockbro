@@ -17,13 +17,18 @@ The same flow as the other madtsuki and osbytes repositories (Kensai's is the mo
    website v0.1.1". It bumps each changed app's version, writes its `CHANGELOG.md`, and copies the
    game's version into `project.godot` (`pnpm release:version`), which the title screen, the pause
    menu and every run log show.
-4. Merging **Release** is the release. `version.yml` then runs `pnpm release:tag`
-   ([scripts/release-tag.sh](../scripts/release-tag.sh)), which pushes `game-vX.Y.Z`,
-   `server-vX.Y.Z` and `website-vX.Y.Z` for whichever changed. A `game-v*` tag starts
-   [release.yml](../.github/workflows/release.yml), which publishes the GitHub release with that
-   version's section of `apps/blockbro/CHANGELOG.md` as its notes
-   ([scripts/release-notes.mjs](../scripts/release-notes.mjs)). If that fails, run **release** by
-   hand with the tag.
+4. Merging **Release** is the release. On every push to `main`, `version.yml` runs
+   `pnpm release:tag` ([scripts/release-tag.sh](../scripts/release-tag.sh)), which pushes
+   `game-vX.Y.Z`, `server-vX.Y.Z` and `website-vX.Y.Z` for any app version that has no tag yet. A
+   `game-v*` tag starts [release.yml](../.github/workflows/release.yml), which publishes the GitHub
+   release with that version's section of `apps/blockbro/CHANGELOG.md` as its notes
+   ([scripts/release-notes.mjs](../scripts/release-notes.mjs)) and attaches the Windows, macOS and
+   Linux builds (Godot's own templates, no Steam) with their SHA-256 sums. If that fails, run
+   **release** by hand with the tag: it publishes the release if it is missing and builds and
+   replaces the attached builds either way.
+
+   A changeset that names only an ignored package is never consumed, so it would hold every later
+   release at the Release PR; CI rejects one ([scripts/check-changesets.mjs](../scripts/check-changesets.mjs)).
 5. The same push to `main` deploys:
    - the server with the run verifier, from the `server` job of
      [deploy-website.yml](../.github/workflows/deploy-website.yml) (DEPLOY.md, VERIFY.md);
