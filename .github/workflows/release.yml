@@ -90,7 +90,7 @@ jobs:
           LATEST: ${{ steps.v.outputs.latest }}
         run: |
           prerelease=false
-          case "$TAG" in *-*) prerelease=true ;; esac
+          case "$VERSION" in *-*) prerelease=true ;; esac # 1.2.0-beta.1; the game- prefix is not one
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "$TAG" --notes-file release-notes.md \
             --prerelease="$prerelease" --latest="$LATEST"
