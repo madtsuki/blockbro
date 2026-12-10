@@ -1,4 +1,7 @@
 import { createRemoteJWKSet, errors, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from "jose";
+// undici's own fetch rather than the global one, as in steam.ts: Vercel's type check sees the
+// global Response as an empty type, without `ok`, `status` or `json()`.
+import { fetch, type Response } from "undici";
 import { z } from "zod";
 
 /**
