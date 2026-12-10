@@ -46,14 +46,30 @@ repo creates accounts, projects or databases), and every deploy after that is a 
 | `CORS_ALLOWED_ORIGINS` | Hosts of the web build other than our own, e.g. `https://*.itch.zone`; empty until then |
 | `STEAM_WEB_API_KEY` | Optional, mark **Sensitive**. Turns on `POST /v1/auth/steam` for desktop builds |
 | `STEAM_APP_ID` | Optional; defaults to BlockBro's |
-| `MADTSUKI_SIGN_IN`, `MADTSUKI_ISSUER`, `MADTSUKI_JWKS_URL`, `MADTSUKI_AUDIENCE` | Optional; none is secret. Sign-in with madtsuki.com (`POST /v1/auth/madtsuki`, `POST /v1/players/me/madtsuki`) is on by default with the production values `https://madtsuki.com/api/auth`, its `/jwks`, and `https://blockbro.madtsuki.com`. Set them only to test against another madtsuki.com; `MADTSUKI_SIGN_IN=off` removes the routes |
-| `MADTSUKI_CLIENT_IDS` | Optional; the madtsuki OAuth client ids BlockBro accepts (comma separated). Empty accepts any client madtsuki issued a BlockBro token to |
+| `MADTSUKI_CLIENT_ID` | Optional. BlockBro's OAuth client id on madtsuki.com (below). With the secret it turns on sign-in with madtsuki (`POST /v1/auth/madtsuki/device` and `…/device/poll`); without both the routes do not exist |
+| `MADTSUKI_CLIENT_SECRET` | Optional, mark **Sensitive**. The client's secret, printed once when it is registered. Set both or neither |
+| `MADTSUKI_ISSUER`, `MADTSUKI_JWKS_URL`, `MADTSUKI_AUDIENCE` | Optional; none is secret. Default to production: `https://madtsuki.com/api/auth`, its `/jwks`, and `https://blockbro.madtsuki.com`. Set them only to test against another madtsuki.com |
 | `RUN_LOG_MAX_BYTES` | Optional; default 1 MiB, at most 2 MiB so an upload fits Vercel's 4.5 MB request limit |
 | `LOG_LEVEL` | Optional; `info` by default |
 
 Set `ENABLE_EXPERIMENTAL_COREPACK` for Preview too. Never give Preview the production database
 URLs: every build applies migrations, and a pull request's migration must not reach production
 before it merges.
+
+**madtsuki sign-in.** The server is BlockBro's confidential OAuth client on madtsuki.com. Register
+it once, in the madtsuki-website repository with its production `DATABASE_URL` and `BETTER_AUTH_*`
+in `.env.local` ("Registering clients" in its `docs/sign-in-with-madtsuki.md`); the owner is an
+existing madtsuki account:
+
+```bash
+pnpm oauth:client --owner <owner email> --name "Blockbro" --first-party --secret --device \
+  --resource https://blockbro.madtsuki.com
+```
+
+Put the printed `client_id` and `client_secret` in `MADTSUKI_CLIENT_ID` and
+`MADTSUKI_CLIENT_SECRET` (Production only; Preview would need a client on a preview madtsuki.com,
+whose issuer differs) and redeploy. `GET /health` then answers `signIn.madtsuki: true`, and the
+game shows its madtsuki buttons.
 
 ### 3. A database branch per pull request
 

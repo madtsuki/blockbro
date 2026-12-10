@@ -95,7 +95,8 @@ Skipped for Gate 2, with reasons:
 
 - **Accounts beyond guests** (linking a guest to Steam): guests with recovery codes are enough to
   play and to be on the boards (D6). Sign-in with madtsuki.com exists but stays off until
-  madtsuki.com registers BlockBro's OAuth client and the server has the `MADTSUKI_*` settings.
+  BlockBro's server is registered as a client on madtsuki.com and has `MADTSUKI_CLIENT_ID` and
+  `MADTSUKI_CLIENT_SECRET` ([DEPLOY.md](DEPLOY.md)).
 - **Verified times**: until the production server runs the verifier ([VERIFY.md](VERIFY.md)),
   leaderboards show times marked unverified.
 - **Analytics**: none, by design (privacy page). Playtests are watched by hand instead.
