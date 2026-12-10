@@ -85,3 +85,23 @@ export const DOOR_CLOSED = [
   "kWkwwwwwwkWk",
   "kkkkkkkkkkkk",
 ] as const;
+
+/** A cream cloud, drawn without an outline so it sits back in the sky. */
+export const CLOUD = [
+  "........cccc..........",
+  "......cccccccc........",
+  "....cccccccccccc.ccc..",
+  "...cccccccccccccccccc.",
+  ".cccccccccccccccccccc.",
+  "cccccccccccccccccccccc",
+  ".cccccccccccccccccccc.",
+] as const;
+
+/** A gold glint, for things worth having. */
+export const SPARKLE = [
+  "..g..",
+  "..g..",
+  "ggcgg",
+  "..g..",
+  "..g..",
+] as const;

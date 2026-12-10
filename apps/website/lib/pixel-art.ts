@@ -2,19 +2,43 @@
  * Pixel drawings made in code: each string is a row and each character a pixel, `.` for none.
  * They stand in for our sprites until the art's licence is decided (docs/MIGRATION.md D3).
  */
-export const PIXEL_COLORS = {
-  k: "var(--bb-palette-ink)",
-  r: "var(--bb-palette-cap-red)",
-  R: "var(--bb-palette-cap-shadow)",
-  s: "var(--bb-palette-sand)",
-  c: "var(--bb-palette-cream)",
-  w: "var(--bb-palette-wood)",
-  W: "var(--bb-palette-wood-dark)",
-  g: "var(--bb-palette-gold)",
-  b: "var(--bb-palette-cobalt)",
-} as const;
+import { PALETTE } from "@blockbro/brand";
 
-export type PixelColor = keyof typeof PIXEL_COLORS;
+/** Each pixel character's colour in packages/brand's palette. */
+export const PIXEL_PALETTE = {
+  k: "ink",
+  r: "capRed",
+  R: "capShadow",
+  s: "sand",
+  c: "cream",
+  w: "wood",
+  W: "woodDark",
+  g: "gold",
+  b: "cobalt",
+} as const satisfies Record<string, keyof typeof PALETTE>;
+
+export type PixelColor = keyof typeof PIXEL_PALETTE;
+
+function mapColors(color: (name: keyof typeof PALETTE) => string): Readonly<Record<PixelColor, string>> {
+  const named = PIXEL_PALETTE;
+  return {
+    k: color(named.k),
+    r: color(named.r),
+    R: color(named.R),
+    s: color(named.s),
+    c: color(named.c),
+    w: color(named.w),
+    W: color(named.W),
+    g: color(named.g),
+    b: color(named.b),
+  };
+}
+
+/** The colours as the website's CSS variables (packages/brand tokens.css), for pages. */
+export const PIXEL_COLORS = mapColors((name) => `var(--bb-palette-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)})`);
+
+/** The colours as hex values, for pictures drawn without the stylesheet (the share cards). */
+export const PIXEL_HEX = mapColors((name) => PALETTE[name]);
 
 /** A row's run of same-coloured pixels, drawn as one rectangle. */
 export interface PixelRun {
@@ -71,4 +95,18 @@ export function breatheIn(rows: readonly string[], fixedRows: number): string[] 
   const moving = rows.slice(0, rows.length - fixedRows);
   const fixed = rows.slice(rows.length - fixedRows);
   return [".".repeat(width), ...moving.slice(0, -1), ...fixed];
+}
+
+/** The drawing as a standalone SVG document in hex colours, one SVG unit per pixel. */
+export function pixelSvg(rows: readonly string[]): string {
+  const { width, height } = pixelSize(rows);
+  const rects = pixelRuns(rows)
+    .map((run) => `<rect x="${run.x}" y="${run.y}" width="${run.width}" height="1" fill="${PIXEL_HEX[run.color]}"/>`)
+    .join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">${rects}</svg>`;
+}
+
+/** {@link pixelSvg} as a data URL, for an <img>. */
+export function pixelDataUrl(rows: readonly string[]): string {
+  return `data:image/svg+xml;base64,${btoa(pixelSvg(rows))}`;
 }

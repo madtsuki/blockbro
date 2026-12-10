@@ -158,6 +158,7 @@ One-time setup, by hand:
 | `BLOCKBRO_API_URL` | The server's URL, e.g. `https://<server-project>.vercel.app`. `/api/*` is forwarded there; unset, the game plays offline |
 | `ENABLE_EXPERIMENTAL_COREPACK` | `1`, as for the server |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional: the address the privacy page gives for requests |
+| `NEXT_PUBLIC_SITE_URL` | Optional: the site's own address, e.g. `https://blockbro.example`, for share cards and links in other apps. Unset, Production uses the project's production domain and Preview its branch address (Vercel's system variables) |
 
 3. **A Vercel token:** Account Settings → Tokens, scoped to the team. In GitHub, **Settings →
    Secrets and variables → Actions**: the secret `VERCEL_TOKEN`, and the variables `VERCEL_ORG_ID`
@@ -165,7 +166,9 @@ One-time setup, by hand:
    General). Until all three are set, the workflow says so and stops without failing.
 
 Check a deploy: open `/play`, press the gate, and see the title screen; the browser's network tab
-shows `/api/v1/...` answered by the server once a level is cleared.
+shows `/api/v1/...` answered by the server once a level is cleared. Paste the site's address into
+a link-preview checker (or a chat) to see its share card; `og:image` must start with the site's own
+address.
 
 ## Follow-ups
 

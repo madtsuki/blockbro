@@ -3,11 +3,17 @@ import "./globals.css";
 import { COLORS } from "@blockbro/brand";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { siteUrl } from "@/lib/site";
 
+/** Share cards come from the opengraph-image and twitter-image files next to each page. */
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
+  applicationName: "BlockBro",
   title: { default: "BlockBro", template: "%s · BlockBro" },
   description:
     "A puzzle platformer about blocks. Carry them, throw them, stack them and climb to the key, then pick a door. Plays in your browser.",
+  openGraph: { type: "website", siteName: "BlockBro", locale: "en" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
