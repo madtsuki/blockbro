@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "env": ["BLOCKBRO_API_URL", "NEXT_PUBLIC_*"],
+      "env": ["BLOCKBRO_API_URL", "NEXT_PUBLIC_*", "VERCEL_ENV", "VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_BRANCH_URL", "VERCEL_URL"],
       "outputs": [".next/**", "!.next/cache/**", "public/play/**"],
       "inputs": ["$TURBO_DEFAULT$", ".env*", "!**/*.test.ts", "!e2e/**", "$TURBO_ROOT$/apps/blockbro/export/web/**"]
     }

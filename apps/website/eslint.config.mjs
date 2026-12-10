@@ -33,6 +33,9 @@ export default defineConfig([
       "app/**/error.tsx",
       "app/**/global-error.tsx",
       "app/**/loading.tsx",
+      "app/**/opengraph-image.tsx",
+      "app/**/twitter-image.tsx",
+      "app/**/apple-icon.tsx",
       "*.config.{ts,mjs,js}",
     ],
     rules: {

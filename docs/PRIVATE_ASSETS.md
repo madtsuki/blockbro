@@ -60,7 +60,9 @@ or `apps/website/public/art/` is ever tracked, or either `.gitignore` line goes 
 
 The website shows the game as it looks with these assets: a wide screenshot of a level behind the
 home page's pitch, one for each "How to play" step, the same level behind the play button on
-`/play`, BlockBro's idle animation, and the door on the 404 page. They live in the private
+`/play`, BlockBro's idle animation, and the door on the 404 page. The share cards that link
+previews show (`apps/website/components/ShareCard.tsx`) use the same level screenshot with
+BlockBro's first idle frame in front of it. They live in the private
 repository's `game/website/` (its `manifest.json`, format 1, lists them with where the player is in
 each screenshot), so they come in with `private-assets`; a `.gdignore` keeps Godot from importing
 them.
@@ -80,7 +82,7 @@ closes. Commit them in `blockbro-assets` and pin the new commit as below.
 `apps/website/scripts/copy-art.mjs` runs before `dev` and `build` and copies them into
 `apps/website/public/art/`, which git ignores. The Asset Store scenery is only ever served flattened
 into those screenshots, never as its own files; the character frames and the door are ours.
-Without them the website draws its pixel-art stand-ins, as before.
+Without them the website, share cards included, draws its pixel-art stand-ins, as before.
 
 ## In CI
 
