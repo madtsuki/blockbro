@@ -16,7 +16,10 @@ function updatedAt() {
   return timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
 }
 
-/** A player: a guest account first (docs/MIGRATION.md D6), optionally linked to Steam. */
+/**
+ * A player: a guest account first (docs/MIGRATION.md D6), optionally linked to Steam and to a
+ * madtsuki account.
+ */
 export const players = pgTable("players", {
   id: uuid("id").primaryKey().defaultRandom(),
   /** Public on leaderboards. Generated pseudonym until the player picks one. */
@@ -25,6 +28,8 @@ export const players = pgTable("players", {
   recoveryCodeHash: text("recovery_code_hash").unique(),
   /** Set when the player signed in with Steam (desktop builds). */
   steamId: text("steam_id").unique(),
+  /** The madtsuki.com user id (the `sub` of its access tokens) when signed in with madtsuki. */
+  madtsukiUserId: text("madtsuki_user_id").unique(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ZodError } from "zod";
-import { parseEnv } from "./env.js";
+import { madtsukiOptions, parseEnv } from "./env.js";
 
 // Replaces the Unity-era API's src/db/client.test.ts: that converted a Go-era key=value DSN to a
 // URL; DATABASE_URL is now always a URL, and the old form is refused with a message saying so.
@@ -19,6 +19,7 @@ describe("parseEnv", () => {
       STEAM_APP_ID: 2506350,
       RUN_VERIFIER: "auto",
       RUN_VERIFIER_TIMEOUT_MS: 30_000,
+      MADTSUKI_CLIENT_IDS: [],
     });
     expect(parseEnv({ DATABASE_URL: "postgresql://user:pass@ep-x-pooler.neon.tech/neondb?sslmode=require" }).DATABASE_URL).toMatch(
       /^postgresql:/,
@@ -40,6 +41,23 @@ describe("parseEnv", () => {
     });
     expect(() => parseEnv({ ...URL_ENV, RUN_VERIFIER: "yes" })).toThrow(ZodError);
     expect(() => parseEnv({ ...URL_ENV, RUN_VERIFIER_TIMEOUT_MS: "50" })).toThrow(ZodError);
+  });
+
+  it("reads the madtsuki settings, all three or none", () => {
+    const madtsuki = {
+      MADTSUKI_ISSUER: "https://madtsuki.com/api/auth",
+      MADTSUKI_JWKS_URL: "https://madtsuki.com/api/auth/jwks",
+      MADTSUKI_AUDIENCE: "https://blockbro.madtsuki.com",
+    };
+    expect(madtsukiOptions(parseEnv(URL_ENV))).toBeUndefined();
+    expect(madtsukiOptions(parseEnv({ ...URL_ENV, ...madtsuki, MADTSUKI_CLIENT_IDS: " web, device ,," }))).toEqual({
+      issuer: "https://madtsuki.com/api/auth",
+      jwksUrl: "https://madtsuki.com/api/auth/jwks",
+      audience: "https://blockbro.madtsuki.com",
+      clientIds: ["web", "device"],
+    });
+    expect(() => parseEnv({ ...URL_ENV, MADTSUKI_ISSUER: madtsuki.MADTSUKI_ISSUER })).toThrow(/MADTSUKI_JWKS_URL/);
+    expect(() => parseEnv({ ...URL_ENV, ...madtsuki, MADTSUKI_JWKS_URL: "not a url" })).toThrow(ZodError);
   });
 
   it("reads PORT as a number and treats empty values as unset", () => {

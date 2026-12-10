@@ -3,7 +3,7 @@ import { attachDatabasePool } from "@vercel/functions";
 // Vercel finds the Fastify app by an import of "fastify" in this file, not in the files it imports.
 import type { FastifyInstance } from "fastify";
 import { createApp } from "./createApp.js";
-import { loadEnv } from "./env.js";
+import { loadEnv, madtsukiOptions } from "./env.js";
 import { chooseVerifier } from "./runs/godotVerifier.js";
 
 // The entry point locally (`pnpm dev`, `pnpm start`) and on Vercel, which detects a Fastify app in
@@ -19,12 +19,14 @@ const { verifier, note } = chooseVerifier({
   timeoutMs: env.RUN_VERIFIER_TIMEOUT_MS,
 });
 
+const madtsuki = madtsukiOptions(env);
 const app: FastifyInstance = await createApp({
   db,
   logger: { level: env.LOG_LEVEL },
   runLogMaxBytes: env.RUN_LOG_MAX_BYTES,
   corsAllowedOrigins: env.CORS_ALLOWED_ORIGINS,
   ...(env.STEAM_WEB_API_KEY === undefined ? {} : { steam: { webApiKey: env.STEAM_WEB_API_KEY, appId: env.STEAM_APP_ID } }),
+  ...(madtsuki === undefined ? {} : { madtsuki }),
   ...(verifier === undefined ? {} : { verifier }),
 });
 app.log.info(note);

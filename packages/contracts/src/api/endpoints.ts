@@ -7,7 +7,14 @@ import {
   uploadLevelRunRequestSchema,
   uploadLevelRunResponseSchema,
 } from "./adventures.js";
-import { healthResponseSchema, steamLoginRequestSchema, steamLoginResponseSchema } from "./auth.js";
+import {
+  healthResponseSchema,
+  linkMadtsukiRequestSchema,
+  madtsukiLoginRequestSchema,
+  madtsukiLoginResponseSchema,
+  steamLoginRequestSchema,
+  steamLoginResponseSchema,
+} from "./auth.js";
 import {
   adventureLeaderboardResponseSchema,
   leaderboardQuerySchema,
@@ -158,6 +165,26 @@ export const ENDPOINTS = {
     auth: "none",
     body: steamLoginRequestSchema,
     response: steamLoginResponseSchema,
+    status: 200,
+    rateLimited: true,
+  },
+  /** Only when the server is configured for madtsuki.com (MADTSUKI_*); otherwise 404. */
+  madtsukiLogin: {
+    method: "POST",
+    path: "/v1/auth/madtsuki",
+    auth: "none",
+    body: madtsukiLoginRequestSchema,
+    response: madtsukiLoginResponseSchema,
+    status: 200,
+    rateLimited: true,
+  },
+  /** Only when the server is configured for madtsuki.com (MADTSUKI_*); otherwise 404. */
+  linkMadtsuki: {
+    method: "POST",
+    path: "/v1/players/me/madtsuki",
+    auth: "bearer",
+    body: linkMadtsukiRequestSchema,
+    response: playerResponseSchema,
     status: 200,
     rateLimited: true,
   },

@@ -21,6 +21,7 @@ export function toPlayer(row: PlayerRow, progress: PlayerProgress): Player {
     ...toPublicPlayer(row, progress),
     hasRecoveryCode: row.recoveryCodeHash !== null,
     steamLinked: row.steamId !== null,
+    madtsukiLinked: row.madtsukiUserId !== null,
   };
 }
 

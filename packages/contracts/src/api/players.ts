@@ -45,6 +45,8 @@ export const playerSchema = z.strictObject({
   ...publicPlayerSchema.shape,
   hasRecoveryCode: z.boolean(),
   steamLinked: z.boolean(),
+  /** Signed in with, or linked to, a madtsuki.com account. */
+  madtsukiLinked: z.boolean(),
 });
 
 export type PlayerStats = z.infer<typeof playerStatsSchema>;

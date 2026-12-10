@@ -3,11 +3,13 @@ import type { Database } from "@blockbro/db";
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
 import { registerCors } from "./http/cors.js";
 import { registerErrorHandlers } from "./http/errorHandler.js";
+import { MadtsukiVerifier, type MadtsukiOptions } from "./auth/madtsuki.js";
 import { RATE_LIMITS, RateLimiter, type RateLimitTable } from "./http/rateLimit.js";
 import { adventureRoutes } from "./routes/adventures.js";
 import type { RouteContext } from "./routes/context.js";
 import { healthRoutes } from "./routes/health.js";
 import { leaderboardRoutes } from "./routes/leaderboards.js";
+import { madtsukiRoutes } from "./routes/madtsuki.js";
 import { playerRoutes } from "./routes/players.js";
 import { steamRoutes, type SteamOptions } from "./routes/steam.js";
 import { UNVERIFIED_RUNS, type RunVerifier } from "./runs/verifier.js";
@@ -22,6 +24,8 @@ export interface AppOptions {
   readonly corsAllowedOrigins?: readonly string[];
   /** Turns on POST /v1/auth/steam. */
   readonly steam?: SteamOptions;
+  /** Turns on POST /v1/auth/madtsuki and POST /v1/players/me/madtsuki. */
+  readonly madtsuki?: MadtsukiOptions;
   /** Judges uploaded level runs (docs/VERIFY.md); without one every run is stored unverified. */
   readonly verifier?: RunVerifier;
   readonly rateLimits?: RateLimitTable;
@@ -73,6 +77,9 @@ export async function createApp(options: AppOptions): Promise<FastifyInstance> {
   leaderboardRoutes(app, context);
   if (options.steam !== undefined) {
     steamRoutes(app, context, options.steam);
+  }
+  if (options.madtsuki !== undefined) {
+    madtsukiRoutes(app, context, new MadtsukiVerifier(options.madtsuki));
   }
 
   return app;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { madtsukiLoginRequestSchema } from "./auth.js";
 import { pageQuerySchema } from "./common.js";
 import { ENDPOINTS } from "./endpoints.js";
 import { recoverPlayerRequestSchema } from "./players.js";
@@ -44,6 +45,16 @@ describe("recoverPlayerRequestSchema", () => {
       recoveryCode: "7K3QMX0V9DPA2RTH6WNB",
     });
     expect(recoverPlayerRequestSchema.safeParse({ recoveryCode: "nope" }).success).toBe(false);
+  });
+});
+
+describe("madtsukiLoginRequestSchema", () => {
+  it("takes a JWT access token and nothing else", () => {
+    expect(madtsukiLoginRequestSchema.safeParse({ accessToken: "eyJh.eyJz.c2ln" }).success).toBe(true);
+    for (const accessToken of ["", "opaque-token", "a.b", "a.b.c d", "x".repeat(8193)]) {
+      expect(madtsukiLoginRequestSchema.safeParse({ accessToken }).success, accessToken.slice(0, 20)).toBe(false);
+    }
+    expect(madtsukiLoginRequestSchema.safeParse({ accessToken: "a.b.c", name: "x" }).success).toBe(false);
   });
 });
 

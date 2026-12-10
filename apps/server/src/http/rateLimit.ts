@@ -36,6 +36,8 @@ export const RATE_LIMITS: RateLimitTable = {
   createPlayer: { perIp: perHour(20) },
   recoverPlayer: { perIp: perHour(20) },
   steamLogin: { perIp: perMinute(20) },
+  madtsukiLogin: { perIp: perMinute(20) },
+  linkMadtsuki: { perPlayer: perHour(10), perIp: perHour(30) },
   updateMe: { perPlayer: perHour(20), perIp: perHour(60) },
   newRecoveryCode: { perPlayer: perHour(10), perIp: perHour(30) },
   deleteMe: { perPlayer: perHour(5), perIp: perHour(30) },
