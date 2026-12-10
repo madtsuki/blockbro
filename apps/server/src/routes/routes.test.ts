@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createTestIssuer } from "../test/madtsuki.js";
 import { createTestApp } from "../test/testApp.js";
 
-const OPTIONAL = new Set(["steamLogin", "madtsukiLogin", "linkMadtsuki"]);
+const OPTIONAL = new Set(["steamLogin", "startMadtsukiDevice", "pollMadtsukiDevice"]);
 
 describe("the route table", () => {
   it("serves every endpoint in the contracts, Steam and madtsuki only when configured", async () => {

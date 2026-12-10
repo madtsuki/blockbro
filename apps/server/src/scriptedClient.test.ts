@@ -29,7 +29,7 @@ describe("a scripted client", () => {
     const testApp = await createTestApp();
     try {
       const client = new ApiClient(testApp.app);
-      expect(await client.call("health", healthResponseSchema)).toEqual({ status: "ok" });
+      expect(await client.call("health", healthResponseSchema)).toEqual({ status: "ok", signIn: { steam: false, madtsuki: false } });
 
       const signUp = await client.call("createPlayer", createPlayerResponseSchema);
       client.signIn(signUp.token);

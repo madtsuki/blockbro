@@ -1,19 +1,21 @@
-import { madtsukiLoginResponseSchema, playerResponseSchema } from "@blockbro/contracts";
-import { players } from "@blockbro/db";
+import { madtsukiDeviceResponseSchema, madtsukiPollResponseSchema, type MadtsukiPollResponse } from "@blockbro/contracts";
+import { madtsukiDeviceRequests, players } from "@blockbro/db";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { hashSecret } from "../auth/tokens.js";
 import { createGuest, expectError, testAddress } from "../test/api.js";
-import { createTestIssuer, type TestIssuer } from "../test/madtsuki.js";
+import { startFakeMadtsuki, TEST_CLIENT_ID, TEST_CLIENT_SECRET, type FakeMadtsuki } from "../test/madtsuki.js";
 import { createTestApp, type TestApp } from "../test/testApp.js";
 
 describe("sign-in with madtsuki", () => {
-  it("does not exist unless the server is configured for madtsuki", async () => {
+  it("does not exist unless the server has a madtsuki client", async () => {
     const testApp = await createTestApp();
     try {
-      const login = await testApp.app.inject({ method: "POST", url: "/v1/auth/madtsuki", payload: { accessToken: "a.b.c" } });
-      expectError(login, 404, "not_found");
-      const link = await testApp.app.inject({ method: "POST", url: "/v1/players/me/madtsuki", payload: { accessToken: "a.b.c" } });
-      expectError(link, 404, "not_found");
+      expectError(await testApp.app.inject({ method: "POST", url: "/v1/auth/madtsuki/device" }), 404, "not_found");
+      const poll = await testApp.app.inject({ method: "POST", url: "/v1/auth/madtsuki/device/poll", payload: { requestId: "a".repeat(43) } });
+      expectError(poll, 404, "not_found");
+      const health = await testApp.app.inject({ method: "GET", url: "/health" });
+      expect(health.json()).toMatchObject({ signIn: { madtsuki: false } });
     } finally {
       await testApp.close();
     }
@@ -21,87 +23,224 @@ describe("sign-in with madtsuki", () => {
 
   describe("when configured", () => {
     let testApp: TestApp;
-    let issuer: TestIssuer;
+    let madtsuki: FakeMadtsuki;
 
     beforeAll(async () => {
-      issuer = await createTestIssuer();
-      testApp = await createTestApp({ madtsuki: issuer.options });
+      madtsuki = await startFakeMadtsuki();
+      testApp = await createTestApp({ madtsuki: madtsuki.options });
     });
 
     afterAll(async () => {
       await testApp.close();
+      await madtsuki.close();
     });
 
-    async function signIn(accessToken: string) {
-      return testApp.app.inject({ method: "POST", url: "/v1/auth/madtsuki", payload: { accessToken }, remoteAddress: testAddress() });
+    beforeEach(() => {
+      madtsuki.requests.length = 0;
+      madtsuki.device.answer = undefined;
+    });
+
+    /** Starts a device sign-in, linking when `authorization` is given. */
+    async function start(authorization?: string) {
+      const response = await testApp.app.inject({
+        method: "POST",
+        url: "/v1/auth/madtsuki/device",
+        ...(authorization === undefined ? {} : { headers: { authorization } }),
+        remoteAddress: testAddress(),
+      });
+      expect(response.statusCode, response.body).toBe(200);
+      const body = madtsukiDeviceResponseSchema.parse(response.json());
+      const asked = madtsuki.requests.find((request) => request.path === "/api/auth/device/code");
+      return { ...body, deviceCode: `device-${body.userCode.replace("CODE-", "")}`, asked, raw: response.body };
     }
 
-    async function link(authorization: string, accessToken: string) {
+    async function pollResponse(requestId: string, authorization?: string) {
       return testApp.app.inject({
         method: "POST",
-        url: "/v1/players/me/madtsuki",
-        headers: { authorization },
-        payload: { accessToken },
+        url: "/v1/auth/madtsuki/device/poll",
+        payload: { requestId },
+        ...(authorization === undefined ? {} : { headers: { authorization } }),
         remoteAddress: testAddress(),
       });
     }
 
-    it("creates a player named after the madtsuki account the first time, then signs it in", async () => {
-      const first = await signIn(await issuer.accessToken({ sub: "new-user", name: "  José Ñandú! " }));
-      expect(first.statusCode, first.body).toBe(200);
-      const created = madtsukiLoginResponseSchema.parse(first.json());
-      expect(created.player).toMatchObject({ displayName: "Jose Nandu", madtsukiLinked: true, steamLinked: false, hasRecoveryCode: false });
+    async function poll(requestId: string, authorization?: string): Promise<MadtsukiPollResponse> {
+      const response = await pollResponse(requestId, authorization);
+      expect(response.statusCode, response.body).toBe(200);
+      return madtsukiPollResponseSchema.parse(response.json());
+    }
 
-      const again = madtsukiLoginResponseSchema.parse((await signIn(await issuer.accessToken({ sub: "new-user", name: "Renamed" }))).json());
-      expect(again.player.id).toBe(created.player.id);
-      expect(again.player.displayName).toBe("Jose Nandu");
-      expect(again.token).not.toBe(created.token);
-      const me = await testApp.app.inject({ method: "GET", url: "/v1/players/me", headers: { authorization: `Bearer ${again.token}` } });
+    async function storedRequests() {
+      return testApp.db.select().from(madtsukiDeviceRequests);
+    }
+
+    it("advertises madtsuki sign-in in the health check", async () => {
+      const health = await testApp.app.inject({ method: "GET", url: "/health" });
+      expect(health.json()).toEqual({ status: "ok", signIn: { steam: false, madtsuki: true } });
+    });
+
+    it("asks madtsuki.com for a code as BlockBro's client and keeps the device code to itself", async () => {
+      const started = await start();
+      expect(madtsukiDeviceResponseSchema.parse(JSON.parse(started.raw))).toEqual({
+        userCode: started.userCode,
+        verificationUri: "https://madtsuki.test/device",
+        verificationUriComplete: `https://madtsuki.test/device?user_code=${started.userCode}`,
+        interval: 0,
+        expiresIn: 1800,
+        requestId: started.requestId,
+      });
+      expect(started.userCode).toMatch(/^CODE-\d+$/);
+      expect(started.raw).not.toContain(started.deviceCode);
+      expect(started.asked?.form).toEqual({ scope: "openid profile", resource: "https://blockbro.madtsuki.com" });
+      const basic = `Basic ${Buffer.from(`${TEST_CLIENT_ID}:${TEST_CLIENT_SECRET}`).toString("base64")}`;
+      expect(started.asked?.authorization).toBe(basic);
+
+      const [row] = (await storedRequests()).filter((stored) => stored.deviceCode === started.deviceCode);
+      expect(row?.requestHash).toBe(hashSecret(started.requestId));
+      expect(row?.playerId).toBeNull();
+    });
+
+    it("polls until the player approves, then signs in a player named after the account", async () => {
+      const started = await start();
+      expect(await poll(started.requestId)).toEqual({ status: "pending", interval: 0 });
+      const polled = madtsuki.requests.find((request) => request.path === "/api/auth/oauth2/token");
+      expect(polled?.form).toEqual({ grant_type: "urn:ietf:params:oauth:grant-type:device_code", device_code: started.deviceCode });
+      expect(polled?.authorization).toMatch(/^Basic /);
+
+      await madtsuki.approve(started.deviceCode, { sub: "new-user", name: "  José Ñandú! " });
+      const done = await poll(started.requestId);
+      if (done.status !== "signed_in") throw new Error(`expected signed_in, got ${done.status}`);
+      expect(done.player).toMatchObject({ displayName: "Jose Nandu", madtsukiLinked: true, steamLinked: false, hasRecoveryCode: false });
+      const me = await testApp.app.inject({ method: "GET", url: "/v1/players/me", headers: { authorization: `Bearer ${done.token}` } });
       expect(me.statusCode).toBe(200);
+
+      expect((await storedRequests()).some((row) => row.deviceCode === started.deviceCode), "forgotten once used").toBe(false);
+      expectError(await pollResponse(started.requestId), 404, "not_found");
+
+      const again = await start();
+      await madtsuki.approve(again.deviceCode, { sub: "new-user", name: "Renamed" });
+      const second = await poll(again.requestId);
+      if (second.status !== "signed_in") throw new Error(`expected signed_in, got ${second.status}`);
+      expect(second.player.id).toBe(done.player.id);
+      expect(second.player.displayName).toBe("Jose Nandu");
+      expect(second.token).not.toBe(done.token);
     });
 
     it("generates a name when the madtsuki name cannot be used", async () => {
-      const body = madtsukiLoginResponseSchema.parse((await signIn(await issuer.accessToken({ sub: "odd-name", name: "✨" }))).json());
-      expect(body.player.displayName).toMatch(/^[A-Za-z]+\d{3,4}$/);
+      const started = await start();
+      await madtsuki.approve(started.deviceCode, { sub: "odd-name", name: "✨" });
+      const done = await poll(started.requestId);
+      if (done.status !== "signed_in") throw new Error(`expected signed_in, got ${done.status}`);
+      expect(done.player.displayName).toMatch(/^[A-Za-z]+\d{3,4}$/);
     });
 
-    it("answers 401 for a token madtsuki did not issue for BlockBro, and 400 for a malformed one", async () => {
-      expectError(await signIn(await issuer.accessToken({ audience: "https://kensai.madtsuki.com" })), 401, "unauthorized");
-      expectError(await signIn(await issuer.accessToken({ typ: "JWT" })), 401, "unauthorized");
-      expectError(await signIn(await issuer.accessToken({ expiresIn: -120 })), 401, "unauthorized");
-      expectError(await signIn(await (await createTestIssuer()).accessToken()), 401, "unauthorized");
-      expectError(await signIn("not a jwt"), 400, "bad_request");
+    it("passes on slow_down, declines and expiry, and forgets a request that ended", async () => {
+      const slow = await start();
+      madtsuki.tokens.set(slow.deviceCode, [{ status: 400, body: { error: "slow_down" } }]);
+      expect(await poll(slow.requestId)).toEqual({ status: "slow_down", interval: 5 });
+      expect(await poll(slow.requestId), "too soon: madtsuki.com is not asked").toEqual({ status: "slow_down", interval: 10 });
+      expect(madtsuki.requests.filter((request) => request.form.device_code === slow.deviceCode)).toHaveLength(1);
+
+      const declined = await start();
+      madtsuki.tokens.set(declined.deviceCode, [{ status: 400, body: { error: "access_denied" } }]);
+      expect(await poll(declined.requestId)).toEqual({ status: "denied" });
+      expectError(await pollResponse(declined.requestId), 404, "not_found");
+
+      for (const error of ["expired_token", "invalid_grant"]) {
+        const expired = await start();
+        madtsuki.tokens.set(expired.deviceCode, [{ status: 400, body: { error } }]);
+        expect(await poll(expired.requestId), error).toEqual({ status: "expired" });
+        expectError(await pollResponse(expired.requestId), 404, "not_found");
+      }
+    });
+
+    it("answers expired without asking madtsuki.com once the code has run out", async () => {
+      const started = await start();
+      await testApp.db
+        .update(madtsukiDeviceRequests)
+        .set({ expiresAt: new Date(Date.now() - 1000) })
+        .where(eq(madtsukiDeviceRequests.requestHash, hashSecret(started.requestId)));
+      expect(await poll(started.requestId)).toEqual({ status: "expired" });
+      expect(madtsuki.requests.some((request) => request.path === "/api/auth/oauth2/token")).toBe(false);
+    });
+
+    it("answers 502 when madtsuki.com refuses BlockBro's client or is down, and keeps the request", async () => {
+      madtsuki.device.answer = { status: 401, body: { error: "invalid_client" } };
+      expectError(await testApp.app.inject({ method: "POST", url: "/v1/auth/madtsuki/device", remoteAddress: testAddress() }), 502, "internal");
+      madtsuki.device.answer = { status: 200, body: { user_code: "no device code" } };
+      expectError(await testApp.app.inject({ method: "POST", url: "/v1/auth/madtsuki/device", remoteAddress: testAddress() }), 502, "internal");
+      madtsuki.device.answer = undefined;
+
+      const started = await start();
+      madtsuki.tokens.set(started.deviceCode, [{ status: 500, body: { error: "server_error" } }]);
+      expectError(await pollResponse(started.requestId), 502, "internal");
+      expect((await storedRequests()).some((row) => row.deviceCode === started.deviceCode)).toBe(true);
+    });
+
+    it("answers 502 for a token that fails the check, since BlockBro's settings do not match madtsuki's", async () => {
+      const started = await start();
+      await madtsuki.approve(started.deviceCode, { audience: "https://kensai.madtsuki.com" });
+      expectError(await pollResponse(started.requestId), 502, "internal");
+      const other = await start();
+      await madtsuki.approve(other.deviceCode, { azp: "another-client" });
+      expectError(await pollResponse(other.requestId), 502, "internal");
+    });
+
+    it("refuses a malformed or unknown request id", async () => {
+      expectError(await pollResponse("short"), 400, "bad_request");
+      expectError(await pollResponse("b".repeat(43)), 404, "not_found");
     });
 
     it("links a madtsuki account to a guest, who then signs in with it", async () => {
       const guest = await createGuest(testApp.app);
-      const token = await issuer.accessToken({ sub: "linked-user" });
-      const linked = await link(guest.authorization, token);
-      expect(linked.statusCode, linked.body).toBe(200);
-      const body = playerResponseSchema.parse(linked.json());
-      expect(body.player).toMatchObject({ id: guest.id, madtsukiLinked: true, hasRecoveryCode: true });
+      const started = await start(guest.authorization);
+      const [row] = (await storedRequests()).filter((stored) => stored.deviceCode === started.deviceCode);
+      expect(row?.playerId).toBe(guest.id);
 
-      expect((await link(guest.authorization, token)).statusCode, "linking again is fine").toBe(200);
-      const signedIn = madtsukiLoginResponseSchema.parse((await signIn(token)).json());
+      expectError(await pollResponse(started.requestId), 404, "not_found");
+      const stranger = await createGuest(testApp.app);
+      expectError(await pollResponse(started.requestId, stranger.authorization), 404, "not_found");
+
+      expect(await poll(started.requestId, guest.authorization)).toEqual({ status: "pending", interval: 0 });
+      await madtsuki.approve(started.deviceCode, { sub: "linked-user" });
+      const linked = await poll(started.requestId, guest.authorization);
+      if (linked.status !== "linked") throw new Error(`expected linked, got ${linked.status}`);
+      expect(linked.player).toMatchObject({ id: guest.id, madtsukiLinked: true, hasRecoveryCode: true });
+
+      const signIn = await start();
+      await madtsuki.approve(signIn.deviceCode, { sub: "linked-user" });
+      const signedIn = await poll(signIn.requestId);
+      if (signedIn.status !== "signed_in") throw new Error(`expected signed_in, got ${signedIn.status}`);
       expect(signedIn.player.id).toBe(guest.id);
     });
 
     it("answers 409 rather than merging two players", async () => {
+      async function link(authorization: string, sub: string) {
+        const started = await start(authorization);
+        await madtsuki.approve(started.deviceCode, { sub });
+        return pollResponse(started.requestId, authorization);
+      }
       const owner = await createGuest(testApp.app);
-      expect((await link(owner.authorization, await issuer.accessToken({ sub: "taken-user" }))).statusCode).toBe(200);
+      expect((await link(owner.authorization, "taken-user")).statusCode).toBe(200);
 
       const other = await createGuest(testApp.app);
-      expectError(await link(other.authorization, await issuer.accessToken({ sub: "taken-user" })), 409, "conflict");
-      expectError(await link(owner.authorization, await issuer.accessToken({ sub: "second-user" })), 409, "conflict");
+      expectError(await link(other.authorization, "taken-user"), 409, "conflict");
+      expectError(await link(owner.authorization, "second-user"), 409, "conflict");
 
       const rows = await testApp.db.select().from(players).where(eq(players.id, other.id));
       expect(rows[0]?.madtsukiUserId).toBeNull();
     });
 
-    it("needs a signed-in player and a valid token to link", async () => {
+    it("answers 401 for a bad bearer token", async () => {
+      expectError(await testApp.app.inject({ method: "POST", url: "/v1/auth/madtsuki/device", headers: { authorization: "Bearer nope" } }), 401, "unauthorized");
+    });
+
+    it("forgets a linking request when its player is deleted", async () => {
       const guest = await createGuest(testApp.app);
-      expectError(await link("Bearer nope", await issuer.accessToken()), 401, "unauthorized");
-      expectError(await link(guest.authorization, await issuer.accessToken({ audience: "https://other.test" })), 401, "unauthorized");
+      const started = await start(guest.authorization);
+      const deleted = await testApp.app.inject({ method: "DELETE", url: "/v1/players/me", headers: { authorization: guest.authorization } });
+      expect(deleted.statusCode).toBe(204);
+      expect((await storedRequests()).some((row) => row.deviceCode === started.deviceCode)).toBe(false);
     });
   });
 });

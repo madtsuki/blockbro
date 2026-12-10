@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createTestIssuer, type TestIssuer } from "../test/madtsuki.js";
 import { listen } from "../test/listen.js";
-import { MadtsukiTokenError, MadtsukiVerifier } from "./madtsuki.js";
+import { MadtsukiTokenError, MadtsukiUnavailableError, MadtsukiVerifier } from "./madtsuki.js";
 
 describe("MadtsukiVerifier", () => {
   it("reads the user id and name from a valid access token", async () => {
@@ -28,12 +28,6 @@ describe("MadtsukiVerifier", () => {
     }
   });
 
-  it("accepts any client when none are configured", async () => {
-    const issuer = await createTestIssuer();
-    const verifier = new MadtsukiVerifier({ ...issuer.options, clientIds: [] });
-    await expect(verifier.verify(await issuer.accessToken({ azp: "another-game" }))).resolves.toMatchObject({ userId: "user-1" });
-  });
-
   it("fetches the keys from the JWKS URL, and fails otherwise when it cannot be reached", async () => {
     const issuer = await createTestIssuer();
     let fetches = 0;
@@ -53,13 +47,12 @@ describe("MadtsukiVerifier", () => {
     }
     const unreachable = new MadtsukiVerifier(remoteOptions(issuer, "http://127.0.0.1:9/jwks"));
     const failure = await unreachable.verify(await issuer.accessToken()).catch((error: unknown) => error);
-    expect(failure).toBeInstanceOf(Error);
-    expect(failure).not.toBeInstanceOf(MadtsukiTokenError);
+    expect(failure).toBeInstanceOf(MadtsukiUnavailableError);
   });
 });
 
 /** The issuer's options without its local keys, so the verifier fetches them from `jwksUrl`. */
 function remoteOptions(issuer: TestIssuer, jwksUrl: string) {
-  const { issuer: iss, audience, clientIds } = issuer.options;
-  return { issuer: iss, audience, clientIds, jwksUrl };
+  const { issuer: iss, audience, clientId, clientSecret } = issuer.options;
+  return { issuer: iss, audience, clientId, clientSecret, jwksUrl };
 }

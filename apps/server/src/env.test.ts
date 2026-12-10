@@ -19,10 +19,8 @@ describe("parseEnv", () => {
       STEAM_APP_ID: 2506350,
       RUN_VERIFIER: "auto",
       RUN_VERIFIER_TIMEOUT_MS: 30_000,
-      MADTSUKI_SIGN_IN: "on",
       MADTSUKI_ISSUER: "https://madtsuki.com/api/auth",
       MADTSUKI_AUDIENCE: "https://blockbro.madtsuki.com",
-      MADTSUKI_CLIENT_IDS: [],
     });
     expect(parseEnv({ DATABASE_URL: "postgresql://user:pass@ep-x-pooler.neon.tech/neondb?sslmode=require" }).DATABASE_URL).toMatch(
       /^postgresql:/,
@@ -46,24 +44,34 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...URL_ENV, RUN_VERIFIER_TIMEOUT_MS: "50" })).toThrow(ZodError);
   });
 
-  it("defaults the madtsuki settings to production, with overrides and an off switch", () => {
-    expect(madtsukiOptions(parseEnv(URL_ENV))).toEqual({
+  it("turns madtsuki sign-in on with a client id and secret, defaulting to production", () => {
+    const client = { MADTSUKI_CLIENT_ID: "blockbro", MADTSUKI_CLIENT_SECRET: "s3cret" };
+    expect(madtsukiOptions(parseEnv(URL_ENV))).toBeUndefined();
+    expect(madtsukiOptions(parseEnv({ ...URL_ENV, ...client }))).toEqual({
       issuer: "https://madtsuki.com/api/auth",
       jwksUrl: "https://madtsuki.com/api/auth/jwks",
       audience: "https://blockbro.madtsuki.com",
-      clientIds: [],
+      clientId: "blockbro",
+      clientSecret: "s3cret",
     });
-    expect(
-      madtsukiOptions(parseEnv({ ...URL_ENV, MADTSUKI_ISSUER: "http://localhost:3000/api/auth/", MADTSUKI_CLIENT_IDS: " web, device ,," })),
-    ).toEqual({
+    expect(madtsukiOptions(parseEnv({ ...URL_ENV, ...client, MADTSUKI_ISSUER: "http://localhost:3000/api/auth/" }))).toMatchObject({
       issuer: "http://localhost:3000/api/auth",
       jwksUrl: "http://localhost:3000/api/auth/jwks",
-      audience: "https://blockbro.madtsuki.com",
-      clientIds: ["web", "device"],
     });
-    expect(madtsukiOptions(parseEnv({ ...URL_ENV, MADTSUKI_JWKS_URL: "https://keys.example/jwks" }))?.jwksUrl).toBe("https://keys.example/jwks");
-    expect(madtsukiOptions(parseEnv({ ...URL_ENV, MADTSUKI_SIGN_IN: "off" }))).toBeUndefined();
+    expect(madtsukiOptions(parseEnv({ ...URL_ENV, ...client, MADTSUKI_JWKS_URL: "https://keys.example/jwks" }))?.jwksUrl).toBe("https://keys.example/jwks");
     expect(() => parseEnv({ ...URL_ENV, MADTSUKI_JWKS_URL: "not a url" })).toThrow(ZodError);
+  });
+
+  it("refuses half a madtsuki client without echoing the secret", () => {
+    expect(() => parseEnv({ ...URL_ENV, MADTSUKI_CLIENT_ID: "blockbro" })).toThrow(/MADTSUKI_CLIENT_SECRET/);
+    let message = "";
+    try {
+      parseEnv({ ...URL_ENV, MADTSUKI_CLIENT_SECRET: "s3cret" });
+    } catch (error) {
+      message = error instanceof Error ? error.message : "";
+    }
+    expect(message).toMatch(/MADTSUKI_CLIENT_ID and MADTSUKI_CLIENT_SECRET/);
+    expect(message).not.toContain("s3cret");
   });
 
   it("reads PORT as a number and treats empty values as unset", () => {

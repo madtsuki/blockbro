@@ -10,7 +10,7 @@ describe("GET /health", () => {
     try {
       const response = await app.inject({ method: "GET", url: "/health" });
       expect(response.statusCode).toBe(200);
-      expect(healthResponseSchema.parse(response.json())).toEqual({ status: "ok" });
+      expect(healthResponseSchema.parse(response.json())).toEqual({ status: "ok", signIn: { steam: false, madtsuki: false } });
     } finally {
       await close();
     }

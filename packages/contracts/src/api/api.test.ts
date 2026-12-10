@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { madtsukiLoginRequestSchema } from "./auth.js";
+import { madtsukiPollRequestSchema, madtsukiPollResponseSchema } from "./auth.js";
 import { pageQuerySchema } from "./common.js";
 import { ENDPOINTS } from "./endpoints.js";
 import { recoverPlayerRequestSchema } from "./players.js";
@@ -48,13 +48,24 @@ describe("recoverPlayerRequestSchema", () => {
   });
 });
 
-describe("madtsukiLoginRequestSchema", () => {
-  it("takes a JWT access token and nothing else", () => {
-    expect(madtsukiLoginRequestSchema.safeParse({ accessToken: "eyJh.eyJz.c2ln" }).success).toBe(true);
-    for (const accessToken of ["", "opaque-token", "a.b", "a.b.c d", "x".repeat(8193)]) {
-      expect(madtsukiLoginRequestSchema.safeParse({ accessToken }).success, accessToken.slice(0, 20)).toBe(false);
+describe("madtsukiPollRequestSchema", () => {
+  it("takes a request id and nothing else", () => {
+    const requestId = "a".repeat(43);
+    expect(madtsukiPollRequestSchema.safeParse({ requestId }).success).toBe(true);
+    for (const bad of ["", "a".repeat(42), "a".repeat(44), `${"a".repeat(42)}=`]) {
+      expect(madtsukiPollRequestSchema.safeParse({ requestId: bad }).success, bad).toBe(false);
     }
-    expect(madtsukiLoginRequestSchema.safeParse({ accessToken: "a.b.c", name: "x" }).success).toBe(false);
+    expect(madtsukiPollRequestSchema.safeParse({ requestId, deviceCode: "x" }).success).toBe(false);
+  });
+});
+
+describe("madtsukiPollResponseSchema", () => {
+  it("needs the fields of each status and no others", () => {
+    expect(madtsukiPollResponseSchema.safeParse({ status: "pending", interval: 5 }).success).toBe(true);
+    expect(madtsukiPollResponseSchema.safeParse({ status: "denied" }).success).toBe(true);
+    expect(madtsukiPollResponseSchema.safeParse({ status: "pending" }).success).toBe(false);
+    expect(madtsukiPollResponseSchema.safeParse({ status: "signed_in" }).success).toBe(false);
+    expect(madtsukiPollResponseSchema.safeParse({ status: "expired", interval: 5 }).success).toBe(false);
   });
 });
 

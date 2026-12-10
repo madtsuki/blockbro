@@ -9,9 +9,9 @@ import {
 } from "./adventures.js";
 import {
   healthResponseSchema,
-  linkMadtsukiRequestSchema,
-  madtsukiLoginRequestSchema,
-  madtsukiLoginResponseSchema,
+  madtsukiDeviceResponseSchema,
+  madtsukiPollRequestSchema,
+  madtsukiPollResponseSchema,
   steamLoginRequestSchema,
   steamLoginResponseSchema,
 } from "./auth.js";
@@ -168,23 +168,22 @@ export const ENDPOINTS = {
     status: 200,
     rateLimited: true,
   },
-  /** Only when the server is configured for madtsuki.com (MADTSUKI_*); otherwise 404. */
-  madtsukiLogin: {
+  /** Only when the server has MADTSUKI_CLIENT_ID and MADTSUKI_CLIENT_SECRET; otherwise 404. */
+  startMadtsukiDevice: {
     method: "POST",
-    path: "/v1/auth/madtsuki",
-    auth: "none",
-    body: madtsukiLoginRequestSchema,
-    response: madtsukiLoginResponseSchema,
+    path: "/v1/auth/madtsuki/device",
+    auth: "optional",
+    response: madtsukiDeviceResponseSchema,
     status: 200,
     rateLimited: true,
   },
-  /** Only when the server is configured for madtsuki.com (MADTSUKI_*); otherwise 404. */
-  linkMadtsuki: {
+  /** Only when the server has MADTSUKI_CLIENT_ID and MADTSUKI_CLIENT_SECRET; otherwise 404. */
+  pollMadtsukiDevice: {
     method: "POST",
-    path: "/v1/players/me/madtsuki",
-    auth: "bearer",
-    body: linkMadtsukiRequestSchema,
-    response: playerResponseSchema,
+    path: "/v1/auth/madtsuki/device/poll",
+    auth: "optional",
+    body: madtsukiPollRequestSchema,
+    response: madtsukiPollResponseSchema,
     status: 200,
     rateLimited: true,
   },
