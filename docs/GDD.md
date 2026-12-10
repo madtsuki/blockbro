@@ -292,6 +292,11 @@ server refuses a level, the rest of that run cannot follow it, so the run is clo
 goes on. On the web the API is the page's own `/api`; desktop builds set `blockbro/api/base_url`,
 and an empty one plays offline.
 
+The profile can link the player to a madtsuki.com account, or switch the device to the player of
+one, through madtsuki.com's device flow run by the BlockBro server: the game shows a short code
+and a button that opens madtsuki.com, where the player approves it (desktop builds open the page
+themselves). The buttons appear only when the server says it offers madtsuki sign-in.
+
 ## 14. Distribution and money *(open)*
 
 Web first, on the BlockBro website and itch.io; Steam later from the same project. Business model,

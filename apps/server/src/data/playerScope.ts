@@ -9,7 +9,8 @@ import {
   type LevelRunRow,
   type PlayerRow,
 } from "@blockbro/db";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { isUniqueViolation } from "./errors.js";
 import { countRows, toSafeInteger } from "./integers.js";
 
 /** A level run to record; the scope supplies the player. */
@@ -65,6 +66,26 @@ export class PlayerScope {
   /** The old code stops working. */
   async replaceRecoveryCodeHash(recoveryCodeHash: string): Promise<void> {
     await this.db.update(players).set({ recoveryCodeHash, updatedAt: new Date() }).where(eq(players.id, this.playerId));
+  }
+
+  /**
+   * Links a madtsuki.com account to this player. `taken` when it belongs to another player,
+   * `other` when this player is already linked to a different one; accounts are never merged.
+   */
+  async linkMadtsuki(madtsukiUserId: string): Promise<"linked" | "taken" | "other"> {
+    try {
+      const rows = await this.db
+        .update(players)
+        .set({ madtsukiUserId, updatedAt: new Date() })
+        .where(and(eq(players.id, this.playerId), or(isNull(players.madtsukiUserId), eq(players.madtsukiUserId, madtsukiUserId))))
+        .returning({ id: players.id });
+      return rows.length > 0 ? "linked" : "other";
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        return "taken";
+      }
+      throw error;
+    }
   }
 
   async addToken(tokenHash: string): Promise<void> {

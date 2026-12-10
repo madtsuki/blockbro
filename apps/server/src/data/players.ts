@@ -46,6 +46,17 @@ export async function signInSteamPlayer(db: Database, steamId: string, displayNa
   return player;
 }
 
+/** The player linked to a madtsuki.com account, created with `displayName` the first time. */
+export async function signInMadtsukiPlayer(db: Database, madtsukiUserId: string, displayName: string): Promise<PlayerRow> {
+  await db.insert(players).values({ displayName, madtsukiUserId }).onConflictDoNothing({ target: players.madtsukiUserId });
+  const rows = await db.select().from(players).where(eq(players.madtsukiUserId, madtsukiUserId)).limit(1);
+  const player = rows[0];
+  if (player === undefined) {
+    throw new Error("madtsuki player missing after insert");
+  }
+  return player;
+}
+
 /** Public: anyone may look a player up by id. */
 export async function findPlayer(db: Database, playerId: string): Promise<PlayerRow | undefined> {
   const rows = await db.select().from(players).where(eq(players.id, playerId)).limit(1);

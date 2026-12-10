@@ -36,6 +36,10 @@ export const RATE_LIMITS: RateLimitTable = {
   createPlayer: { perIp: perHour(20) },
   recoverPlayer: { perIp: perHour(20) },
   steamLogin: { perIp: perMinute(20) },
+  // Each start asks madtsuki.com for a code; a player needs one per sign-in.
+  startMadtsukiDevice: { perPlayer: perHour(20), perIp: perMinute(10) },
+  // The game polls every 5 s or more while the player approves; room for a few at one address.
+  pollMadtsukiDevice: { perPlayer: perMinute(30), perIp: perMinute(90) },
   updateMe: { perPlayer: perHour(20), perIp: perHour(60) },
   newRecoveryCode: { perPlayer: perHour(10), perIp: perHour(30) },
   deleteMe: { perPlayer: perHour(5), perIp: perHour(30) },

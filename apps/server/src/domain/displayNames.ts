@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { displayNameSchema } from "@blockbro/contracts";
+import { DISPLAY_NAME_MAX, displayNameSchema } from "@blockbro/contracts";
 
 /**
  * Generated pseudonyms for new players, ported from the Unity-era API's `randomName()`
@@ -33,6 +33,28 @@ export function generateDisplayName(): string {
       return name;
     }
   }
+}
+
+/**
+ * A display name from a name another site holds, such as madtsuki.com's `name` claim: the
+ * characters our names allow (accents dropped), cut to length, or a generated pseudonym when what
+ * is left is too short, reserved or blocked.
+ */
+export function displayNameFrom(raw: string | undefined): string {
+  if (raw !== undefined) {
+    const cleaned = raw
+      .normalize("NFKD")
+      .replace(/\s+/g, " ")
+      .replace(/[^A-Za-z0-9 _-]/g, "")
+      .replace(/ +/g, " ")
+      .slice(0, DISPLAY_NAME_MAX)
+      .replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
+    const parsed = displayNameSchema.safeParse(cleaned);
+    if (parsed.success) {
+      return parsed.data;
+    }
+  }
+  return generateDisplayName();
 }
 
 function drawName(): string {

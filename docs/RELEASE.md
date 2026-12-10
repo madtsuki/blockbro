@@ -93,8 +93,10 @@ request; the rest are checked by hand on the deployed site before Gate 2 is tick
 
 Skipped for Gate 2, with reasons:
 
-- **Accounts beyond guests** (Better Auth, linking to Steam): guests with recovery codes are
-  enough to play and to be on the boards (D6).
+- **Accounts beyond guests** (linking a guest to Steam): guests with recovery codes are enough to
+  play and to be on the boards (D6). Sign-in with madtsuki.com exists but stays off until
+  BlockBro's server is registered as a client on madtsuki.com and has `MADTSUKI_CLIENT_ID` and
+  `MADTSUKI_CLIENT_SECRET` ([DEPLOY.md](DEPLOY.md)).
 - **Verified times**: until the production server runs the verifier ([VERIFY.md](VERIFY.md)),
   leaderboards show times marked unverified.
 - **Analytics**: none, by design (privacy page). Playtests are watched by hand instead.

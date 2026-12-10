@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { madtsukiPollRequestSchema, madtsukiPollResponseSchema } from "./auth.js";
 import { pageQuerySchema } from "./common.js";
 import { ENDPOINTS } from "./endpoints.js";
 import { recoverPlayerRequestSchema } from "./players.js";
@@ -44,6 +45,27 @@ describe("recoverPlayerRequestSchema", () => {
       recoveryCode: "7K3QMX0V9DPA2RTH6WNB",
     });
     expect(recoverPlayerRequestSchema.safeParse({ recoveryCode: "nope" }).success).toBe(false);
+  });
+});
+
+describe("madtsukiPollRequestSchema", () => {
+  it("takes a request id and nothing else", () => {
+    const requestId = "a".repeat(43);
+    expect(madtsukiPollRequestSchema.safeParse({ requestId }).success).toBe(true);
+    for (const bad of ["", "a".repeat(42), "a".repeat(44), `${"a".repeat(42)}=`]) {
+      expect(madtsukiPollRequestSchema.safeParse({ requestId: bad }).success, bad).toBe(false);
+    }
+    expect(madtsukiPollRequestSchema.safeParse({ requestId, deviceCode: "x" }).success).toBe(false);
+  });
+});
+
+describe("madtsukiPollResponseSchema", () => {
+  it("needs the fields of each status and no others", () => {
+    expect(madtsukiPollResponseSchema.safeParse({ status: "pending", interval: 5 }).success).toBe(true);
+    expect(madtsukiPollResponseSchema.safeParse({ status: "denied" }).success).toBe(true);
+    expect(madtsukiPollResponseSchema.safeParse({ status: "pending" }).success).toBe(false);
+    expect(madtsukiPollResponseSchema.safeParse({ status: "signed_in" }).success).toBe(false);
+    expect(madtsukiPollResponseSchema.safeParse({ status: "expired", interval: 5 }).success).toBe(false);
   });
 });
 

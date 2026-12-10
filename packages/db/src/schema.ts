@@ -16,7 +16,10 @@ function updatedAt() {
   return timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
 }
 
-/** A player: a guest account first (docs/MIGRATION.md D6), optionally linked to Steam. */
+/**
+ * A player: a guest account first (docs/MIGRATION.md D6), optionally linked to Steam and to a
+ * madtsuki account.
+ */
 export const players = pgTable("players", {
   id: uuid("id").primaryKey().defaultRandom(),
   /** Public on leaderboards. Generated pseudonym until the player picks one. */
@@ -25,6 +28,8 @@ export const players = pgTable("players", {
   recoveryCodeHash: text("recovery_code_hash").unique(),
   /** Set when the player signed in with Steam (desktop builds). */
   steamId: text("steam_id").unique(),
+  /** The madtsuki.com user id (the `sub` of its access tokens) when signed in with madtsuki. */
+  madtsukiUserId: text("madtsuki_user_id").unique(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -124,6 +129,32 @@ export const levelRuns = pgTable(
   ],
 );
 
+/**
+ * A madtsuki.com device sign-in waiting for the player to approve it (OAuth device flow, RFC 8628).
+ * The server is madtsuki's OAuth client, so the device code stays here: the game only holds the
+ * request id, of which only a SHA-256 is stored. A row is deleted once the sign-in ends.
+ */
+export const madtsukiDeviceRequests = pgTable(
+  "madtsuki_device_requests",
+  {
+    /** SHA-256 of the request id the game polls with. */
+    requestHash: text("request_hash").primaryKey(),
+    /** madtsuki.com's device code, sent only to madtsuki.com's token endpoint. */
+    deviceCode: text("device_code").notNull(),
+    /** Set when the sign-in links the account to this player rather than signing in. */
+    playerId: uuid("player_id").references(() => players.id, { onDelete: "cascade" }),
+    /** The shortest wait between polls, in seconds, as madtsuki.com asks. */
+    intervalSeconds: integer("interval_seconds").notNull(),
+    polledAt: timestamp("polled_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("madtsuki_device_requests_expires_at_idx").on(table.expiresAt),
+    check("madtsuki_device_requests_interval_check", sql`${table.intervalSeconds} >= 0`),
+  ],
+);
+
 /** Token buckets for rate limits, keyed by action and player or IP. */
 export const rateLimits = pgTable("rate_limits", {
   key: text("key").primaryKey(),
@@ -134,3 +165,4 @@ export const rateLimits = pgTable("rate_limits", {
 export type PlayerRow = typeof players.$inferSelect;
 export type AdventureRow = typeof adventures.$inferSelect;
 export type LevelRunRow = typeof levelRuns.$inferSelect;
+export type MadtsukiDeviceRequestRow = typeof madtsukiDeviceRequests.$inferSelect;

@@ -8,15 +8,24 @@ extends Node
 ## The API is the `blockbro/api/base_url` project setting. When it is empty, on the web the API is
 ## the page's own `/api` (the website forwards it to the server); elsewhere the game is offline.
 ## Builds for other web hosts, such as itch.io, set it when exporting (docs/RELEASE.md).
+##
+## Signing in with madtsuki.com uses its device flow through the BlockBro server, which is
+## madtsuki's OAuth client: the server hands out a short code the player approves on madtsuki.com,
+## and the game polls the server until it answers with a BlockBro token or a linked player. The game
+## holds no madtsuki client details; the server says whether it offers madtsuki (`GET /health`).
 
 signal player_changed
 ## Something was refused or dropped; the game goes on. Also printed.
 signal problem(message: String)
+## A madtsuki sign-in is waiting for the player to approve `code` on madtsuki.com.
+signal madtsuki_code_received(code: DeviceCode)
 
 const ACCOUNT_PATH := "user://account.cfg"
 const ACCOUNT := "account"
 const URL_SETTING := "blockbro/api/base_url"
 const TIMEOUT := 15.0
+## The status of a madtsuki sign-in stopped by `cancel_madtsuki` (nginx's "client closed request").
+const CANCELLED := 499
 const METHODS := {
 	"GET": HTTPClient.METHOD_GET,
 	"POST": HTTPClient.METHOD_POST,
@@ -35,12 +44,21 @@ var recovery_code := ""
 var queue := RunQueue.new()
 ## Sends one request: `(method, url, headers, body) -> ApiResult`, awaited. Tests replace it.
 var transport: Callable
+## The server offers sign-in with madtsuki.com; set by `check_sign_ins`.
+var madtsuki_available := false
+## Waits between device flow polls: `(seconds) -> void`, awaited. Tests replace it.
+var poll_wait: Callable
+## Opens a web page outside the game: `(url) -> Error`. Tests replace it.
+var open_url: Callable
 
 var _flushing := false
+var _madtsuki_attempt := 0
 
 
 func _init() -> void:
 	transport = _send_http
+	poll_wait = _wait_seconds
+	open_url = Callable(OS, "shell_open")
 
 
 func _ready() -> void:
@@ -55,6 +73,12 @@ static func default_base_url() -> String:
 	if setting.is_empty() and OS.has_feature("web"):
 		return "%s/api" % JavaScriptBridge.eval("window.location.origin", true)
 	return setting.trim_suffix("/")
+
+
+## A result made here, shaped like the server's errors so `message()` reads it.
+static func failure(status: int, message: String) -> ApiResult:
+	var error := { "code": "madtsuki", "message": message }
+	return ApiResult.make(status, { "error": error })
 
 
 func is_online() -> bool:
@@ -113,6 +137,55 @@ func sign_in_with_steam() -> bool:
 	_take_player(result.body)
 	save_account()
 	return has_account()
+
+
+## Asks the server which sign-ins it offers (`GET /health`), for `has_madtsuki`.
+func check_sign_ins() -> void:
+	var result := await request("GET", "/health", null, false)
+	if not result.is_ok():
+		return
+	var sign_in: Variant = result.body.get("signIn")
+	madtsuki_available = typeof(sign_in) == TYPE_DICTIONARY and sign_in.get("madtsuki") == true
+
+
+## True when the server offers sign-in with madtsuki.com (after `check_sign_ins`).
+func has_madtsuki() -> bool:
+	return is_online() and madtsuki_available
+
+
+## True when the signed-in player is linked to a madtsuki account.
+func is_madtsuki_linked() -> bool:
+	return player.get("madtsukiLinked", false) == true
+
+
+## Signs in as the player of a madtsuki.com account, made the first time, through the device flow:
+## `madtsuki_code_received` gives the code to show; the result comes once the player approves it
+## on madtsuki.com, declines, the code expires, or `cancel_madtsuki` is called. On success this
+## device's account becomes that player (a guest's recovery code still brings the guest back).
+func sign_in_with_madtsuki() -> ApiResult:
+	var result := await _madtsuki_device(false)
+	if result.is_ok():
+		token = str(result.body.get("token", ""))
+		recovery_code = ""
+		_take_player(result.body)
+		save_account()
+	return result
+
+
+## Links a madtsuki.com account to the signed-in player through the device flow, so the same
+## player can sign in with madtsuki anywhere. 409 when that account already has a player.
+func link_madtsuki() -> ApiResult:
+	if not await ensure_account():
+		return ApiResult.make(ApiResult.OFFLINE)
+	var result := await _madtsuki_device(true)
+	if result.is_ok():
+		_take_player(result.body)
+	return result
+
+
+## Stops a madtsuki sign-in that is waiting for the player; it ends with a "Cancelled." result.
+func cancel_madtsuki() -> void:
+	_madtsuki_attempt += 1
 
 
 func refresh_player() -> ApiResult:
@@ -269,6 +342,63 @@ func _start_adventure() -> ApiResult:
 			await request("DELETE", "/v1/adventures/%s" % id)
 	var again := await request("POST", "/v1/adventures")
 	return again
+
+
+## The device flow through the server (RFC 8628): `POST /v1/auth/madtsuki/device` gives a code to
+## show, then `…/device/poll` until the player decides. `linking` signs both requests, so the
+## account is linked to this player; otherwise it signs in. The result is the poll's answer
+## (`signed_in` or `linked`) when it is ok.
+func _madtsuki_device(linking: bool) -> ApiResult:
+	if not has_madtsuki():
+		return ApiClient.failure(404, "madtsuki sign-in is not available.")
+	_madtsuki_attempt += 1
+	var attempt := _madtsuki_attempt
+	var started := await request("POST", "/v1/auth/madtsuki/device", null, linking)
+	if attempt != _madtsuki_attempt:
+		return ApiClient.failure(CANCELLED, "Cancelled.")
+	if not started.is_ok():
+		return started
+	var code := DeviceCode.from_body(started.body)
+	if code == null:
+		return ApiClient.failure(502, "The server sent an unexpected answer.")
+	madtsuki_code_received.emit(code)
+	if not OS.has_feature("web"):
+		# On the web a page may only be opened from a click, so the screen offers a button.
+		open_url.call(code.link())
+	var body := { "requestId": code.request_id }
+	var waited := 0
+	var interval := code.interval
+	while waited < code.expires_in:
+		await poll_wait.call(float(interval))
+		waited += interval
+		if attempt != _madtsuki_attempt:
+			return ApiClient.failure(CANCELLED, "Cancelled.")
+		var answer := await request("POST", "/v1/auth/madtsuki/device/poll", body, linking)
+		if attempt != _madtsuki_attempt:
+			return ApiClient.failure(CANCELLED, "Cancelled.")
+		if not answer.is_ok():
+			if answer.should_retry():
+				continue
+			return answer
+		match str(answer.body.get("status", "")):
+			"pending":
+				pass
+			"slow_down":
+				var asked := DeviceCode.seconds(answer.body.get("interval"), 0)
+				interval = maxi(asked, interval + DeviceCode.MIN_INTERVAL)
+			"denied":
+				return ApiClient.failure(401, "The sign-in was declined on madtsuki.com.")
+			"expired":
+				return ApiClient.failure(401, "The code expired. Try signing in again.")
+			"signed_in", "linked":
+				return answer
+			_:
+				return ApiClient.failure(502, "The server sent an unexpected answer.")
+	return ApiClient.failure(401, "The code expired. Try signing in again.")
+
+
+func _wait_seconds(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
 
 
 func _warn(message: String) -> void:
