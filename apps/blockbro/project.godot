@@ -25,6 +25,8 @@ Game="*res://src/autoload/game.gd"
 [blockbro]
 
 api/base_url=""
+madtsuki/base_url="https://madtsuki.com"
+madtsuki/client_id=""
 
 [debug]
 

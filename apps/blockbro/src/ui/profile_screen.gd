@@ -1,7 +1,8 @@
 class_name ProfileScreen
 extends Control
 ## The player's online profile: name, player level and XP, stats, and the recovery code that signs
-## the same player in on another device. Offline it says so and shows the XP kept on this device.
+## the same player in on another device, and signing in with or linking a madtsuki.com account.
+## Offline it says so and shows the XP kept on this device.
 
 signal back_pressed
 
@@ -14,8 +15,19 @@ var code_label: Label
 var code_button: Button
 var recover_edit := LineEdit.new()
 var recover_button: Button
+var madtsuki_row := HBoxContainer.new()
+var link_button: Button
+var madtsuki_button: Button
+## Shown while a madtsuki sign-in waits for the player: the code and where to enter it.
+var device_row := HBoxContainer.new()
+var device_label: Label
+var open_button: Button
+var cancel_button: Button
 var status_label: Label
 var back_button: Button
+
+var _device_link := ""
+var _waiting := false
 
 
 func _init() -> void:
@@ -53,6 +65,23 @@ func _init() -> void:
 	recover_button = UiKit.button("Use code", use_code)
 	recovering.add_child(recover_button)
 	column.add_child(recovering)
+	madtsuki_row.add_theme_constant_override("separation", Brand.number("space.4"))
+	link_button = UiKit.button("Link madtsuki account", link_madtsuki)
+	link_button.tooltip_text = "Keep this player and sign in to it with madtsuki anywhere."
+	madtsuki_row.add_child(link_button)
+	madtsuki_button = UiKit.button("Sign in with madtsuki", sign_in_madtsuki)
+	madtsuki_button.tooltip_text = "Play as your madtsuki player on this device."
+	madtsuki_row.add_child(madtsuki_button)
+	column.add_child(madtsuki_row)
+	device_row.add_theme_constant_override("separation", Brand.number("space.4"))
+	device_label = UiKit.label("")
+	device_row.add_child(device_label)
+	open_button = UiKit.button("Open madtsuki.com", open_device_page)
+	device_row.add_child(open_button)
+	cancel_button = UiKit.button("Cancel", Api.cancel_madtsuki)
+	device_row.add_child(cancel_button)
+	device_row.visible = false
+	column.add_child(device_row)
 	status_label = UiKit.label("")
 	status_label.theme_type_variation = &"CaptionLabel"
 	column.add_child(status_label)
@@ -61,6 +90,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	Api.madtsuki_code_received.connect(_show_device_code)
 	back_button.grab_focus()
 	show_player()
 	if not Api.is_online():
@@ -77,6 +107,11 @@ func _ready() -> void:
 	show_player()
 
 
+func _exit_tree() -> void:
+	if _waiting:
+		Api.cancel_madtsuki()
+
+
 ## Shows Api.player, or this device's XP when there is no online player.
 func show_player() -> void:
 	var online := not Api.player.is_empty()
@@ -85,6 +120,7 @@ func show_player() -> void:
 	name_edit.text = str(Api.player.get("displayName", ""))
 	for control: Control in [name_edit, rename_button, code_button, recover_edit, recover_button]:
 		control.visible = Api.is_online()
+	madtsuki_row.visible = Api.has_madtsuki() and not Api.is_madtsuki_linked() and not _waiting
 	level_label.text = "Player level %d · %d XP" % [level, xp]
 	xp_bar.min_value = Xp.level_start(level)
 	xp_bar.max_value = Xp.level_end(level)
@@ -117,6 +153,22 @@ func use_code() -> void:
 	show_player()
 
 
+## Links a madtsuki account to this player (device flow on madtsuki.com).
+func link_madtsuki() -> void:
+	await _run_madtsuki(Api.link_madtsuki, "madtsuki account linked.")
+
+
+## Switches this device to the madtsuki account's player (device flow on madtsuki.com).
+func sign_in_madtsuki() -> void:
+	await _run_madtsuki(Api.sign_in_with_madtsuki, "Signed in with madtsuki.")
+
+
+## Opens the page where the player enters the code. A click, so it works on the web too.
+func open_device_page() -> void:
+	if not _device_link.is_empty():
+		Api.open_url.call(_device_link)
+
+
 ## The stats lines of a player (`stats` in the contracts), or "" when there are none.
 static func stats_text(stats: Variant) -> String:
 	if typeof(stats) != TYPE_DICTIONARY:
@@ -130,6 +182,29 @@ static func stats_text(stats: Variant) -> String:
 	if typeof(best) == TYPE_INT:
 		lines.append("Best adventure: %s" % UiKit.clock(best))
 	return "\n".join(lines)
+
+
+func _run_madtsuki(action: Callable, done: String) -> void:
+	_waiting = true
+	show_player()
+	status_label.text = "Asking madtsuki.com…"
+	var result: ApiResult = await action.call()
+	_waiting = false
+	if not is_inside_tree():
+		return
+	device_row.visible = false
+	_device_link = ""
+	status_label.text = done if result.is_ok() else result.message()
+	show_player()
+
+
+func _show_device_code(code: DeviceCode) -> void:
+	_device_link = code.link()
+	var page := code.verification_uri.trim_prefix("https://").trim_prefix("http://")
+	device_label.text = "Enter %s at %s" % [code.user_code, page]
+	device_row.visible = true
+	status_label.text = "Waiting for you to approve it on madtsuki.com…"
+	open_button.grab_focus()
 
 
 static func _whole(value: Variant) -> int:

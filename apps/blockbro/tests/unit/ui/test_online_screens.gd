@@ -66,6 +66,22 @@ func test_the_profile_offline_shows_this_devices_xp() -> void:
 	Settings.xp = saved_xp
 
 
+func test_the_profile_shows_a_madtsuki_code_to_enter() -> void:
+	var profile := ProfileScreen.new()
+	add_child_autofree(profile)
+	assert_false(profile.madtsuki_row.visible, "madtsuki sign-in needs the server and a client id")
+	assert_false(profile.device_row.visible)
+	var body := {
+		"device_code": "d",
+		"user_code": "WDJB-MJHT",
+		"verification_uri": "https://madtsuki.com/device",
+		"expires_in": 600,
+	}
+	Api.madtsuki_code_received.emit(DeviceCode.from_body(body))
+	assert_true(profile.device_row.visible)
+	assert_eq(profile.device_label.text, "Enter WDJB-MJHT at madtsuki.com/device")
+
+
 func test_profile_stats() -> void:
 	var stats := { "adventuresCompleted": 2, "levelsCleared": 31, "bestAdventureTicks": 3690 }
 	var lines := "Adventures finished: 2\nLevels cleared: 31\nBest adventure: 1:01.50"
