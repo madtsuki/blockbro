@@ -69,13 +69,13 @@ func test_the_profile_offline_shows_this_devices_xp() -> void:
 func test_the_profile_shows_a_madtsuki_code_to_enter() -> void:
 	var profile := ProfileScreen.new()
 	add_child_autofree(profile)
-	assert_false(profile.madtsuki_row.visible, "madtsuki sign-in needs the server and a client id")
+	assert_false(profile.madtsuki_row.visible, "madtsuki sign-in needs the server to offer it")
 	assert_false(profile.device_row.visible)
 	var body := {
-		"device_code": "d",
-		"user_code": "WDJB-MJHT",
-		"verification_uri": "https://madtsuki.com/device",
-		"expires_in": 600,
+		"requestId": "r",
+		"userCode": "WDJB-MJHT",
+		"verificationUri": "https://madtsuki.com/device",
+		"expiresIn": 600,
 	}
 	Api.madtsuki_code_received.emit(DeviceCode.from_body(body))
 	assert_true(profile.device_row.visible)

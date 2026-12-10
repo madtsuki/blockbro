@@ -101,6 +101,7 @@ func _ready() -> void:
 		status_label.text = ApiResult.make(ApiResult.OFFLINE).message()
 		return
 	var result := await Api.refresh_player()
+	await Api.check_sign_ins()
 	if not is_inside_tree():
 		return
 	status_label.text = "" if result.is_ok() else result.message()
@@ -187,7 +188,7 @@ static func stats_text(stats: Variant) -> String:
 func _run_madtsuki(action: Callable, done: String) -> void:
 	_waiting = true
 	show_player()
-	status_label.text = "Asking madtsuki.com…"
+	status_label.text = "Starting madtsuki sign-in…"
 	var result: ApiResult = await action.call()
 	_waiting = false
 	if not is_inside_tree():
