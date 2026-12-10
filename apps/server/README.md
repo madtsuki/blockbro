@@ -23,13 +23,15 @@ to WebAssembly, with every migration applied.
 - **Auth.** `POST /v1/players` makes a guest account and returns a bearer token and a recovery
   code, each shown once; the server keeps only their SHA-256. Send `Authorization: Bearer <token>`.
   The recovery code restores the account on another device. Desktop builds can sign in with Steam.
+  Any build can sign in with madtsuki.com: the game gets an access token from madtsuki.com's
+  device flow and trades it for a token here, or links the madtsuki account to its player.
 - **Numbers.** Times are ticks at 60 per second; ticks, XP and counts are JSON integers. Strings
   such as `"640"` or `"12345,6"` are refused. Timestamps are ISO 8601 in UTC.
 - **Errors.** `{ "error": { "code": "...", "message": "..." } }` with the status as the truth:
   400 `bad_request` (the message names the field), 401 `unauthorized`, 404 `not_found` (also for
   someone else's adventure run), 409 `conflict`, 413 `payload_too_large`, 415 for a content type
   other than JSON, 422 `run_rejected`, 429 `rate_limited` with `Retry-After` in seconds,
-  500 `internal`, 502 when Steam cannot be asked, 503 from `/health` without a database.
+  500 `internal`, 502 when Steam or madtsuki.com cannot be asked, 503 from `/health` without a database.
 
 | Endpoint | Auth | Body | Answer |
 | --- | --- | --- | --- |
@@ -49,6 +51,21 @@ to WebAssembly, with every migration applied.
 | `GET /v1/leaderboards/levels/:levelId?limit=&offset=` | optional | | 200 `{ level, entries, total, me }` |
 | `GET /v1/leaderboards/adventure?limit=&offset=` | optional | | 200 `{ entries, total, me }` |
 | `POST /v1/auth/steam` | | `{ ticket }` | 200 `{ player, token }`; only with `STEAM_WEB_API_KEY` |
+| `POST /v1/auth/madtsuki` | | `{ accessToken }` | 200 `{ player, token }`; only with `MADTSUKI_*` |
+| `POST /v1/players/me/madtsuki` | bearer | `{ accessToken }` | 200 `{ player }`; 409 when the madtsuki account has another player, or this player has another madtsuki account; only with `MADTSUKI_*` |
+
+### Sign-in with madtsuki
+
+madtsuki.com runs Better Auth's OAuth provider. The game asks `https://madtsuki.com/api/auth/device/code`
+for a code with its client id, the scope `openid profile` and the resource
+`https://blockbro.madtsuki.com`, shows the code, and polls `…/oauth2/token` until the player
+approves it at `https://madtsuki.com/device`. The access token it gets is a JWT (`typ: at+jwt`,
+EdDSA); the server checks its signature against `MADTSUKI_JWKS_URL` (fetched once and cached),
+its issuer, that `aud` holds `MADTSUKI_AUDIENCE`, its expiry and, when `MADTSUKI_CLIENT_IDS` is
+set, that `azp` is one of them. `sub` is the madtsuki user id, kept in `players.madtsuki_user_id`.
+A new player takes the token's `name`, reduced to what display names allow (accents dropped, cut
+to 20 characters), or a generated name when that is not a valid one; later sign-ins and links
+leave the name alone. Players are never merged: one madtsuki account has at most one player.
 
 ### Adventure runs and level runs
 
@@ -85,4 +102,4 @@ API and erases the guest it made.
 
 Read and validated once in [src/env.ts](src/env.ts); [.env.example](.env.example) lists every
 variable with a safe placeholder. `DATABASE_URL` is required; `CORS_ALLOWED_ORIGINS`,
-`RUN_LOG_MAX_BYTES`, `STEAM_WEB_API_KEY` and `STEAM_APP_ID` are optional.
+`RUN_LOG_MAX_BYTES`, `STEAM_WEB_API_KEY`, `STEAM_APP_ID` and the `MADTSUKI_*` settings are optional.
