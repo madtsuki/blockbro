@@ -19,6 +19,9 @@ describe("parseEnv", () => {
       STEAM_APP_ID: 2506350,
       RUN_VERIFIER: "auto",
       RUN_VERIFIER_TIMEOUT_MS: 30_000,
+      MADTSUKI_SIGN_IN: "on",
+      MADTSUKI_ISSUER: "https://madtsuki.com/api/auth",
+      MADTSUKI_AUDIENCE: "https://blockbro.madtsuki.com",
       MADTSUKI_CLIENT_IDS: [],
     });
     expect(parseEnv({ DATABASE_URL: "postgresql://user:pass@ep-x-pooler.neon.tech/neondb?sslmode=require" }).DATABASE_URL).toMatch(
@@ -43,21 +46,24 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...URL_ENV, RUN_VERIFIER_TIMEOUT_MS: "50" })).toThrow(ZodError);
   });
 
-  it("reads the madtsuki settings, all three or none", () => {
-    const madtsuki = {
-      MADTSUKI_ISSUER: "https://madtsuki.com/api/auth",
-      MADTSUKI_JWKS_URL: "https://madtsuki.com/api/auth/jwks",
-      MADTSUKI_AUDIENCE: "https://blockbro.madtsuki.com",
-    };
-    expect(madtsukiOptions(parseEnv(URL_ENV))).toBeUndefined();
-    expect(madtsukiOptions(parseEnv({ ...URL_ENV, ...madtsuki, MADTSUKI_CLIENT_IDS: " web, device ,," }))).toEqual({
+  it("defaults the madtsuki settings to production, with overrides and an off switch", () => {
+    expect(madtsukiOptions(parseEnv(URL_ENV))).toEqual({
       issuer: "https://madtsuki.com/api/auth",
       jwksUrl: "https://madtsuki.com/api/auth/jwks",
       audience: "https://blockbro.madtsuki.com",
+      clientIds: [],
+    });
+    expect(
+      madtsukiOptions(parseEnv({ ...URL_ENV, MADTSUKI_ISSUER: "http://localhost:3000/api/auth/", MADTSUKI_CLIENT_IDS: " web, device ,," })),
+    ).toEqual({
+      issuer: "http://localhost:3000/api/auth",
+      jwksUrl: "http://localhost:3000/api/auth/jwks",
+      audience: "https://blockbro.madtsuki.com",
       clientIds: ["web", "device"],
     });
-    expect(() => parseEnv({ ...URL_ENV, MADTSUKI_ISSUER: madtsuki.MADTSUKI_ISSUER })).toThrow(/MADTSUKI_JWKS_URL/);
-    expect(() => parseEnv({ ...URL_ENV, ...madtsuki, MADTSUKI_JWKS_URL: "not a url" })).toThrow(ZodError);
+    expect(madtsukiOptions(parseEnv({ ...URL_ENV, MADTSUKI_JWKS_URL: "https://keys.example/jwks" }))?.jwksUrl).toBe("https://keys.example/jwks");
+    expect(madtsukiOptions(parseEnv({ ...URL_ENV, MADTSUKI_SIGN_IN: "off" }))).toBeUndefined();
+    expect(() => parseEnv({ ...URL_ENV, MADTSUKI_JWKS_URL: "not a url" })).toThrow(ZodError);
   });
 
   it("reads PORT as a number and treats empty values as unset", () => {

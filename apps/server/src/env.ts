@@ -24,8 +24,15 @@ export const MAX_RUN_LOG_MAX_BYTES = 2 * 1024 * 1024;
 
 const httpsUrl = z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, ""));
 
-/** The madtsuki.com settings: all three or none. */
-const MADTSUKI_REQUIRED = ["MADTSUKI_ISSUER", "MADTSUKI_JWKS_URL", "MADTSUKI_AUDIENCE"] as const;
+/**
+ * Production madtsuki.com sign-in settings. None of them is secret: madtsuki publishes its issuer
+ * and keys, and BlockBro's audience is in every token it gets. Override them to test against a
+ * local or preview madtsuki.com.
+ */
+export const MADTSUKI_DEFAULTS = {
+  issuer: "https://madtsuki.com/api/auth",
+  audience: "https://blockbro.madtsuki.com",
+} as const;
 
 const envSchema = z
   .object({
@@ -46,13 +53,15 @@ const envSchema = z
   STEAM_WEB_API_KEY: z.string().min(1).optional(),
   STEAM_APP_ID: wholeNumber(1, 999_999_999).default(STEAM_APP_ID),
   /**
-   * Sign-in with madtsuki.com (POST /v1/auth/madtsuki and POST /v1/players/me/madtsuki), on when
-   * the issuer, JWKS URL and audience are all set.
+   * Sign-in with madtsuki.com (POST /v1/auth/madtsuki and POST /v1/players/me/madtsuki). On by
+   * default with the production settings; `off` removes both routes.
    */
-  MADTSUKI_ISSUER: httpsUrl.optional(),
+  MADTSUKI_SIGN_IN: z.enum(["on", "off"]).default("on"),
+  MADTSUKI_ISSUER: httpsUrl.default(MADTSUKI_DEFAULTS.issuer),
+  /** Defaults to the issuer's `/jwks`. */
   MADTSUKI_JWKS_URL: httpsUrl.optional(),
   /** BlockBro's resource identifier, which madtsuki access tokens must carry in `aud`. */
-  MADTSUKI_AUDIENCE: z.string().min(1).optional(),
+  MADTSUKI_AUDIENCE: z.string().min(1).default(MADTSUKI_DEFAULTS.audience),
   /** The madtsuki OAuth client ids allowed to sign in (`azp`), comma separated; empty allows any. */
   MADTSUKI_CLIENT_IDS: z
     .string()
@@ -72,14 +81,6 @@ const envSchema = z
   RUN_VERIFIER_PATH: z.string().min(1).optional(),
   /** How long one replay may take before the run is left unverified, in milliseconds. */
   RUN_VERIFIER_TIMEOUT_MS: wholeNumber(100, 120_000).default(30_000),
-  })
-  .superRefine((env, context) => {
-    const set = MADTSUKI_REQUIRED.filter((name) => env[name] !== undefined);
-    if (set.length > 0 && set.length < MADTSUKI_REQUIRED.length) {
-      for (const name of MADTSUKI_REQUIRED.filter((required) => env[required] === undefined)) {
-        context.addIssue({ code: "custom", path: [name], message: `Set ${MADTSUKI_REQUIRED.join(", ")} together, or none of them` });
-      }
-    }
   });
 
 export type Env = z.infer<typeof envSchema>;
@@ -90,14 +91,12 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
   return envSchema.parse(present);
 }
 
-/** The madtsuki.com sign-in settings, or undefined when the server has none. */
+/** The madtsuki.com sign-in settings, or undefined when MADTSUKI_SIGN_IN is off. */
 export function madtsukiOptions(env: Env): MadtsukiOptions | undefined {
-  if (env.MADTSUKI_ISSUER === undefined || env.MADTSUKI_JWKS_URL === undefined || env.MADTSUKI_AUDIENCE === undefined) {
-    return undefined;
-  }
+  if (env.MADTSUKI_SIGN_IN === "off") return undefined;
   return {
     issuer: env.MADTSUKI_ISSUER,
-    jwksUrl: env.MADTSUKI_JWKS_URL,
+    jwksUrl: env.MADTSUKI_JWKS_URL ?? `${env.MADTSUKI_ISSUER}/jwks`,
     audience: env.MADTSUKI_AUDIENCE,
     clientIds: env.MADTSUKI_CLIENT_IDS,
   };

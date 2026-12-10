@@ -51,8 +51,8 @@ to WebAssembly, with every migration applied.
 | `GET /v1/leaderboards/levels/:levelId?limit=&offset=` | optional | | 200 `{ level, entries, total, me }` |
 | `GET /v1/leaderboards/adventure?limit=&offset=` | optional | | 200 `{ entries, total, me }` |
 | `POST /v1/auth/steam` | | `{ ticket }` | 200 `{ player, token }`; only with `STEAM_WEB_API_KEY` |
-| `POST /v1/auth/madtsuki` | | `{ accessToken }` | 200 `{ player, token }`; only with `MADTSUKI_*` |
-| `POST /v1/players/me/madtsuki` | bearer | `{ accessToken }` | 200 `{ player }`; 409 when the madtsuki account has another player, or this player has another madtsuki account; only with `MADTSUKI_*` |
+| `POST /v1/auth/madtsuki` | | `{ accessToken }` | 200 `{ player, token }`; removed by `MADTSUKI_SIGN_IN=off` |
+| `POST /v1/players/me/madtsuki` | bearer | `{ accessToken }` | 200 `{ player }`; 409 when the madtsuki account has another player, or this player has another madtsuki account; removed by `MADTSUKI_SIGN_IN=off` |
 
 ### Sign-in with madtsuki
 
@@ -60,7 +60,7 @@ madtsuki.com runs Better Auth's OAuth provider. The game asks `https://madtsuki.
 for a code with its client id, the scope `openid profile` and the resource
 `https://blockbro.madtsuki.com`, shows the code, and polls `…/oauth2/token` until the player
 approves it at `https://madtsuki.com/device`. The access token it gets is a JWT (`typ: at+jwt`,
-EdDSA); the server checks its signature against `MADTSUKI_JWKS_URL` (fetched once and cached),
+EdDSA); the server checks its signature against madtsuki's keys (`MADTSUKI_JWKS_URL`, by default the issuer's `/jwks`; fetched once and cached),
 its issuer, that `aud` holds `MADTSUKI_AUDIENCE`, its expiry and, when `MADTSUKI_CLIENT_IDS` is
 set, that `azp` is one of them. `sub` is the madtsuki user id, kept in `players.madtsuki_user_id`.
 A new player takes the token's `name`, reduced to what display names allow (accents dropped, cut
