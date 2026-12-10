@@ -43,6 +43,18 @@ export interface SiteArt {
   readonly doorPicture: Picture;
 }
 
+/** A picture inlined as a data URL, for drawings made without the web server (share cards). */
+export interface InlinePicture<T extends Picture> {
+  readonly picture: T;
+  readonly dataUrl: string;
+}
+
+/** What a share card draws: the home page's level screenshot behind, BlockBro's idle frame in front. */
+export interface ShareArt {
+  readonly scene: InlinePicture<Shot>;
+  readonly idle: InlinePicture<Strip>;
+}
+
 type Fields = Readonly<Record<string, unknown>>;
 
 function isFields(value: unknown): value is Fields {

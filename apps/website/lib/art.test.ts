@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { focusPosition, parseSiteArt } from "./art";
-import { readSiteArt } from "./read-art";
+import { readShareArt, readSiteArt } from "./read-art";
 
 const SHOT = { src: "hero.jpg", width: 2400, height: 1000, focus: [0.6, 0.744] };
 
@@ -58,6 +58,29 @@ describe("readSiteArt", () => {
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, "manifest.json"), JSON.stringify(manifest()));
     expect(readSiteArt(folder)?.climb.src).toBe("/art/climb.jpg");
+  });
+});
+
+describe("readShareArt", () => {
+  let folder = "";
+
+  afterEach(() => {
+    rmSync(folder, { recursive: true, force: true });
+  });
+
+  it("inlines the level screenshot and the idle frames, and is null without them", async () => {
+    folder = mkdtempSync(join(tmpdir(), "share-art-"));
+    expect(await readShareArt(folder)).toBeNull();
+    writeFileSync(join(folder, "manifest.json"), JSON.stringify(manifest()));
+    // The manifest without its files: the cards fall back to the stand-ins.
+    expect(await readShareArt(folder)).toBeNull();
+    writeFileSync(join(folder, "hero.jpg"), "jpg");
+    writeFileSync(join(folder, "idle.png"), "png");
+    const art = await readShareArt(folder);
+    expect(art?.scene.dataUrl).toBe(`data:image/jpeg;base64,${btoa("jpg")}`);
+    expect(art?.scene.picture.focusX).toBe(0.6);
+    expect(art?.idle.dataUrl).toBe(`data:image/png;base64,${btoa("png")}`);
+    expect(art?.idle.picture.frames).toBe(8);
   });
 });
 

@@ -2,12 +2,14 @@ import { BORDERS, COLORS, FONT, PALETTE, RADII, SHADOWS } from "@blockbro/brand"
 import type { CSSProperties, ReactNode } from "react";
 import { BLOCKBRO_IDLE, CLOUD, CRATE, DOOR_CLOSED, KEY, SPARKLE } from "@/lib/drawings";
 import { pixelDataUrl, pixelSize } from "@/lib/pixel-art";
+import type { ShareArt } from "@/lib/art";
 
 /**
  * The picture other apps show when a page of the site is shared (Open Graph and X cards). It is
  * drawn by next/og, which knows only inline styles and flexbox, so this file styles with the
- * brand's tokens directly instead of Tailwind. Everything in it is ours: the code-drawn stand-ins,
- * never the private screenshots.
+ * brand's tokens directly instead of Tailwind. With the private assets it shows the game's own art,
+ * as the home page does: a level screenshot (the Asset Store scenery only ever flattened into it)
+ * and BlockBro's idle frame. Without them (forks, CI) it draws the code-drawn stand-ins.
  */
 
 /** The size every share card is drawn at: the 1.91:1 that Open Graph and X expect. */
@@ -185,7 +187,7 @@ export function ShareWordmark({ size }: { readonly size: number }) {
 }
 
 /** A chunky button-shaped label, like the site's "Play now". */
-function ActionPill({ children }: { readonly children: ReactNode }) {
+function ActionPill({ children, size }: { readonly children: ReactNode; readonly size: number }) {
   return (
     <div
       style={{
@@ -199,11 +201,11 @@ function ActionPill({ children }: { readonly children: ReactNode }) {
         background: COLORS.primary,
         color: COLORS.primaryForeground,
         boxShadow: `0 ${DROP}px 0 ${PALETTE.ink}`,
-        fontSize: 36,
+        fontSize: size,
         fontWeight: FONT.weights.bold,
       }}
     >
-      <svg width="30" height="34" viewBox="0 0 30 34">
+      <svg width={(size * 30) / 36} height={(size * 34) / 36} viewBox="0 0 30 34">
         <path d="M4 3.5v27a2 2 0 0 0 3 1.7l21-13.5a2 2 0 0 0 0-3.4L7 1.8a2 2 0 0 0-3 1.7Z" fill={COLORS.primaryForeground} />
       </svg>
       {children}
@@ -212,7 +214,7 @@ function ActionPill({ children }: { readonly children: ReactNode }) {
 }
 
 /** A small panel with one number and what it counts. */
-function Stat({ label, value }: { readonly label: string; readonly value: string }) {
+function Stat({ label, value, size }: { readonly label: string; readonly value: string; readonly size: number }) {
   return (
     <div
       style={{
@@ -226,8 +228,10 @@ function Stat({ label, value }: { readonly label: string; readonly value: string
         color: COLORS.cardForeground,
       }}
     >
-      <span style={{ fontSize: 40, fontWeight: FONT.weights.bold, lineHeight: 1.1 }}>{value}</span>
-      <span style={{ fontSize: 22, fontWeight: FONT.weights.semibold, color: COLORS.mutedForeground }}>{label}</span>
+      <span style={{ fontSize: size, fontWeight: FONT.weights.bold, lineHeight: 1.1 }}>{value}</span>
+      <span style={{ fontSize: Math.round(size * 0.55), fontWeight: FONT.weights.semibold, color: COLORS.mutedForeground }}>
+        {label}
+      </span>
     </div>
   );
 }
@@ -244,6 +248,8 @@ export interface ShareCardProps {
   readonly scene: ShareScene;
   /** Numbers shown under the text, at most three. */
   readonly stats?: readonly { readonly label: string; readonly value: string }[];
+  /** The game's art, from lib/read-art.ts; null without the private assets. */
+  readonly art?: ShareArt | null;
 }
 
 const COLUMN: CSSProperties = {
@@ -258,63 +264,180 @@ const COLUMN: CSSProperties = {
   color: COLORS.foreground,
 };
 
-/** A share card: the pitch on the left over the sky, a scene from the game on the right. */
-export function ShareCard({ title, titleSize = 104, text, action, scene, stats }: ShareCardProps) {
+/** The text: the wordmark or a title, a sentence, and the pill or a row of numbers. */
+/** How big the pitch is drawn: across the open sky, or inside the narrower panel over the game's art. */
+interface PitchScale {
+  readonly wordmark: number;
+  readonly text: number;
+  readonly action: number;
+  readonly stat: number;
+  readonly title: number;
+}
+
+const OPEN_PITCH: PitchScale = { wordmark: 140, text: 38, action: 36, stat: 40, title: 1 };
+const PANEL_PITCH: PitchScale = { wordmark: 120, text: 34, action: 30, stat: 28, title: 0.86 };
+
+function Pitch({
+  title,
+  titleSize = 104,
+  text,
+  action,
+  stats,
+  scale,
+}: Omit<ShareCardProps, "scene" | "art"> & { readonly scale: PitchScale }) {
+  const titlePixels = Math.round(titleSize * scale.title);
+  return (
+    <div style={{ display: "flex", flexDirection: "column" }}>
+      {title === undefined ? (
+        <ShareWordmark size={scale.wordmark} />
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <BlockIcon size={56} />
+            <ShareWordmark size={48} />
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginTop: 18,
+              fontSize: titlePixels,
+              fontWeight: FONT.weights.bold,
+              lineHeight: 1,
+              letterSpacing: -titlePixels / 40,
+            }}
+          >
+            {title}
+          </div>
+        </div>
+      )}
+      <div style={{ display: "flex", marginTop: 24, fontSize: scale.text, fontWeight: FONT.weights.semibold, lineHeight: 1.25 }}>
+        {text}
+      </div>
+      {stats !== undefined && stats.length > 0 ? (
+        <div style={{ display: "flex", gap: 16, marginTop: 28 }}>
+          {stats.slice(0, 3).map((stat) => (
+            <Stat key={stat.label} {...stat} size={scale.stat} />
+          ))}
+        </div>
+      ) : (
+        <div style={{ display: "flex", marginTop: 36 }}>
+          <ActionPill size={scale.action}>{action}</ActionPill>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const CARD: CSSProperties = {
+  width: SHARE_CARD_SIZE.width,
+  height: SHARE_CARD_SIZE.height,
+  display: "flex",
+  position: "relative",
+  fontFamily: FONT.family,
+  color: COLORS.foreground,
+};
+
+/** The stand-in card: the pitch over a pixel-art sky, a scene drawn in code on the right. */
+function DrawnCard({ scene, ...pitch }: ShareCardProps) {
   const drawings = [...sky(), ...(scene === "climb" ? climb() : podium())];
   return (
-    <div
-      style={{
-        width: SHARE_CARD_SIZE.width,
-        height: SHARE_CARD_SIZE.height,
-        display: "flex",
-        position: "relative",
-        background: COLORS.accent,
-        fontFamily: FONT.family,
-      }}
-    >
+    <div style={{ ...CARD, background: COLORS.accent }}>
       {drawings.map((drawing) => (
         <Drawing key={`${drawing.x},${drawing.bottom},${drawing.rows.length}`} {...drawing} />
       ))}
       {scene === "podium" ? <PodiumBadges /> : null}
       <Ground />
       <div style={COLUMN}>
-        {title === undefined ? (
-          <ShareWordmark size={156} />
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-              <BlockIcon size={56} />
-              <ShareWordmark size={48} />
-            </div>
-            <div
-              style={{
-                display: "flex",
-                marginTop: 18,
-                fontSize: titleSize,
-                fontWeight: FONT.weights.bold,
-                lineHeight: 1,
-                letterSpacing: -titleSize / 40,
-              }}
-            >
-              {title}
-            </div>
-          </div>
-        )}
-        <div style={{ display: "flex", marginTop: 24, fontSize: 38, fontWeight: FONT.weights.semibold, lineHeight: 1.25 }}>
-          {text}
-        </div>
-        {stats !== undefined && stats.length > 0 ? (
-          <div style={{ display: "flex", gap: 16, marginTop: 28 }}>
-            {stats.slice(0, 3).map((stat) => (
-              <Stat key={stat.label} {...stat} />
-            ))}
-          </div>
-        ) : (
-          <div style={{ display: "flex", marginTop: 36 }}>
-            <ActionPill>{action}</ActionPill>
-          </div>
-        )}
+        <Pitch {...pitch} scale={OPEN_PITCH} />
       </div>
     </div>
   );
+}
+
+/** The pitch's panel, from the left edge; the level's player stands behind it. */
+const PANEL_WIDTH = 580;
+
+/** How the level screenshot fills the card: its scale, and where its player lands. */
+const SCENE_SCALE = 0.7;
+const SCENE_PLAYER_X = 580;
+/** BlockBro in front of the level, drawn from the game's own idle frame. */
+const HERO_HEIGHT = 330;
+const HERO_CENTER_X = 872;
+const HERO_FEET_Y = 566;
+
+/** The card with the game's art: a level screenshot behind, BlockBro in front, the pitch on a panel. */
+function ArtCard({ art, ...pitch }: ShareCardProps & { readonly art: ShareArt }) {
+  const { picture: shot, dataUrl: shotUrl } = art.scene;
+  const sceneWidth = shot.width * SCENE_SCALE;
+  const sceneHeight = shot.height * SCENE_SCALE;
+  const sceneLeft = Math.min(0, Math.max(SHARE_CARD_SIZE.width - sceneWidth, SCENE_PLAYER_X - shot.focusX * sceneWidth));
+  const sceneTop = Math.min(0, Math.max(SHARE_CARD_SIZE.height - sceneHeight, 0));
+  const { picture: idle, dataUrl: idleUrl } = art.idle;
+  const heroScale = HERO_HEIGHT / idle.height;
+  const heroWidth = idle.width * heroScale;
+  return (
+    <div style={{ ...CARD, background: COLORS.accent, overflow: "hidden" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- next/og draws <img> only */}
+      <img
+        alt=""
+        src={shotUrl}
+        width={sceneWidth}
+        height={sceneHeight}
+        style={{ position: "absolute", left: sceneLeft, top: sceneTop }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: HERO_CENTER_X - heroWidth * 0.36,
+          top: HERO_FEET_Y - 14,
+          width: heroWidth * 0.72,
+          height: 24,
+          borderRadius: RADII.full,
+          background: PALETTE.ink,
+          opacity: 0.3,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: HERO_CENTER_X - heroWidth / 2,
+          top: HERO_FEET_Y - HERO_HEIGHT,
+          width: heroWidth,
+          height: HERO_HEIGHT,
+          display: "flex",
+          overflow: "hidden",
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- next/og draws <img> only */}
+        <img alt="" src={idleUrl} width={idle.width * idle.frames * heroScale} height={HERO_HEIGHT} />
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 48,
+          top: 48,
+          bottom: 48,
+          width: PANEL_WIDTH,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: "32px 40px 40px",
+          borderRadius: RADII.xl,
+          border: `${OUTLINE}px solid ${PALETTE.ink}`,
+          background: COLORS.background,
+          boxShadow: `0 ${DROP}px 0 ${PALETTE.ink}`,
+        }}
+      >
+        <Pitch {...pitch} scale={PANEL_PITCH} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A share card. With the private assets installed (public/art/, lib/read-art.ts) it shows the
+ * game's own art; without them, the code-drawn stand-ins.
+ */
+export function ShareCard({ art, ...props }: ShareCardProps) {
+  return art === null || art === undefined ? <DrawnCard {...props} /> : <ArtCard {...props} art={art} />;
 }
