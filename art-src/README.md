@@ -1,5 +1,8 @@
 # Art sources
 
+To change any of the art, follow the [iterate-art skill](../.agents/skills/iterate-art/SKILL.md):
+change the script, re-render, look at the pictures, rebuild the pack and check it in the game.
+
 The game's new art, made with code and painted by PhotoCraft (ArtCraft), so all of it is ours.
 Each script sends drawing commands to `photocraft-cli serve` (headless) and writes PNGs; set
 `PHOTOCRAFT_CLI` if PhotoCraft is not in `C:\Program Files\ArtCraft\PhotoCraft`. Needs Python 3.

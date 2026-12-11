@@ -9,6 +9,7 @@
     "private-assets": "node scripts/private-assets.mjs",
     "bootstrap": "pnpm run addons && pnpm run private-assets && pnpm run godot:import",
     "website-art": "node scripts/godot.mjs website-art",
+    "art-review": "node scripts/godot.mjs art-review",
     "godot:import": "node scripts/godot.mjs import",
     "format": "node scripts/format.mjs",
     "format:check": "node scripts/format.mjs --check",

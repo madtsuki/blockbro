@@ -174,6 +174,7 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | Website locally (with the web build) | `pnpm --filter @blockbro/website dev` | 6 |
 | Website smoke test (Playwright, after `… build`) | `pnpm --filter @blockbro/website test:e2e` | 6 |
 | Rebuild the open art pack (`assets/art/`) after changing `art-src/` or a level ([art-src/README.md](art-src/README.md)) | `python art-src/pack.py` | 8 |
+| Review the art in the game: whole levels, or a character played in real time ([iterate-art skill](.agents/skills/iterate-art/SKILL.md)) | `pnpm --filter @blockbro/game art-review -- levels <folder>`, `… art-review -- play <out.png> <character>` | 8 |
 | Changeset | `pnpm changeset` | 0 |
 
 ## 10. Working in this repo
