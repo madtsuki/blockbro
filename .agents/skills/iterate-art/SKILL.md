@@ -67,8 +67,9 @@ agree on from pictures.
   - Belly patches, collars and shading sit toward the front (right).
   - In the run each hand swings against the foot on its own side.
   - Carry poses hold both fists up in front of the chest (`carry_hands`): the game draws the block
-    there itself, at half size, centred on the hitbox and 4 px ahead (`play.gd`,
-    `CARRIED_SCALE`, `CARRIED_FORWARD_PX`). Do not paint the block into the frames.
+    there itself, at half size, 4 px ahead and 5 px below the hitbox's middle (`play.gd`,
+    `CARRIED_SCALE`, `CARRIED_FORWARD_PX`, `CARRIED_DOWN_PX`), so it covers the chest, not the
+    face. Move the fists and `CARRIED_DOWN_PX` together. Do not paint the block into the frames.
 - **Every character shares the body and the motion,** so a pose change reaches all six. Check the
   lineup after any change to `poses()`, and every character's sheet after a change to a shared
   part.
