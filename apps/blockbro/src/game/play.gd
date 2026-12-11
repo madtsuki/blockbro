@@ -305,6 +305,14 @@ func _views_of(entities: Array[SimEntity]) -> Array[EntityView]:
 		elif entity.kind == SimEntity.DOOR:
 			view.marks = entity.keys.duplicate()
 			view.use_art({ }, PrivateArt.object("door_closed"), PrivateArt.object("door_open"))
+		elif entity.kind == SimEntity.BUTTON:
+			view.use_art({ }, PrivateArt.object("button_up"), PrivateArt.object("button_down"))
+		elif entity.kind == SimEntity.GATE:
+			view.use_art({ }, PrivateArt.object("gate"))
+		elif entity.kind == SimEntity.PORTAL:
+			view.use_art({ }, PrivateArt.object("portal"))
+		elif entity.kind == SimEntity.POWERUP:
+			view.use_art({ }, PrivateArt.object("powerup_%s" % entity.power))
 		view.position = Vector2(entity.rect().position) / SimConst.SUBPIXEL
 		_views.add_child(view)
 		views.append(view)

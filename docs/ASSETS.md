@@ -45,6 +45,12 @@ madtsuki/blockbro-assets, copied in at build time and never committed here
 ([PRIVATE_ASSETS.md](PRIVATE_ASSETS.md)). The plans below for art of our own still stand; the
 private repository is what ships until then.
 
+**Since 2026-12-10** that art of our own exists: every character with all eight animations, the
+block, key and door, buttons, gates, portals and the power-up, a tileset, props and skies, painted from code in [art-src/](../art-src/README.md)
+and committed in `apps/blockbro/assets/art/` with each level's scenery made from its tiles. The game
+draws it in place of the private pack's art. It is under CC BY 4.0 (D3). Only the audio (D4) still
+comes from the private repository.
+
 ## Ours: characters
 
 Each character has six animations: idle (8 frames), run (10), jump (6), and the same three while

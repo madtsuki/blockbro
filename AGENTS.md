@@ -173,6 +173,7 @@ Commands land with the phase that adds them ([docs/MIGRATION.md](docs/MIGRATION.
 | Brand tokens: regenerate the CSS, the game's `data/brand.json` and font | `pnpm --filter @blockbro/brand generate` | 5 |
 | Website locally (with the web build) | `pnpm --filter @blockbro/website dev` | 6 |
 | Website smoke test (Playwright, after `… build`) | `pnpm --filter @blockbro/website test:e2e` | 6 |
+| Rebuild the open art pack (`assets/art/`) after changing `art-src/` or a level ([art-src/README.md](art-src/README.md)) | `python art-src/pack.py` | 8 |
 | Changeset | `pnpm changeset` | 0 |
 
 ## 10. Working in this repo

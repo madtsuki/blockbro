@@ -1,0 +1,5 @@
+# The comparison sheet shows the private original frames: never commit it.
+export/compare_*.png
+# The frames themselves: pack.py copies them into apps/blockbro/assets/art/characters/, which is
+# where they are committed. Re-render with rig.py to change them.
+export/*/

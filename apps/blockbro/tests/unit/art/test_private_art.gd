@@ -116,3 +116,32 @@ func _play() -> Play:
 	add_child_autofree(play)
 	play.start(Fixtures.world(DOOR_ROOM), Fixtures.tuning(), ArtFixture.LEVEL)
 	return play
+
+
+func test_art_and_audio_come_from_the_first_pack_that_has_them() -> void:
+	ArtFixture.install()
+	var packs: Array[String] = [PrivateArt.NONE, ArtFixture.ROOT]
+	PrivateArt.use_packs(packs)
+	assert_true(PrivateArt.available())
+	assert_eq(PrivateArt.art_root, ArtFixture.ROOT, "a missing pack is skipped")
+	assert_eq(PrivateArt.audio_root, ArtFixture.ROOT)
+	assert_false(PrivateArt.level(ArtFixture.LEVEL).is_empty())
+
+
+func test_the_open_art_pack_has_every_character_object_and_level() -> void:
+	PrivateArt.use_packs()
+	assert_true(PrivateArt.available())
+	assert_eq(PrivateArt.art_root, PrivateArt.OPEN)
+	for skin: String in Characters.IDS:
+		var moves := PrivateArt.character(skin)
+		assert_eq(moves.size(), 8, "%s has all eight animations" % skin)
+	var objects: Array[String] = ["block", "key", "door_closed", "door_open", "button_up"]
+	objects.append_array(["button_down", "gate", "portal", "powerup_speed"])
+	for name: String in objects:
+		assert_not_null(PrivateArt.object(name), name)
+	for file: String in DirAccess.get_files_at("res://levels"):
+		if not file.ends_with(".json"):
+			continue
+		var art := PrivateArt.level(file.get_basename())
+		assert_false(art.is_empty(), "%s has scenery (python art-src/pack.py)" % file)
+		assert_not_null(PrivateArt.texture_by_guid(str(art.get("sky"))), "%s has a sky" % file)

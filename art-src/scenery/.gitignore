@@ -1,0 +1,3 @@
+# The mock places the private character, key and door: never commit it.
+export/mock_level.png
+pcraft/mock_level.pcraft
