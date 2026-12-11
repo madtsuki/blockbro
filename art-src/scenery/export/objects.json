@@ -1,0 +1,83 @@
+{
+ "button_up": {
+  "texture": "objects/button_up.png",
+  "visible": [
+   0,
+   0,
+   256,
+   64
+  ]
+ },
+ "button_down": {
+  "texture": "objects/button_down.png",
+  "visible": [
+   0,
+   0,
+   256,
+   64
+  ]
+ },
+ "gate": {
+  "texture": "objects/gate.png",
+  "visible": [
+   0,
+   0,
+   256,
+   256
+  ]
+ },
+ "portal": {
+  "texture": "objects/portal.png",
+  "visible": [
+   8,
+   16,
+   240,
+   480
+  ]
+ },
+ "powerup_speed": {
+  "texture": "objects/powerup_speed.png",
+  "visible": [
+   24,
+   8,
+   208,
+   304
+  ]
+ },
+ "block": {
+  "texture": "objects/block.png",
+  "visible": [
+   0,
+   0,
+   256,
+   256
+  ]
+ },
+ "key": {
+  "texture": "objects/key.png",
+  "visible": [
+   8,
+   26,
+   174,
+   64
+  ]
+ },
+ "door_closed": {
+  "texture": "objects/door_closed.png",
+  "visible": [
+   118,
+   60,
+   312,
+   416
+  ]
+ },
+ "door_open": {
+  "texture": "objects/door_open.png",
+  "visible": [
+   118,
+   60,
+   312,
+   416
+  ]
+ }
+}

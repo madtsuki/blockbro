@@ -1,0 +1,936 @@
+{
+ "format": 1,
+ "character": {
+  "feet": [
+   145.2,
+   192.7
+  ],
+  "body_height": 160
+ },
+ "characters": {
+  "blockbro": {
+   "idle": {
+    "frames": [
+     "characters/blockbro/idle_00.png",
+     "characters/blockbro/idle_01.png",
+     "characters/blockbro/idle_02.png",
+     "characters/blockbro/idle_03.png",
+     "characters/blockbro/idle_04.png",
+     "characters/blockbro/idle_05.png",
+     "characters/blockbro/idle_06.png",
+     "characters/blockbro/idle_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "idle_carry": {
+    "frames": [
+     "characters/blockbro/idle_carry_00.png",
+     "characters/blockbro/idle_carry_01.png",
+     "characters/blockbro/idle_carry_02.png",
+     "characters/blockbro/idle_carry_03.png",
+     "characters/blockbro/idle_carry_04.png",
+     "characters/blockbro/idle_carry_05.png",
+     "characters/blockbro/idle_carry_06.png",
+     "characters/blockbro/idle_carry_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "run": {
+    "frames": [
+     "characters/blockbro/run_00.png",
+     "characters/blockbro/run_01.png",
+     "characters/blockbro/run_02.png",
+     "characters/blockbro/run_03.png",
+     "characters/blockbro/run_04.png",
+     "characters/blockbro/run_05.png",
+     "characters/blockbro/run_06.png",
+     "characters/blockbro/run_07.png",
+     "characters/blockbro/run_08.png",
+     "characters/blockbro/run_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "run_carry": {
+    "frames": [
+     "characters/blockbro/run_carry_00.png",
+     "characters/blockbro/run_carry_01.png",
+     "characters/blockbro/run_carry_02.png",
+     "characters/blockbro/run_carry_03.png",
+     "characters/blockbro/run_carry_04.png",
+     "characters/blockbro/run_carry_05.png",
+     "characters/blockbro/run_carry_06.png",
+     "characters/blockbro/run_carry_07.png",
+     "characters/blockbro/run_carry_08.png",
+     "characters/blockbro/run_carry_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "rise": {
+    "frames": [
+     "characters/blockbro/rise_00.png",
+     "characters/blockbro/rise_01.png",
+     "characters/blockbro/rise_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "rise_carry": {
+    "frames": [
+     "characters/blockbro/rise_carry_00.png",
+     "characters/blockbro/rise_carry_01.png",
+     "characters/blockbro/rise_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall": {
+    "frames": [
+     "characters/blockbro/fall_00.png",
+     "characters/blockbro/fall_01.png",
+     "characters/blockbro/fall_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall_carry": {
+    "frames": [
+     "characters/blockbro/fall_carry_00.png",
+     "characters/blockbro/fall_carry_01.png",
+     "characters/blockbro/fall_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   }
+  },
+  "capbro": {
+   "idle": {
+    "frames": [
+     "characters/capbro/idle_00.png",
+     "characters/capbro/idle_01.png",
+     "characters/capbro/idle_02.png",
+     "characters/capbro/idle_03.png",
+     "characters/capbro/idle_04.png",
+     "characters/capbro/idle_05.png",
+     "characters/capbro/idle_06.png",
+     "characters/capbro/idle_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "idle_carry": {
+    "frames": [
+     "characters/capbro/idle_carry_00.png",
+     "characters/capbro/idle_carry_01.png",
+     "characters/capbro/idle_carry_02.png",
+     "characters/capbro/idle_carry_03.png",
+     "characters/capbro/idle_carry_04.png",
+     "characters/capbro/idle_carry_05.png",
+     "characters/capbro/idle_carry_06.png",
+     "characters/capbro/idle_carry_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "run": {
+    "frames": [
+     "characters/capbro/run_00.png",
+     "characters/capbro/run_01.png",
+     "characters/capbro/run_02.png",
+     "characters/capbro/run_03.png",
+     "characters/capbro/run_04.png",
+     "characters/capbro/run_05.png",
+     "characters/capbro/run_06.png",
+     "characters/capbro/run_07.png",
+     "characters/capbro/run_08.png",
+     "characters/capbro/run_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "run_carry": {
+    "frames": [
+     "characters/capbro/run_carry_00.png",
+     "characters/capbro/run_carry_01.png",
+     "characters/capbro/run_carry_02.png",
+     "characters/capbro/run_carry_03.png",
+     "characters/capbro/run_carry_04.png",
+     "characters/capbro/run_carry_05.png",
+     "characters/capbro/run_carry_06.png",
+     "characters/capbro/run_carry_07.png",
+     "characters/capbro/run_carry_08.png",
+     "characters/capbro/run_carry_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "rise": {
+    "frames": [
+     "characters/capbro/rise_00.png",
+     "characters/capbro/rise_01.png",
+     "characters/capbro/rise_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "rise_carry": {
+    "frames": [
+     "characters/capbro/rise_carry_00.png",
+     "characters/capbro/rise_carry_01.png",
+     "characters/capbro/rise_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall": {
+    "frames": [
+     "characters/capbro/fall_00.png",
+     "characters/capbro/fall_01.png",
+     "characters/capbro/fall_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall_carry": {
+    "frames": [
+     "characters/capbro/fall_carry_00.png",
+     "characters/capbro/fall_carry_01.png",
+     "characters/capbro/fall_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   }
+  },
+  "lumberjack": {
+   "idle": {
+    "frames": [
+     "characters/lumberjack/idle_00.png",
+     "characters/lumberjack/idle_01.png",
+     "characters/lumberjack/idle_02.png",
+     "characters/lumberjack/idle_03.png",
+     "characters/lumberjack/idle_04.png",
+     "characters/lumberjack/idle_05.png",
+     "characters/lumberjack/idle_06.png",
+     "characters/lumberjack/idle_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "idle_carry": {
+    "frames": [
+     "characters/lumberjack/idle_carry_00.png",
+     "characters/lumberjack/idle_carry_01.png",
+     "characters/lumberjack/idle_carry_02.png",
+     "characters/lumberjack/idle_carry_03.png",
+     "characters/lumberjack/idle_carry_04.png",
+     "characters/lumberjack/idle_carry_05.png",
+     "characters/lumberjack/idle_carry_06.png",
+     "characters/lumberjack/idle_carry_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "run": {
+    "frames": [
+     "characters/lumberjack/run_00.png",
+     "characters/lumberjack/run_01.png",
+     "characters/lumberjack/run_02.png",
+     "characters/lumberjack/run_03.png",
+     "characters/lumberjack/run_04.png",
+     "characters/lumberjack/run_05.png",
+     "characters/lumberjack/run_06.png",
+     "characters/lumberjack/run_07.png",
+     "characters/lumberjack/run_08.png",
+     "characters/lumberjack/run_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "run_carry": {
+    "frames": [
+     "characters/lumberjack/run_carry_00.png",
+     "characters/lumberjack/run_carry_01.png",
+     "characters/lumberjack/run_carry_02.png",
+     "characters/lumberjack/run_carry_03.png",
+     "characters/lumberjack/run_carry_04.png",
+     "characters/lumberjack/run_carry_05.png",
+     "characters/lumberjack/run_carry_06.png",
+     "characters/lumberjack/run_carry_07.png",
+     "characters/lumberjack/run_carry_08.png",
+     "characters/lumberjack/run_carry_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "rise": {
+    "frames": [
+     "characters/lumberjack/rise_00.png",
+     "characters/lumberjack/rise_01.png",
+     "characters/lumberjack/rise_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "rise_carry": {
+    "frames": [
+     "characters/lumberjack/rise_carry_00.png",
+     "characters/lumberjack/rise_carry_01.png",
+     "characters/lumberjack/rise_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall": {
+    "frames": [
+     "characters/lumberjack/fall_00.png",
+     "characters/lumberjack/fall_01.png",
+     "characters/lumberjack/fall_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall_carry": {
+    "frames": [
+     "characters/lumberjack/fall_carry_00.png",
+     "characters/lumberjack/fall_carry_01.png",
+     "characters/lumberjack/fall_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   }
+  },
+  "monkey": {
+   "idle": {
+    "frames": [
+     "characters/monkey/idle_00.png",
+     "characters/monkey/idle_01.png",
+     "characters/monkey/idle_02.png",
+     "characters/monkey/idle_03.png",
+     "characters/monkey/idle_04.png",
+     "characters/monkey/idle_05.png",
+     "characters/monkey/idle_06.png",
+     "characters/monkey/idle_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "idle_carry": {
+    "frames": [
+     "characters/monkey/idle_carry_00.png",
+     "characters/monkey/idle_carry_01.png",
+     "characters/monkey/idle_carry_02.png",
+     "characters/monkey/idle_carry_03.png",
+     "characters/monkey/idle_carry_04.png",
+     "characters/monkey/idle_carry_05.png",
+     "characters/monkey/idle_carry_06.png",
+     "characters/monkey/idle_carry_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "run": {
+    "frames": [
+     "characters/monkey/run_00.png",
+     "characters/monkey/run_01.png",
+     "characters/monkey/run_02.png",
+     "characters/monkey/run_03.png",
+     "characters/monkey/run_04.png",
+     "characters/monkey/run_05.png",
+     "characters/monkey/run_06.png",
+     "characters/monkey/run_07.png",
+     "characters/monkey/run_08.png",
+     "characters/monkey/run_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "run_carry": {
+    "frames": [
+     "characters/monkey/run_carry_00.png",
+     "characters/monkey/run_carry_01.png",
+     "characters/monkey/run_carry_02.png",
+     "characters/monkey/run_carry_03.png",
+     "characters/monkey/run_carry_04.png",
+     "characters/monkey/run_carry_05.png",
+     "characters/monkey/run_carry_06.png",
+     "characters/monkey/run_carry_07.png",
+     "characters/monkey/run_carry_08.png",
+     "characters/monkey/run_carry_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "rise": {
+    "frames": [
+     "characters/monkey/rise_00.png",
+     "characters/monkey/rise_01.png",
+     "characters/monkey/rise_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "rise_carry": {
+    "frames": [
+     "characters/monkey/rise_carry_00.png",
+     "characters/monkey/rise_carry_01.png",
+     "characters/monkey/rise_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall": {
+    "frames": [
+     "characters/monkey/fall_00.png",
+     "characters/monkey/fall_01.png",
+     "characters/monkey/fall_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall_carry": {
+    "frames": [
+     "characters/monkey/fall_carry_00.png",
+     "characters/monkey/fall_carry_01.png",
+     "characters/monkey/fall_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   }
+  },
+  "violet": {
+   "idle": {
+    "frames": [
+     "characters/violet/idle_00.png",
+     "characters/violet/idle_01.png",
+     "characters/violet/idle_02.png",
+     "characters/violet/idle_03.png",
+     "characters/violet/idle_04.png",
+     "characters/violet/idle_05.png",
+     "characters/violet/idle_06.png",
+     "characters/violet/idle_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "idle_carry": {
+    "frames": [
+     "characters/violet/idle_carry_00.png",
+     "characters/violet/idle_carry_01.png",
+     "characters/violet/idle_carry_02.png",
+     "characters/violet/idle_carry_03.png",
+     "characters/violet/idle_carry_04.png",
+     "characters/violet/idle_carry_05.png",
+     "characters/violet/idle_carry_06.png",
+     "characters/violet/idle_carry_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "run": {
+    "frames": [
+     "characters/violet/run_00.png",
+     "characters/violet/run_01.png",
+     "characters/violet/run_02.png",
+     "characters/violet/run_03.png",
+     "characters/violet/run_04.png",
+     "characters/violet/run_05.png",
+     "characters/violet/run_06.png",
+     "characters/violet/run_07.png",
+     "characters/violet/run_08.png",
+     "characters/violet/run_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "run_carry": {
+    "frames": [
+     "characters/violet/run_carry_00.png",
+     "characters/violet/run_carry_01.png",
+     "characters/violet/run_carry_02.png",
+     "characters/violet/run_carry_03.png",
+     "characters/violet/run_carry_04.png",
+     "characters/violet/run_carry_05.png",
+     "characters/violet/run_carry_06.png",
+     "characters/violet/run_carry_07.png",
+     "characters/violet/run_carry_08.png",
+     "characters/violet/run_carry_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "rise": {
+    "frames": [
+     "characters/violet/rise_00.png",
+     "characters/violet/rise_01.png",
+     "characters/violet/rise_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "rise_carry": {
+    "frames": [
+     "characters/violet/rise_carry_00.png",
+     "characters/violet/rise_carry_01.png",
+     "characters/violet/rise_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall": {
+    "frames": [
+     "characters/violet/fall_00.png",
+     "characters/violet/fall_01.png",
+     "characters/violet/fall_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall_carry": {
+    "frames": [
+     "characters/violet/fall_carry_00.png",
+     "characters/violet/fall_carry_01.png",
+     "characters/violet/fall_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   }
+  },
+  "stevo": {
+   "idle": {
+    "frames": [
+     "characters/stevo/idle_00.png",
+     "characters/stevo/idle_01.png",
+     "characters/stevo/idle_02.png",
+     "characters/stevo/idle_03.png",
+     "characters/stevo/idle_04.png",
+     "characters/stevo/idle_05.png",
+     "characters/stevo/idle_06.png",
+     "characters/stevo/idle_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "idle_carry": {
+    "frames": [
+     "characters/stevo/idle_carry_00.png",
+     "characters/stevo/idle_carry_01.png",
+     "characters/stevo/idle_carry_02.png",
+     "characters/stevo/idle_carry_03.png",
+     "characters/stevo/idle_carry_04.png",
+     "characters/stevo/idle_carry_05.png",
+     "characters/stevo/idle_carry_06.png",
+     "characters/stevo/idle_carry_07.png"
+    ],
+    "seconds": [
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0833,
+     0.0667,
+     0.0667,
+     0.0833,
+     0.0667
+    ],
+    "loop": true
+   },
+   "run": {
+    "frames": [
+     "characters/stevo/run_00.png",
+     "characters/stevo/run_01.png",
+     "characters/stevo/run_02.png",
+     "characters/stevo/run_03.png",
+     "characters/stevo/run_04.png",
+     "characters/stevo/run_05.png",
+     "characters/stevo/run_06.png",
+     "characters/stevo/run_07.png",
+     "characters/stevo/run_08.png",
+     "characters/stevo/run_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "run_carry": {
+    "frames": [
+     "characters/stevo/run_carry_00.png",
+     "characters/stevo/run_carry_01.png",
+     "characters/stevo/run_carry_02.png",
+     "characters/stevo/run_carry_03.png",
+     "characters/stevo/run_carry_04.png",
+     "characters/stevo/run_carry_05.png",
+     "characters/stevo/run_carry_06.png",
+     "characters/stevo/run_carry_07.png",
+     "characters/stevo/run_carry_08.png",
+     "characters/stevo/run_carry_09.png"
+    ],
+    "seconds": [
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333,
+     0.0333
+    ],
+    "loop": true
+   },
+   "rise": {
+    "frames": [
+     "characters/stevo/rise_00.png",
+     "characters/stevo/rise_01.png",
+     "characters/stevo/rise_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "rise_carry": {
+    "frames": [
+     "characters/stevo/rise_carry_00.png",
+     "characters/stevo/rise_carry_01.png",
+     "characters/stevo/rise_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall": {
+    "frames": [
+     "characters/stevo/fall_00.png",
+     "characters/stevo/fall_01.png",
+     "characters/stevo/fall_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   },
+   "fall_carry": {
+    "frames": [
+     "characters/stevo/fall_carry_00.png",
+     "characters/stevo/fall_carry_01.png",
+     "characters/stevo/fall_carry_02.png"
+    ],
+    "seconds": [
+     0.0833,
+     0.0833,
+     0.0833
+    ],
+    "loop": false
+   }
+  }
+ }
+}

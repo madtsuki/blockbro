@@ -6,6 +6,13 @@ game at build time. None of those files may be committed here: this repository i
 of the art is Unity Asset Store content, licensed to ship inside a built game but not to be
 published as files ([ASSETS.md](ASSETS.md#licence-status)).
 
+**Since 2026-12-10 the game draws its own art instead**, from the open pack in
+`apps/blockbro/assets/art/` (made from the code in [art-src/](../art-src/README.md)): the
+characters, the block, key and door, buttons, gates, portals and the power-up, and every level's
+scenery and sky. The game still reads the
+private pack's **audio**, and reads its art only if the open pack is missing. The table below is
+what the private pack holds.
+
 ## What the game uses from it
 
 | What | From the Unity project | Drawn by |
@@ -21,8 +28,8 @@ Volumes and pitches are the ones Unity played them at. Everything else (buttons,
 power-ups, the menus, the other sound effects) is drawn or made in code, as before; the Unity
 project has no sprites for buttons and power-ups, and portals were a particle effect.
 
-Without the private assets, every view keeps its drawn stand-in and the game has no music: forks,
-and CI builds until CI can read the private repository, play exactly as before.
+Without the private assets the game has its open art but no music or sound files: forks, and CI
+builds until CI can read the private repository, play with the open art in silence.
 
 ## The private repository
 

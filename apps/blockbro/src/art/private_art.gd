@@ -1,12 +1,27 @@
 class_name PrivateArt
 extends RefCounted
-## The original art, animation and audio, from the PRIVATE repository madtsuki/blockbro-assets
-## (docs/PRIVATE_ASSETS.md). `pnpm --filter @blockbro/game private-assets` copies its game/ folder
-## into res://assets/private/, which git ignores. A build without it (a fork, CI without the deploy
-## key) has none, and every view keeps its drawn stand-in. Cosmetic only: nothing here reaches the
-## sim.
+## The game's art, animation and audio. The art (characters, level objects, each level's scenery
+## and sky) comes from the open pack in res://assets/art/, which is ours and committed
+## (art-src/pack.py builds it). The audio still comes from the PRIVATE repository
+## madtsuki/blockbro-assets (docs/PRIVATE_ASSETS.md): `pnpm --filter @blockbro/game private-assets`
+## copies its game/ folder into res://assets/private/, which git ignores. Both packs share one
+## manifest format; the art is read from the first pack that has art and the audio from the first
+## that has audio. Whatever no pack has keeps its drawn stand-in. Cosmetic only: nothing here
+## reaches the sim.
 
+## The open art pack, committed with the game.
+const OPEN := "res://assets/art/"
+## The private pack: the audio, and the original art, which the open pack now replaces.
 const ROOT := "res://assets/private/"
+## The manifest's entries that are art (the rest, `audio`, is sound).
+const ART_ENTRIES: Array[String] = [
+	"character",
+	"characters",
+	"objects",
+	"levels",
+	"sprites",
+	"textures",
+]
 ## A folder that never exists: tests start from it, so they do not depend on what is installed.
 const NONE := "res://tests/no-private-art/"
 
@@ -72,8 +87,11 @@ class Sound:
 			(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
 
 
-## Where the files are read from; `use` changes it.
-static var root := ROOT
+## The packs read, in order; `use` changes them.
+static var roots: Array[String] = [OPEN, ROOT]
+## The pack the art is read from, and the one the audio is read from ("" for none).
+static var art_root := ""
+static var audio_root := ""
 static var _manifest: Dictionary = { }
 static var _read := false
 static var _sprites: Dictionary = { }
@@ -83,9 +101,18 @@ static var _characters: Dictionary[String, Dictionary] = { }
 static var _sounds: Dictionary[String, Sound] = { }
 
 
-## Reads from `p_root` from now on and forgets everything read before.
-static func use(p_root: String = ROOT) -> void:
-	root = p_root
+## Reads only from `p_root` from now on and forgets everything read before.
+static func use(p_root: String) -> void:
+	var packs: Array[String] = [p_root]
+	use_packs(packs)
+
+
+## Reads from `p_roots`, in order, from now on (the open pack, then the private one, by default) and
+## forgets everything read before.
+static func use_packs(p_roots: Array[String] = [OPEN, ROOT]) -> void:
+	roots = p_roots.duplicate()
+	art_root = ""
+	audio_root = ""
 	_manifest = { }
 	_read = false
 	_sprites = { }
@@ -105,7 +132,7 @@ static func level(id: String) -> Dictionary:
 		return _levels[id]
 	var art: Dictionary = { }
 	if available():
-		art = _json("%s/%s.json" % [str(_get_manifest().get("levels", "levels")), id])
+		art = _json(art_root, "%s/%s.json" % [str(_get_manifest().get("levels", "levels")), id])
 	_levels[id] = art
 	return art
 
@@ -113,7 +140,7 @@ static func level(id: String) -> Dictionary:
 ## Sprite `key` ("<texture guid>:<file id>"), or null when there is no such sprite.
 static func sprite(key: String) -> Sprite:
 	if _sprites.is_empty() and available():
-		_sprites = _json(str(_get_manifest().get("sprites", "sprites.json")))
+		_sprites = _json(art_root, str(_get_manifest().get("sprites", "sprites.json")))
 	var entry: Variant = _sprites.get(key)
 	if not entry is Dictionary:
 		return null
@@ -130,14 +157,15 @@ static func texture_by_guid(guid: String) -> Texture2D:
 	return texture(str(textures.get(guid, ""))) if textures.has(guid) else null
 
 
-## The texture at `path` under the root, or null. Imported textures load as resources; others
+## The texture at `path` in the art's pack, or null. Imported textures load as resources; others
 ## (tests) are read as images.
 static func texture(path: String) -> Texture2D:
 	if path.is_empty():
 		return null
 	if _textures.has(path):
 		return _textures[path]
-	var full := root.path_join(path)
+	_get_manifest()
+	var full := art_root.path_join(path)
 	var found: Texture2D = null
 	if ResourceLoader.exists(full):
 		found = load(full) as Texture2D
@@ -226,7 +254,7 @@ static func sound(name: String) -> Sound:
 static func _stream(path: String) -> AudioStream:
 	if path.is_empty():
 		return null
-	var full := root.path_join(path)
+	var full := audio_root.path_join(path)
 	if ResourceLoader.exists(full):
 		return load(full) as AudioStream
 	if not FileAccess.file_exists(full):
@@ -238,18 +266,34 @@ static func _stream(path: String) -> AudioStream:
 	return null
 
 
+## The art's entries from the first pack that has art, and the audio from the first that has audio.
 static func _get_manifest() -> Dictionary:
-	if not _read:
-		_read = true
-		_manifest = _json("manifest.json")
-		if not _manifest.is_empty() and int(_manifest.get("format", 0)) != 1:
-			push_warning("private assets: unknown manifest format; using the stand-in art")
-			_manifest = { }
+	if _read:
+		return _manifest
+	_read = true
+	_manifest = { }
+	for pack: String in roots:
+		var found := _json(pack, "manifest.json")
+		if found.is_empty():
+			continue
+		if int(found.get("format", 0)) != 1:
+			push_warning("art pack %s: unknown manifest format; skipping it" % pack)
+			continue
+		if art_root.is_empty() and found.has("characters"):
+			art_root = pack
+			for key: String in ART_ENTRIES:
+				if found.has(key):
+					_manifest[key] = found[key]
+		if audio_root.is_empty() and found.has("audio"):
+			audio_root = pack
+			_manifest["audio"] = found["audio"]
 	return _manifest
 
 
-static func _json(path: String) -> Dictionary:
-	var full := root.path_join(path)
+static func _json(pack: String, path: String) -> Dictionary:
+	if pack.is_empty():
+		return { }
+	var full := pack.path_join(path)
 	if not FileAccess.file_exists(full):
 		return { }
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(full))

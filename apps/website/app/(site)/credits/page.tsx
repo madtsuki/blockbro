@@ -45,10 +45,11 @@ export default function CreditsPage() {
 
       <h2>Art</h2>
       <p>
-        BlockBro’s characters, keys and doors are © the BlockBro authors, all rights reserved for now; the code’s
-        licence does not cover them. The levels are drawn with the 2D Platformer Tileset and Arkham Interactive’s
-        Toony Skies from the Unity Asset Store, used under the Asset Store’s licence, which lets them ship inside the
-        game but not be shared on their own. The pictures on this website are screenshots of the game.
+        BlockBro’s art, its characters, blocks, keys, doors and every level’s scenery, is © the BlockBro authors and
+        shared under the{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 licence</a> (CC BY
+        4.0): you may share and adapt it, as long as you credit the BlockBro authors. The pictures on this website are
+        screenshots of the game.
       </p>
 
       <h2>Music and sound</h2>

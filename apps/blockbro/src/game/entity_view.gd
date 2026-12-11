@@ -2,9 +2,8 @@ class_name EntityView
 extends Node2D
 ## One thing in a level, drawn over its hitbox. The node's position is the thing's top-left corner
 ## in pixels; Play moves it each tick and the engine's physics interpolation smooths it between
-## ticks. With the original art installed (PrivateArt) the player, the ghost, blocks, keys and doors
-## use it; otherwise, and for everything else, a drawn stand-in: a box sized like the hitbox, with a
-## mark for what it is.
+## ticks. With art (PrivateArt) every kind uses its pictures; without it, a drawn stand-in: a box
+## sized like the hitbox, with a mark for what it is.
 
 const PLAYER := "player"
 ## Below this speed (sub-pixels a tick) the player counts as standing still for its animation.
@@ -31,9 +30,10 @@ var squash := Vector2.ONE
 var animations: Dictionary = { }
 ## The player: the animation playing (idle, run, rise, fall, each also `_carry`).
 var animation := "idle"
-## Blocks and keys: their picture; doors: the closed one. Null draws the stand-in.
+## Its picture: doors and buttons the closed or raised one, gates a tile repeated over them, portals
+## one in white that is tinted their colour. Null draws the stand-in.
 var picture: PrivateArt.ObjectArt
-## Doors: the open picture.
+## Doors: the open picture. Buttons: the pressed one.
 var open_picture: PrivateArt.ObjectArt
 
 var _clock := 0.0
@@ -66,6 +66,8 @@ func use_art(
 	var painted := not animations.is_empty() or picture != null
 	# The art is painted, not pixel art, and drawn far smaller than it was made.
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if painted else TEXTURE_FILTER_PARENT_NODE
+	var tiled := kind == SimEntity.GATE
+	texture_repeat = TEXTURE_REPEAT_ENABLED if tiled else TEXTURE_REPEAT_PARENT_NODE
 	_clock = 0.0
 	_frame = null
 	set_process(not animations.is_empty())
@@ -154,15 +156,35 @@ func _draw() -> void:
 				_draw_label(Rect2(Vector2(0, 18), Vector2(size.x, 16)))
 			_draw_door_marks()
 		SimEntity.BUTTON:
-			var height := size.y * (0.5 if active else 1.0)
-			draw_rect(Rect2(Vector2(2, size.y - height), Vector2(size.x - 4, height)), colour)
+			var button := open_picture if active and open_picture != null else picture
+			if button != null:
+				draw_texture_rect_region(button.texture, box, button.visible)
+			else:
+				var height := size.y * (0.5 if active else 1.0)
+				draw_rect(Rect2(Vector2(2, size.y - height), Vector2(size.x - 4, height)), colour)
+		SimEntity.GATE:
+			if picture != null:
+				_draw_tiled(picture, box)
+			else:
+				draw_rect(box, colour)
+				draw_rect(box, ViewPalette.INK, false, 2.0)
 		SimEntity.PORTAL:
-			draw_rect(box, Color(colour, 0.35))
-			draw_rect(box.grow(-2), colour, false, 3.0)
+			if picture != null:
+				_draw_fitted(picture, box, colour)
+			else:
+				draw_rect(box, Color(colour, 0.35))
+				draw_rect(box.grow(-2), colour, false, 3.0)
 		SimEntity.POWERUP:
 			var middle := size.x / 2
-			draw_circle(size / 2, middle, colour)
-			draw_line(Vector2(middle, size.y), Vector2(middle, size.y + 6), ViewPalette.INK)
+			if picture != null:
+				# The candy fills the box a little over; its stick hangs below.
+				var wide := size.x * 1.3
+				var shown := Vector2(wide, wide * picture.visible.size.y / picture.visible.size.x)
+				var at := Vector2(middle - wide / 2, size.y / 2 - wide / 2)
+				draw_texture_rect_region(picture.texture, Rect2(at, shown), picture.visible)
+			else:
+				draw_circle(size / 2, middle, colour)
+				draw_line(Vector2(middle, size.y), Vector2(middle, size.y + 6), ViewPalette.INK)
 		_:
 			draw_rect(box, colour)
 			draw_rect(box, ViewPalette.INK, false, 2.0)
@@ -204,11 +226,20 @@ func _draw_character() -> bool:
 
 ## The picture's visible part, as large as fits in `box` without stretching, standing on its
 ## bottom edge.
-func _draw_fitted(art: PrivateArt.ObjectArt, box: Rect2) -> void:
+func _draw_fitted(art: PrivateArt.ObjectArt, box: Rect2, tint: Color = Color.WHITE) -> void:
 	var fit := minf(box.size.x / art.visible.size.x, box.size.y / art.visible.size.y)
 	var shown := art.visible.size * fit
 	var at := Vector2(box.position.x + (box.size.x - shown.x) / 2, box.end.y - shown.y)
-	draw_texture_rect_region(art.texture, Rect2(at, shown), art.visible)
+	draw_texture_rect_region(art.texture, Rect2(at, shown), art.visible, tint)
+
+
+## The picture repeated over `box`, one picture to a tile, and outlined.
+func _draw_tiled(art: PrivateArt.ObjectArt, box: Rect2) -> void:
+	var scale_px := SimConst.TILE_PX / art.visible.size.x
+	draw_set_transform_matrix(Transform2D.IDENTITY.scaled(Vector2(scale_px, scale_px)))
+	draw_texture_rect(art.texture, Rect2(box.position / scale_px, box.size / scale_px), true)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	draw_rect(box, ViewPalette.INK, false, 2.0)
 
 
 func _draw_player(box: Rect2) -> void:

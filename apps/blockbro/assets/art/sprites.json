@@ -1,0 +1,74 @@
+{
+ "kit:tile_grass_top": {
+  "texture": "tile_grass_top",
+  "rect": [
+   0,
+   0,
+   256,
+   256
+  ]
+ },
+ "kit:tile_dirt": {
+  "texture": "tile_dirt",
+  "rect": [
+   0,
+   0,
+   256,
+   256
+  ]
+ },
+ "kit:tile_stone_brick": {
+  "texture": "tile_stone_brick",
+  "rect": [
+   0,
+   0,
+   256,
+   256
+  ]
+ },
+ "kit:tree_round": {
+  "texture": "tree_round",
+  "rect": [
+   0,
+   0,
+   600,
+   720
+  ]
+ },
+ "kit:tree_pine": {
+  "texture": "tree_pine",
+  "rect": [
+   0,
+   0,
+   440,
+   760
+  ]
+ },
+ "kit:bush": {
+  "texture": "bush",
+  "rect": [
+   0,
+   0,
+   380,
+   230
+  ]
+ },
+ "kit:rock": {
+  "texture": "rock",
+  "rect": [
+   0,
+   0,
+   290,
+   210
+  ]
+ },
+ "kit:ink": {
+  "texture": "ink",
+  "rect": [
+   0,
+   0,
+   4,
+   4
+  ]
+ }
+}
