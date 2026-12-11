@@ -1,9 +1,11 @@
-# Release: on a game version tag (game-v1.2.3, pushed by version.yml), publish the GitHub release.
-# The body is this version's section of apps/blockbro/CHANGELOG.md. The builds themselves ship from
-# main: the web export through deploy-website.yml, the desktop builds through steam.yml. The server
-# and website have their own versions (server-v*, website-v* tags) and no GitHub release.
+# Release: on a game version tag (game-v1.2.3, pushed by version.yml), publish the GitHub release
+# and attach the tag's desktop builds (Windows, macOS, Linux; stock Godot templates, no Steam). The
+# body is this version's section of apps/blockbro/CHANGELOG.md. Players also get the game from main:
+# the web export through deploy-website.yml, the Steam builds through steam.yml. The server and
+# website have their own versions (server-v*, website-v* tags) and no GitHub release.
 #
-# A manual run given a tag whose release failed publishes that tag's release (docs/RELEASE.md).
+# A manual run given a tag publishes that tag's release if it has none, and builds and attaches (or
+# replaces) its builds either way (docs/RELEASE.md).
 name: release
 
 on:
@@ -12,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "An existing game tag (game-vX.Y.Z) with no release: publish it."
+        description: "An existing game tag (game-vX.Y.Z): publish its release if missing, and attach its builds."
         type: string
         required: true
 
@@ -33,6 +35,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the GitHub release
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
     steps:
       # a manual run reads the given tag's source; a tag push, the tag that triggered it
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,8 +54,9 @@ jobs:
           # tag names may only be versions: nothing else ever reaches a shell
           case "$tag" in *[!A-Za-z0-9.+-]*) echo "not a version tag: $tag"; exit 1 ;; esac
           case "$tag" in game-v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a version tag: $tag"; exit 1 ;; esac
+          exists=false
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "$tag already has a release"; exit 1
+            echo "$tag already has a release; only its builds are made"; exists=true
           fi
 
           pkg=$(node -p "require('./apps/blockbro/package.json').version" | tr -cd 'A-Za-z0-9.+-')
@@ -68,12 +74,15 @@ jobs:
             echo "version=$pkg"
             echo "tag=$tag"
             echo "latest=$latest"
+            echo "exists=$exists"
           } >> "$GITHUB_OUTPUT"
       - name: Release notes
+        if: steps.v.outputs.exists == 'false'
         env:
           VERSION: ${{ steps.v.outputs.version }}
         run: node scripts/release-notes.mjs blockbro "$VERSION" > release-notes.md && cat release-notes.md
       - name: Publish the release
+        if: steps.v.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.v.outputs.tag }}
@@ -81,7 +90,69 @@ jobs:
           LATEST: ${{ steps.v.outputs.latest }}
         run: |
           prerelease=false
-          case "$TAG" in *-*) prerelease=true ;; esac
+          case "$VERSION" in *-*) prerelease=true ;; esac # 1.2.0-beta.1; the game- prefix is not one
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "$TAG" --notes-file release-notes.md \
             --prerelease="$prerelease" --latest="$LATEST"
+
+  # The tag's desktop builds, attached to its release. Exported like steam.yml's, but with Godot's
+  # own release templates, so they run without Steam. They are builds that ship to players, so they
+  # carry the private art and audio (docs/PRIVATE_ASSETS.md), as the web and Steam builds do.
+  builds:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # upload the builds to the release
+    env:
+      GODOT_VERSION: 4.7.2
+      BLOCKBRO_GAME_API_URL: ${{ vars.BLOCKBRO_PUBLIC_API_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.publish.outputs.tag }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6 # v2.4.3
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: true
+      - name: Export the desktop builds
+        env:
+          BLOCKBRO_ASSETS_DEPLOY_KEY: ${{ secrets.BLOCKBRO_ASSETS_DEPLOY_KEY }}
+        run: |
+          pnpm --filter @blockbro/game addons
+          bash scripts/private-assets-ci.sh
+          pnpm --filter @blockbro/game godot:import
+          pnpm --filter @blockbro/game export:windows
+          pnpm --filter @blockbro/game export:macos
+          pnpm --filter @blockbro/game export:linux
+      - name: Package the builds
+        env:
+          VERSION: ${{ needs.publish.outputs.version }}
+        run: |
+          out=apps/blockbro/export
+          dist="$RUNNER_TEMP/dist"
+          mkdir -p "$dist"
+          name="BlockBro-$VERSION"
+          (cd "$out/windows" && zip -q -j "$dist/$name-windows.zip" BlockBro.exe)
+          cp "$out/macos/BlockBro.zip" "$dist/$name-macos.zip"
+          chmod +x "$out/linux/BlockBro.x86_64"
+          tar -czf "$dist/$name-linux.tar.gz" -C "$out/linux" BlockBro.x86_64
+          (cd "$dist" && sha256sum -- * > "$name-SHA256SUMS.txt")
+          ls -l "$dist"
+      - name: Attach the builds to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.publish.outputs.tag }}
+        run: |
+          gh release upload "$TAG" "$RUNNER_TEMP"/dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          {
+            echo "### Builds attached to $TAG"
+            (cd "$RUNNER_TEMP/dist" && ls -1)
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,9 +1,10 @@
 # Release flow (changesets, docs/RELEASE.md): every merged PR carries a .changeset/*.md file. The
 # game (apps/blockbro), the server (apps/server) and the website (apps/website) each have their own
 # version and CHANGELOG.md. This workflow keeps a "Release game vX.Y.Z, server vA.B.C, website
-# vD.E.F" pull request open that bumps them from the pending changesets. Merging that PR runs
-# `pnpm release:tag`, which pushes game-vX.Y.Z, server-vA.B.C and website-vD.E.F for whichever
-# changed; release.yml then publishes the game's GitHub release.
+# vD.E.F" pull request open that bumps them from the pending changesets. Every push to main also
+# runs `pnpm release:tag`, which pushes game-vX.Y.Z, server-vA.B.C and website-vD.E.F for any
+# version without its tag, so merging that PR tags the release; release.yml then publishes the
+# game's GitHub release with its builds.
 #
 # Needs secrets.RELEASE_TOKEN (an organization secret): a token with contents: write and
 # pull-requests: write on this repo. Tags and pull requests made with the default GITHUB_TOKEN never
@@ -38,6 +39,13 @@ jobs:
           cache: pnpm
       # only changesets and the version and tag scripts run here
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      # Tag every app version on main that has no tag yet, on every push. changesets/action only
+      # runs its publish script when no changeset is pending, so a changeset that lands before the
+      # Release PR's merge (or one it can't consume) would otherwise skip the tags, and with them
+      # the GitHub release. release-tag.sh skips versions already tagged, so this is a no-op on
+      # pushes that release nothing.
+      - name: Tag released versions
+        run: pnpm release:tag
       # changesets/action has no version placeholder for the PR title, so read the versions the
       # pending changesets will produce. The plan goes to RUNNER_TEMP, not the checkout, so the
       # action doesn't commit it into the Release PR. No changesets (right after a release): "Release".
@@ -55,7 +63,7 @@ jobs:
             console.log(['Release', parts.join(', ')].filter(Boolean).join(' '));
           " "$plan" | tr -cd 'A-Za-z0-9.+, -')
           echo "title=$title" >> "$GITHUB_OUTPUT"
-      - name: Release PR or tag
+      - name: Release PR
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           # v2 takes the token as an input and refuses a GITHUB_TOKEN env var that differs from it
@@ -63,4 +71,4 @@ jobs:
           pr-title: ${{ steps.next.outputs.title }}
           commit-message: "Release"
           version-script: pnpm release:version
-          publish-script: pnpm release:tag
+          # tagging is the step above; with no publish script the action only keeps the Release PR
