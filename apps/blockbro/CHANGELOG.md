@@ -1,5 +1,15 @@
 # @blockbro/game
 
+## 0.3.0
+
+### Minor Changes
+
+- [#60](https://github.com/madtsuki/blockbro/pull/60) [`c153160`](https://github.com/madtsuki/blockbro/commit/c153160eededd48215f792e5e041fad3997d81eb) Thanks [@angelrdavila](https://github.com/angelrdavila)! - The game has new art of its own: all six characters redrawn with smoother idle, run, jump and carry animations, a new block, key, door, buttons, gates, portals and lollipop power-up, and fresh scenery and skies for every level. None of it needs the private asset pack any more; only the music and sounds still do. The art is shared under CC BY 4.0, as the credits page now says.
+
+### Patch Changes
+
+- [#58](https://github.com/madtsuki/blockbro/pull/58) [`280428b`](https://github.com/madtsuki/blockbro/commit/280428b10a4d92ec9a1db771696f01f76cae3569) Thanks [@angelrdavila](https://github.com/angelrdavila)! - Every game release on GitHub now comes with its Windows, macOS and Linux builds to download, and releases are tagged again: none had been since 0.1.0.
+
 ## 0.2.0
 
 ### Minor Changes
