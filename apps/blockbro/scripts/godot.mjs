@@ -4,8 +4,8 @@
 // Headless Godot 4.4-4.7 can exit 0 after a script error, so the exit code alone is not trusted
 // (docs/standards/GODOT.md, "Tools"). Output lines matching ERROR_PATTERNS fail the run.
 //
-// Usage: node scripts/godot.mjs <import|test|check-sim|cli|run|website-art|export-...> [-- args]
-// website-art renders pictures, so it runs with a window instead of headless.
+// Usage: node scripts/godot.mjs <import|test|check-sim|cli|run|website-art|art-review|export-...> [-- args]
+// website-art and art-review render pictures, so they run with a window instead of headless.
 // The Godot binary comes from $GODOT_BIN, else `godot` on PATH.
 //
 // The export-* commands build a preset of export_presets.cfg into export/ (EXPORTS below). With
@@ -45,6 +45,7 @@ const commands = {
   "check-sim": ["--script", "res://tools/check_sim.gd"],
   cli: ["--script", "res://tools/cli.gd", "--", ...extra],
   "website-art": ["--script", "res://tools/website_art.gd", "--", ...extra],
+  "art-review": ["--script", "res://tools/art_review.gd", "--", ...extra],
   run: [...extra],
   ...Object.fromEntries(
     Object.entries(EXPORTS).map(([name, { preset, out }]) => [name, ["--export-release", preset, resolve(projectDir, out)]]),
@@ -101,7 +102,7 @@ if (build !== undefined) {
 
 // The CLI's output is JSON for agents, so it skips the engine's version header.
 const header = command === "cli" ? ["--no-header"] : [];
-const display = command === "website-art" ? [] : ["--headless"];
+const display = command === "website-art" || command === "art-review" ? [] : ["--headless"];
 const args = [...display, ...header, "--path", projectDir, ...commands[command]];
 const child = spawn(godotBin, args, { stdio: ["ignore", "pipe", "pipe"] });
 

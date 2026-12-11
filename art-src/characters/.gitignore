@@ -3,3 +3,5 @@ export/compare_*.png
 # The frames themselves: pack.py copies them into apps/blockbro/assets/art/characters/, which is
 # where they are committed. Re-render with rig.py to change them.
 export/*/
+# Review strips (strip.py): made on demand.
+export/strip_*.png
