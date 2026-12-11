@@ -417,8 +417,9 @@ def poses(anim):
             t = 2 * math.pi * i / count
 
             def foot(ph):
-                lift = max(0.0, math.sin(ph))
-                return (146 + 40 * math.cos(ph), 186 - 26 * lift ** 0.8, -26 * math.sin(ph))
+                # Planted while it slides back under the body, lifted while it swings forward.
+                lift = max(0.0, -math.sin(ph))
+                return (146 + 40 * math.cos(ph), 186 - 26 * lift ** 0.8, 26 * math.sin(ph))
 
             high = abs(math.sin(t))  # highest when the feet pass, lowest at contact
             p = dict(body_dy=-6 - 7 * high, lean=10, torso_sy=0.96 + 0.06 * high, torso_sx=1.03 - 0.04 * high,
