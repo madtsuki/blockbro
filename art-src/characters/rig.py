@@ -47,7 +47,7 @@ def shade_set(base, shade, light):
 SKIN = shade_set("#f2c9a0", "#dca57c", "#fbe2c6")
 OUTFITS = {
     "blockbro": dict(skin=SKIN, head="round", hat="cap", cap=shade_set("#c62f24", "#8e1d18", "#e8574a"),
-                     tuft="#e08a2c", shirt=shade_set("#b8282a", "#861b1d", "#d9473f"), pants="#5a3a28",
+                     tuft="#e08a2c", shirt=shade_set("#b8282a", "#861b1d", "#d9473f"), pants="#35508f",
                      boots=shade_set("#6b4226", "#4a2c17", "#8d5a35")),
     "capbro": dict(skin=SKIN, head="round", hat="cap", cap=shade_set("#2e3038", "#17181c", "#4f5360"),
                    hair=shade_set("#7a4a26", "#5a3418", "#9a6436"), shirt=shade_set("#33435f", "#232f45", "#4a5e82"),
@@ -213,7 +213,16 @@ def torso(o, pose):
     return out
 
 
-def head(o, pose):
+def eye(x, y, pose, blink, square=False):
+    """An eye centred at (x, y) in head coordinates, or a closed lid while blinking."""
+    if blink:
+        return [brush([[x - 6, y + 1], [x, y + 3], [x + 6, y + 1]], INK, 4, pose)]
+    if square:
+        return [fill(rrect(x - 5, y - 7, x + 5, y + 7, 2), INK, pose), fill(rrect(x - 1, y - 5, x + 2, y - 1, 1), "#ffffff", pose)]
+    return [fill(ellipse(x, y, 5.5, 9.5), INK, pose), fill(ellipse(x + 1.5, y - 4, 2, 2.5), "#ffffff", pose)]
+
+
+def head(o, pose, blink=False):
     s = o["skin"]
     kind = o["head"]
     if kind == "square":
@@ -221,7 +230,7 @@ def head(o, pose):
         nose = rrect(34, -2, 54, 18, 6)
         out = part("Head", [skull, nose], s, pose, shade=rrect(-50, 14, 60, 50, 4), light=rrect(-30, -30, -4, -16, 6))
         out += [shape("Ear", [rrect(-32, -2, -20, 18, 4)], s["base"], pose, stroke=5)]
-        out += [fill(rrect(16, -14, 26, 0, 2), INK, pose), fill(rrect(20, -12, 23, -8, 1), "#ffffff", pose),
+        out += eye(21, -7, pose, blink, square=True) + [
                 brush([[12, -22], [30, -22]], o["hair"]["shade"], 5, pose)]
         if o.get("mustache"):
             out += [shape("Mustache", [[[24, 18], [40, 14], [58, 20], [56, 28], [40, 24], [26, 28]]], o["mustache"], pose, stroke=4)]
@@ -234,14 +243,14 @@ def head(o, pose):
                               {"anchor": [26, 36], "in": [50, 38], "out": [6, 34]}, {"anchor": [4, 8], "in": [6, 22], "out": [10, -4]},
                               {"anchor": [-4, -10], "in": [4, -2], "out": [-8, -20]}]], s, pose, stroke=5,
                     shade=ellipse(28, 30, 30, 10), light=ellipse(36, -14, 10, 6))
-        out += [fill(ellipse(24, -8, 5.5, 9.5), INK, pose), fill(ellipse(25.5, -12, 2, 2.5), "#ffffff", pose),
+        out += eye(24, -8, pose, blink) + [
                 brush([[40, 6], [44, 8]], INK, 4, pose), brush([[26, 22], [38, 26], [48, 20]], INK, 3, pose)]
         return out
     nose = ellipse(38, 10, 11, 9) if o.get("nose_small") else ellipse(42, 8, 17, 14)
     out = part("Head", [ellipse(0, 0, 46, 41), nose], s, pose, shade=ellipse(-20, 32, 40, 16), light=ellipse(-6, -14, 18, 12))
     out += clipped(fill(ellipse(nose[1]["anchor"][0] - 8, 14, 12, 7), s["shade"], pose), fill(ellipse(nose[0]["anchor"][0] - 2, 2, 5, 3), s["light"], pose))
     out += [shape("Ear", [ellipse(-26, 8, 9, 12)], s["base"], pose, stroke=5), brush([[-28, 2], [-24, 10], [-28, 14]], s["shade"], 3, pose)]
-    out += [fill(ellipse(22, -8, 5.5, 9.5), INK, pose), fill(ellipse(23.5, -12, 2, 2.5), "#ffffff", pose)]
+    out += [*eye(22, -8, pose, blink)]
     if o.get("nose_small"):  # Violet: lashes, a blush, a smile
         out += [brush([[26, -16], [32, -20]], INK, 3, pose), fill(ellipse(16, 14, 9, 5), "#f4a3a3", pose), brush([[20, 28], [30, 30], [36, 26]], "#9c5a4a", 3, pose)]
     else:
@@ -253,7 +262,7 @@ def head(o, pose):
                     b, pose, shade=ellipse(14, 54, 30, 12), light=ellipse(-14, 20, 6, 10))
         out += part("Nose", [ellipse(42, 8, 17, 14)], s, pose, shade=ellipse(36, 16, 14, 7), light=ellipse(40, 2, 5, 3))
         out += [brush([[14, -26], [30, -24]], b["base"], 4, pose),
-                fill(ellipse(22, -8, 5.5, 9.5), INK, pose), fill(ellipse(23.5, -12, 2, 2.5), "#ffffff", pose)]
+                *eye(22, -8, pose, blink)]
     if o.get("mustache"):
         out += [brush([[22, 24], [36, 20], [50, 24]], o["mustache"], 9, pose)]
     return out
@@ -371,7 +380,7 @@ def frame(o, p):
     cmds += leg(o, hips[1], (fx - 2, fy - 4), world, back=False)
     cmds += boot(o, Pose(fx, fy, deg=fd, lean=lean), back=False)
     cmds += torso(o, tp)
-    cmds += head(o, hp)
+    cmds += head(o, hp, p.get("blink", False))
     cmds += headwear(o, hp, p.get("flutter", 0.0), p.get("spin", 0.0))
     cmds += hand(o, Pose(hfx, hfy + dy, lean=lean), back=False)
     return cmds
@@ -396,8 +405,8 @@ def poses(anim):
         if base == "idle":
             t = 2 * math.pi * i / count
             breath = math.sin(t)
-            p = dict(body_dy=1.6 * breath + 1, torso_sy=1 - 0.025 * breath, torso_sx=1 + 0.015 * breath,
-                     head_dy=1.4 * math.sin(t - 0.7), head_deg=1.5 * math.sin(t - 0.9), flutter=6 * math.sin(t - 1.6),
+            p = dict(body_dy=2.6 * breath + 1, torso_sy=1 - 0.04 * breath, torso_sx=1 + 0.025 * breath,
+                     head_dy=2.4 * math.sin(t - 0.7), blink=i == 5, head_deg=1.5 * math.sin(t - 0.9), flutter=6 * math.sin(t - 1.6),
                      hair=2.5 * math.sin(t - 1.4), tail=math.sin(t), spin=t,
                      boots=((128, 186, 0), (162, 186, 0)),
                      hands=((174, 156 + 1.8 * math.sin(t - 0.5)), (122, 159 + 1.8 * math.sin(t - 0.6))))
@@ -409,10 +418,10 @@ def poses(anim):
 
             def foot(ph):
                 lift = max(0.0, math.sin(ph))
-                return (146 + 34 * math.cos(ph), 186 - 20 * lift ** 0.8, -22 * math.sin(ph))
+                return (146 + 40 * math.cos(ph), 186 - 26 * lift ** 0.8, -26 * math.sin(ph))
 
             high = abs(math.sin(t))  # highest when the feet pass, lowest at contact
-            p = dict(body_dy=2 - 7 * high, lean=9, torso_sy=0.96 + 0.06 * high, torso_sx=1.03 - 0.04 * high,
+            p = dict(body_dy=-6 - 7 * high, lean=10, torso_sy=0.96 + 0.06 * high, torso_sx=1.03 - 0.04 * high,
                      head_dy=2 * (1 - high), head_deg=-3 + 3 * math.cos(2 * t - 0.8), flutter=-14 - 8 * math.cos(2 * t - 1.0),
                      hair=-8 - 4 * math.cos(2 * t - 1.2), tail=2 * math.cos(t), spin=t * 2,
                      boots=(foot(t + math.pi), foot(t)),

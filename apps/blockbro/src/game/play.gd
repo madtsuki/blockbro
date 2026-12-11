@@ -30,6 +30,9 @@ const GHOST_JUMP_PX := 2.0 * SimConst.TILE_PX
 const CARRIED_SCALE := 0.5
 ## How far a carried item is drawn ahead of the hands' middle, toward where the player faces.
 const CARRIED_FORWARD_PX := 4.0
+## How far below the hitbox's middle (where the sim holds it) a carried item is drawn, so it sits
+## in the character's fists at chest height instead of over the face.
+const CARRIED_DOWN_PX := 5.0
 
 ## The level played when nothing else is started.
 @export var level_id := "playground"
@@ -386,7 +389,7 @@ static func _place_item(view: EntityView, item: SimItem, facing: int) -> void:
 	view.scale = Vector2.ONE * CARRIED_SCALE
 	view.z_index = 1
 	var shift := view.size * (1.0 - CARRIED_SCALE) / 2
-	view.position = at + shift + Vector2(CARRIED_FORWARD_PX * facing, 0)
+	view.position = at + shift + Vector2(CARRIED_FORWARD_PX * facing, CARRIED_DOWN_PX)
 
 
 func _show_cleared(exit: int, ticks: int) -> void:
