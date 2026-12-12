@@ -42,6 +42,8 @@ const SHOTS: Array[Dictionary] = [
 		"feet": 0.74,
 	},
 ]
+## Where the pictures go without `--out`: the website's public/art/.
+const DEFAULT_OUT := "res://../website/public/art"
 ## Height of each idle frame in the strip, and of the door picture.
 const FIGURE_HEIGHT := 320
 ## Ticks to wait for the player to land before acting, and to stand still after.
@@ -60,14 +62,13 @@ func _run() -> void:
 	var at := args.find("--out")
 	_out = args[at + 1] if at >= 0 and at + 1 < args.size() else ""
 	if _out.is_empty():
-		_fail("usage: website-art -- --out <folder>")
-		return
+		_out = ProjectSettings.globalize_path(DEFAULT_OUT).simplify_path()
+	# The open pack only: the pictures are committed, so nothing private may reach them.
+	PrivateArt.use(PrivateArt.OPEN)
 	if not PrivateArt.available():
-		_fail("the private assets are not installed (pnpm --filter @blockbro/game private-assets)")
+		_fail("the open art pack is missing (python art-src/pack.py)")
 		return
 	DirAccess.make_dir_recursive_absolute(_out)
-	# The game never loads these, so Godot must not import them into its builds.
-	FileAccess.open(_out.path_join(".gdignore"), FileAccess.WRITE).close()
 	# Nobody needs to hear the music while this runs.
 	Music.stop_track()
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
@@ -79,10 +80,11 @@ func _run() -> void:
 		manifest[str(shot["name"])] = picture
 	manifest["idle"] = _idle_strip()
 	manifest["door_picture"] = _object_picture("door_closed", "door.png")
+	manifest["block_picture"] = _object_picture("block", "block.png")
 	var file := FileAccess.open(_out.path_join("manifest.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(manifest, "  ") + "\n")
 	file.close()
-	print("website-art: wrote %d pictures to %s" % [SHOTS.size() + 2, _out])
+	print("website-art: wrote %d pictures to %s" % [SHOTS.size() + 3, _out])
 	get_tree().quit(0)
 
 
@@ -256,7 +258,7 @@ func _idle_strip() -> Dictionary:
 	}
 
 
-## One of our own objects (not Asset Store art), cropped to its visible part.
+## One of the pack's objects, cropped to its visible part.
 func _object_picture(object: String, file: String) -> Dictionary:
 	var art := PrivateArt.object(object)
 	var image := art.texture.get_image()

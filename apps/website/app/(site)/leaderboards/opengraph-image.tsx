@@ -15,7 +15,6 @@ export default async function Image() {
       titleSize={88}
       text="The fastest runs through every level, and the whole adventure."
       action="Beat the best times"
-      scene="podium"
       art={await readShareArt()}
     />,
     { ...size, fonts: await shareFonts() },

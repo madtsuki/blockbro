@@ -17,8 +17,19 @@ func test_every_character_loads() -> void:
 		assert_does_not_have(names, character.display_name)
 		names.append(character.display_name)
 	assert_eq(Characters.by_id("nobody").id, Characters.DEFAULT)
-	var portrait := CharacterSelect.portrait(Characters.by_id("capbro"))
-	assert_eq(portrait.get_size(), Vector2(48, 64))
+
+
+func test_portraits_come_from_the_art_pack() -> void:
+	var packs: Array[String] = [PrivateArt.OPEN]
+	PrivateArt.use_packs(packs)
+	for character: CharacterDef in Characters.all():
+		var portrait := CharacterSelect.portrait(character)
+		assert_eq(portrait.get_height(), CharacterSelect.PORTRAIT_HEIGHT, character.id)
+		assert_ne(portrait.get_size(), Vector2(48, 64), "%s has art" % character.id)
+	PrivateArt.use(PrivateArt.NONE)
+	var drawn := CharacterSelect.portrait(Characters.by_id("capbro"))
+	assert_eq(drawn.get_size(), Vector2(48, 64), "the placeholder without art")
+	PrivateArt.use_packs()
 
 
 func test_the_main_menu_has_its_buttons() -> void:

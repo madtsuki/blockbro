@@ -19,7 +19,7 @@ export default async function Image({ params }: { readonly params: Params }) {
   const [fonts, art] = await Promise.all([shareFonts(), readShareArt()]);
   if (!answer?.ok) {
     return new ImageResponse(
-      <ShareCard title="A BlockBro player" titleSize={80} text="Their level, stats and best times." action="Play free in your browser" scene="climb" art={art} />,
+      <ShareCard title="A BlockBro player" titleSize={80} text="Their level, stats and best times." action="Play free in your browser" art={art} />,
       { ...size, fonts },
     );
   }
@@ -31,7 +31,7 @@ export default async function Image({ params }: { readonly params: Params }) {
       titleSize={playerCardTitleSize(player.displayName)}
       text={`Player level ${String(player.level)}`}
       action="Play free in your browser"
-      scene="climb"
+     
       art={art}
       stats={[
         { label: "XP", value: player.xp.toLocaleString("en") },

@@ -9,7 +9,7 @@ export default function PlayPage() {
   return (
     <>
       <h1 className="sr-only">Play BlockBro</h1>
-      <GameFrame art={art === null ? null : { backdrop: art.hero, idle: art.idle }} />
+      <GameFrame art={{ backdrop: art.hero, idle: art.idle }} />
     </>
   );
 }
