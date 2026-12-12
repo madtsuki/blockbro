@@ -39,6 +39,11 @@ jobs:
           cache: pnpm
       # only changesets and the version and tag scripts run here
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      # annotated tags need a tagger; the runner has no git identity of its own
+      - name: Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       # Tag every app version on main that has no tag yet, on every push. changesets/action only
       # runs its publish script when no changeset is pending, so a changeset that lands before the
       # Release PR's merge (or one it can't consume) would otherwise skip the tags, and with them

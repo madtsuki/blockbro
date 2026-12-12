@@ -1,9 +1,11 @@
 #!/bin/sh
-# Tag the current commit with each versioned app's version and push the new tags:
+# Tag each versioned app's version and push the new tags:
 #   game-v1.2.3     apps/blockbro/package.json  (release.yml publishes the GitHub release)
 #   server-v1.2.3   apps/server/package.json    (marks what was deployed; no GitHub release)
 #   website-v1.2.3  apps/website/package.json   (marks what was deployed; no GitHub release)
-# A version that already has its tag is skipped, and so is 0.0.0 (never released). Run by the
+# Each tag goes on the commit that last changed that app's version (the Release PR's commit), not on
+# HEAD, so a tag pushed late still marks what was released. A version that already has its tag is
+# skipped, and so is 0.0.0 (never released). Needs the full history. Run by the
 # "version" workflow after a "Release" PR merges, or by hand after `pnpm release:version` on main.
 set -eu
 cd "$(dirname "$0")/.."
@@ -18,7 +20,9 @@ for entry in game:blockbro server:server website:website; do
     echo "tag $tag already exists; nothing to do"
     continue
   fi
-  git tag -a "$tag" -m "BlockBro $prefix $version"
+  commit=$(git log -1 --format=%H -G'"version":' -- "apps/$app/package.json")
+  [ -n "$commit" ] || commit=HEAD
+  git tag -a "$tag" -m "BlockBro $prefix $version" "$commit"
   git push origin "$tag"
   echo "pushed $tag"
 done
