@@ -1,8 +1,8 @@
 class_name CharacterDef
 extends Resource
 ## A playable character: a skin with the same hitbox as every other (GDD §4). Saved as
-## `data/characters/<id>.tres`; Characters lists them. Until our art lands (D3) a character is a
-## code-drawn placeholder in its colours.
+## `data/characters/<id>.tres`; Characters lists them. The look comes from the art pack
+## (PrivateArt.character); the colours draw a placeholder where there is no art.
 
 @export var id := ""
 @export var display_name := ""

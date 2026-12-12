@@ -83,9 +83,9 @@ Port: export frames to `apps/blockbro/assets/characters/<name>/<anim>_<frame>.pn
 | `PSD Files/Tilesets/tileset_bricks.psd` | Source, not used in levels | Starting point for our own tileset |
 | `PSD Files/character-concepts.psd`, `Guidelines_Idle` | Concept art | `art-src/concepts/` or private (D3) |
 
-None of these sprites is in this repository yet: publishing them waits for the art licence (D3).
-Until then the website draws code placeholders for BlockBro, the key, the closed door and the crate
-(`apps/website/lib/drawings.ts`).
+None of these sprites is in this repository: our own art pack (`apps/blockbro/assets/art/`, drawn
+from `art-src/`, CC BY 4.0) replaces them. The website's pictures, share cards and icons are rendered
+from that pack (`apps/website/public/art/`), and the game's icon and boot splash use its crate.
 
 ## Third-party: what replaces each
 

@@ -58,7 +58,5 @@ test-results/
 apps/blockbro/addons/gut/
 
 # The original art and audio, copied in from the PRIVATE repository madtsuki/blockbro-assets by
-# apps/blockbro/scripts/private-assets.mjs, and the website's pictures from them, copied in by
-# apps/website/scripts/copy-art.mjs. Never commit them (docs/PRIVATE_ASSETS.md).
+# apps/blockbro/scripts/private-assets.mjs. Never commit them (docs/PRIVATE_ASSETS.md).
 apps/blockbro/assets/private/
-apps/website/public/art/

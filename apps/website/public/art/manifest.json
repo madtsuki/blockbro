@@ -1,0 +1,56 @@
+{
+  "block_picture": {
+    "height": 320,
+    "src": "block.png",
+    "width": 320
+  },
+  "climb": {
+    "focus": [
+      0.5,
+      0.663
+    ],
+    "height": 640,
+    "src": "climb.jpg",
+    "width": 960
+  },
+  "door": {
+    "focus": [
+      1.0,
+      0.663
+    ],
+    "height": 640,
+    "src": "door.jpg",
+    "width": 960
+  },
+  "door_picture": {
+    "height": 320,
+    "src": "door.png",
+    "width": 240
+  },
+  "format": 1,
+  "grab": {
+    "focus": [
+      0.5,
+      0.663
+    ],
+    "height": 640,
+    "src": "grab.jpg",
+    "width": 960
+  },
+  "hero": {
+    "focus": [
+      0.6,
+      0.744
+    ],
+    "height": 1000,
+    "src": "hero.jpg",
+    "width": 2400
+  },
+  "idle": {
+    "frames": 8,
+    "height": 320,
+    "seconds": 0.583,
+    "src": "idle.png",
+    "width": 259
+  }
+}

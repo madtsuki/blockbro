@@ -8,20 +8,15 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type InlinePicture, type Picture, type ShareArt, type SiteArt, parseSiteArt } from "./art";
 
-/** The pictures in `folder` (public/art/), or null when there are none. */
-export function readSiteArt(folder: string = join(process.cwd(), "public", "art")): SiteArt | null {
-  let text: string;
-  try {
-    text = readFileSync(join(folder, "manifest.json"), "utf8");
-  } catch {
-    return null;
+const ART_FOLDER = join(process.cwd(), "public", "art");
+
+/** The pictures in `folder` (public/art/). They are committed, so a missing or broken one is a bug. */
+export function readSiteArt(folder: string = ART_FOLDER): SiteArt {
+  const art = parseSiteArt(JSON.parse(readFileSync(join(folder, "manifest.json"), "utf8")));
+  if (art === null) {
+    throw new Error(`${join(folder, "manifest.json")} is missing a picture; run pnpm --filter @blockbro/game website-art`);
   }
-  try {
-    const manifest: unknown = JSON.parse(text);
-    return parseSiteArt(manifest);
-  } catch {
-    return null;
-  }
+  return art;
 }
 
 async function inline<T extends Picture>(folder: string, picture: T): Promise<InlinePicture<T>> {
@@ -31,16 +26,18 @@ async function inline<T extends Picture>(folder: string, picture: T): Promise<In
   return { picture, dataUrl: `data:${type};base64,${data.toString("base64")}` };
 }
 
-/** The share cards' art from `folder` (public/art/), or null without the private assets. */
-export async function readShareArt(folder: string = join(process.cwd(), "public", "art")): Promise<ShareArt | null> {
+/** The share cards' art from `folder` (public/art/), inlined, since next/og draws without a web server. */
+export async function readShareArt(folder: string = ART_FOLDER): Promise<ShareArt> {
   const art = readSiteArt(folder);
-  if (art === null) {
-    return null;
-  }
-  try {
-    const [scene, idle] = await Promise.all([inline(folder, art.hero), inline(folder, art.idle)]);
-    return { scene, idle };
-  } catch {
-    return null;
-  }
+  const [scene, idle, block] = await Promise.all([
+    inline(folder, art.hero),
+    inline(folder, art.idle),
+    inline(folder, art.blockPicture),
+  ]);
+  return { scene, idle, block };
+}
+
+/** The crate (public/art/), inlined for the icons. */
+export async function readBlockArt(folder: string = ART_FOLDER): Promise<InlinePicture<Picture>> {
+  return inline(folder, readSiteArt(folder).blockPicture);
 }

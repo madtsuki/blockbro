@@ -61,35 +61,14 @@ Then import (`godot:import`) and build or run as usual. The web export includes 
 `apps/blockbro/export_presets.cfg` keeps them out of the run verifier's build, which draws nothing.
 
 `scripts/check-private-assets.sh` runs in CI and fails if anything under `apps/blockbro/assets/private/`
-or `apps/website/public/art/` is ever tracked, or either `.gitignore` line goes missing.
+is ever tracked, or its `.gitignore` line goes missing.
 
 ## The website
 
-The website shows the game as it looks with these assets: a wide screenshot of a level behind the
-home page's pitch, one for each "How to play" step, the same level behind the play button on
-`/play`, BlockBro's idle animation, and the door on the 404 page. The share cards that link
-previews show (`apps/website/components/ShareCard.tsx`) use the same level screenshot with
-BlockBro's first idle frame in front of it. They live in the private
-repository's `game/website/` (its `manifest.json`, format 1, lists them with where the player is in
-each screenshot), so they come in with `private-assets`; a `.gdignore` keeps Godot from importing
-them.
-
-They are rendered by the game itself, from the `dawn` level:
-
-```sh
-pnpm --filter @blockbro/game website-art -- --out "$PWD/../blockbro-assets/game/website"
-```
-
-(`--out` takes an absolute path; this one assumes `blockbro-assets` is checked out beside this
-repository and the command runs from its root.)
-
-This opens a window (rendering needs a display), plays out each scene, saves the pictures and
-closes. Commit them in `blockbro-assets` and pin the new commit as below.
-
-`apps/website/scripts/copy-art.mjs` runs before `dev` and `build` and copies them into
-`apps/website/public/art/`, which git ignores. The Asset Store scenery is only ever served flattened
-into those screenshots, never as its own files; the character frames and the door are ours.
-Without them the website, share cards included, draws its pixel-art stand-ins, as before.
+The website no longer uses these assets. Its pictures (level screenshots, BlockBro's idle frames,
+the door and the crate) are rendered by the game from the open art pack and committed in
+`apps/website/public/art/`; its `LICENSE.md` says how to render them again
+(`pnpm --filter @blockbro/game website-art`).
 
 ## In CI
 

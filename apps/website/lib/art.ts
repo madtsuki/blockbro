@@ -1,8 +1,8 @@
 /**
- * The website's pictures from the game: screenshots of a level and BlockBro's idle frames. They come
- * from the private assets (docs/PRIVATE_ASSETS.md) and scripts/copy-art.mjs puts them in public/art/
- * at build time. Without them lib/read-art.ts gives `null` and the site draws its stand-ins.
- * Nothing here touches the file system, so client components may use it.
+ * The website's pictures from the game: screenshots of a level, BlockBro's idle frames, the door and
+ * the block. The game renders them from its open art pack (`pnpm --filter @blockbro/game
+ * website-art`) into public/art/, where they are committed. Nothing here touches the file system,
+ * so client components may use it.
  */
 
 /** Where public/art/ is served. */
@@ -41,6 +41,8 @@ export interface SiteArt {
   readonly idle: Strip;
   /** A closed door on its own. */
   readonly doorPicture: Picture;
+  /** A crate on its own: the site's icon. */
+  readonly blockPicture: Picture;
 }
 
 /** A picture inlined as a data URL, for drawings made without the web server (share cards). */
@@ -49,10 +51,11 @@ export interface InlinePicture<T extends Picture> {
   readonly dataUrl: string;
 }
 
-/** What a share card draws: the home page's level screenshot behind, BlockBro's idle frame in front. */
+/** What a share card draws: the home page's level screenshot behind, BlockBro's idle frame in front, the crate by the wordmark. */
 export interface ShareArt {
   readonly scene: InlinePicture<Shot>;
   readonly idle: InlinePicture<Strip>;
+  readonly block: InlinePicture<Picture>;
 }
 
 type Fields = Readonly<Record<string, unknown>>;
@@ -118,10 +121,19 @@ export function parseSiteArt(manifest: unknown): SiteArt | null {
   const door = shot(manifest.door);
   const idle = strip(manifest.idle);
   const doorPicture = picture(manifest.door_picture);
-  if (hero === null || grab === null || climb === null || door === null || idle === null || doorPicture === null) {
+  const blockPicture = picture(manifest.block_picture);
+  if (
+    hero === null ||
+    grab === null ||
+    climb === null ||
+    door === null ||
+    idle === null ||
+    doorPicture === null ||
+    blockPicture === null
+  ) {
     return null;
   }
-  return { hero, grab, climb, door, idle, doorPicture };
+  return { hero, grab, climb, door, idle, doorPicture, blockPicture };
 }
 
 /** CSS `object-position` that keeps a shot's player in view. */

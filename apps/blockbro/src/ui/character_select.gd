@@ -41,8 +41,27 @@ func _ready() -> void:
 	buttons[index].grab_focus()
 
 
-## A placeholder portrait: the body colour with the trim across the top, outlined in ink.
+## How tall a portrait is, in pixels.
+const PORTRAIT_HEIGHT := 112
+
+
+## The character's first idle frame from the art pack (PrivateArt), cropped to the character and
+## scaled down smoothly. Without art, a placeholder in the character's colours.
 static func portrait(character: CharacterDef) -> Texture2D:
+	var idle: PrivateArt.Frames = PrivateArt.character(character.id).get("idle")
+	if idle == null or idle.frames.is_empty():
+		return placeholder_portrait(character)
+	var image := idle.frames[0].get_image()
+	image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	var part := image.get_region(image.get_used_rect())
+	var width := maxi(1, roundi(part.get_width() * float(PORTRAIT_HEIGHT) / part.get_height()))
+	part.resize(width, PORTRAIT_HEIGHT, Image.INTERPOLATE_LANCZOS)
+	return ImageTexture.create_from_image(part)
+
+
+## A placeholder portrait: the body colour with the trim across the top, outlined in ink.
+static func placeholder_portrait(character: CharacterDef) -> Texture2D:
 	var size := Vector2i(48, 64)
 	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	image.fill(Brand.colour("palette.ink"))

@@ -1,13 +1,13 @@
 extends SceneTree
-## Renders the website's pictures from the original art (docs/PRIVATE_ASSETS.md, "The website"):
-## screenshots of real levels, played by a few scripted inputs, and BlockBro's idle frames side by
-## side for the site's CSS animation. Needs the private assets installed, and a window: it does not
+## Renders the website's pictures from the open art pack (res://assets/art/, art-src/README.md):
+## screenshots of a real level, played by a few scripted inputs, BlockBro's idle frames side by side
+## for the site's CSS animation, and the door and block on their own. Needs a window: it does not
 ## run headless.
 ##
-##   pnpm --filter @blockbro/game website-art -- --out <blockbro-assets checkout>/game/website
+##   pnpm --filter @blockbro/game website-art [-- --out <folder>]
 ##
-## The pictures are made from Asset Store art, so they belong in the PRIVATE repository; the website
-## copies them in at build time.
+## It writes into apps/website/public/art/ unless `--out` says otherwise. The pictures are ours
+## (CC BY 4.0, like the pack), so they are committed with the website.
 
 
 func _initialize() -> void:

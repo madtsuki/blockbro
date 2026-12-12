@@ -4,7 +4,6 @@ import { Play, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { IdleBro } from "@/components/IdleBro";
 import { IdleStrip } from "@/components/IdleStrip";
 import { StatusPanel } from "@/components/StatusPanel";
 import { Button } from "@/components/ui/button";
@@ -22,7 +21,7 @@ import { GAME_ENTRY } from "@/lib/routes";
  */
 type FrameStatus = "checking" | "missing" | "error" | "ready" | "starting" | "playing";
 
-/** The game's pictures for the screen before it starts (lib/art.ts); null draws the stand-ins. */
+/** The game's pictures for the screen before it starts (lib/art.ts). */
 export interface FrameArt {
   /** A level, dimmed behind the messages. */
   readonly backdrop: Shot;
@@ -35,7 +34,7 @@ export interface FrameArt {
  * sound), then shows the game full-size in a same-origin frame and gives it the keyboard.
  * Every state fills the same box, so nothing around it moves.
  */
-export function GameFrame({ art }: { readonly art: FrameArt | null }) {
+export function GameFrame({ art }: { readonly art: FrameArt }) {
   const [status, setStatus] = useState<FrameStatus>("checking");
   const [attempt, setAttempt] = useState(0);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -79,7 +78,7 @@ export function GameFrame({ art }: { readonly art: FrameArt | null }) {
           }}
         />
       ) : null}
-      {status === "playing" || art === null ? null : (
+      {status === "playing" ? null : (
         <>
           <Image
             src={art.backdrop.src}
@@ -103,7 +102,7 @@ export function GameFrame({ art }: { readonly art: FrameArt | null }) {
 
 interface OverlayProps {
   readonly status: Exclude<FrameStatus, "playing">;
-  readonly art: FrameArt | null;
+  readonly art: FrameArt;
   readonly onRetry: () => void;
   readonly onStart: () => void;
 }
@@ -149,7 +148,7 @@ function Overlay({ status, art, onRetry, onStart }: OverlayProps) {
           onClick={onStart}
           className="group absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-4 outline-offset-[-8px]"
         >
-          {art === null ? <IdleBro scale={10} /> : <IdleStrip strip={art.idle} className="h-48" />}
+          <IdleStrip strip={art.idle} className="h-48" />
           <span className="inline-flex h-20 items-center gap-3 rounded-lg border-thick border-border bg-primary px-10 text-3xl font-bold text-primary-foreground shadow-lg transition-[translate,box-shadow] group-hover:-translate-y-0.5 group-hover:shadow-xl group-active:translate-y-0.5 group-active:shadow-md motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
             <Play aria-hidden className="size-8" fill="currentColor" />
             Click to play

@@ -36,6 +36,7 @@ export default defineConfig([
       "app/**/opengraph-image.tsx",
       "app/**/twitter-image.tsx",
       "app/**/apple-icon.tsx",
+      "app/**/icon.tsx",
       "*.config.{ts,mjs,js}",
     ],
     rules: {
