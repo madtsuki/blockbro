@@ -396,9 +396,13 @@ def ease(t):
     return 0.5 - 0.5 * math.cos(math.pi * t)
 
 
-def carry_hands(dy=0.0, spread=0.0):
-    """Both fists up in front, as if holding the block above."""
-    return ((176 - spread, 138 + dy), (192 + spread, 144 + dy))
+def carry_hands(p):
+    """Both fists out in front gripping the block, which the game draws behind the character.
+
+    The near fist sits on the block's side and the far one just behind it, mostly hidden. The block
+    does not bob, so the fists take off the body's bob to stay on it (`play.gd`, `CARRIED_*`)."""
+    bob = p.get("body_dy", 0.0)
+    return ((198, 134 - bob), (206, 140 - bob))
 
 
 def poses(anim):
@@ -415,7 +419,7 @@ def poses(anim):
                      boots=((128, 186, 0), (162, 186, 0)),
                      hands=((174, 156 + 1.8 * math.sin(t - 0.5)), (122, 159 + 1.8 * math.sin(t - 0.6))))
             if carry:
-                p["hands"] = carry_hands(1.2 * math.sin(t - 0.5))
+                p["hands"] = carry_hands(p)
                 p["head_deg"] -= 2
         elif base == "run":
             t = 2 * math.pi * i / count
@@ -439,7 +443,7 @@ def poses(anim):
                      hands=((146 + 32 * math.cos(t), 156 - 14 * max(0.0, math.cos(t)) - 4 * abs(math.cos(t))),
                             (146 + 32 * math.cos(t + math.pi), 156 - 14 * max(0.0, math.cos(t + math.pi)) - 4 * abs(math.cos(t)))))
             if carry:
-                p["hands"] = carry_hands(-2 * high)
+                p["hands"] = carry_hands(p)
                 p["lean"] = 6
         elif base == "rise":  # take-off: stretched, arms out and up, legs trailing
             k = ease(i / (count - 1))
@@ -448,7 +452,7 @@ def poses(anim):
                      boots=((134 - 10 * k, 194 + 10 * k, 6 + 14 * k), (158 + 4 * k, 192 + 8 * k, 2 + 8 * k)),
                      hands=((108 - 10 * k, 160 - 26 * k), (186 + 8 * k, 158 - 28 * k)))
             if carry:
-                p["hands"] = carry_hands(-6 * k)
+                p["hands"] = carry_hands(p)
         else:  # fall: arms up, knees up, bracing for the landing
             k = ease(i / (count - 1))
             p = dict(body_dy=-4 + 2 * k, torso_sy=0.98, torso_sx=1.02, head_dy=2 + k, head_deg=3, flutter=16 + 6 * k, hair=10 + 4 * k,
@@ -456,7 +460,7 @@ def poses(anim):
                      boots=((124 + 2 * k, 196 - 4 * k, -8), (172 + 2 * k, 192 - 6 * k, -16)),
                      hands=((100, 142 - 14 * k), (196, 140 - 14 * k)))
             if carry:
-                p["hands"] = carry_hands(2 * k, spread=2)
+                p["hands"] = carry_hands(p)
         if base in ("rise", "fall") and not carry:
             # The far hand reaches out ahead and the near one trails, so the body faces where the head does.
             p["hands"] = (p["hands"][1], p["hands"][0])
