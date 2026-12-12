@@ -129,6 +129,9 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   Violet, and Stevo (drawn, not yet wired up in Unity). All are available from the start until
   unlocks are decided *(open)*; the choice is kept on the device. Code-drawn placeholders until
   our art is cleared (D3).
+- **Gallery.** The main menu's Gallery shows the game's art: every character playing each of its
+  animations (with and without a block), the level objects, and the scenery tiles, props and skies.
+  Hover, focus or press a tile to see it large. Looking only; it changes nothing.
 - **Free roam.** A mode with no timer or XP, used for testing in Unity. Keep or drop *(open)*.
 
 Dropped from Unity: the request "obfuscation" in `Spaceship.cs` (replaced by server sessions and
