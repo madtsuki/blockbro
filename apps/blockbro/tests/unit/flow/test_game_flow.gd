@@ -170,6 +170,14 @@ func test_choosing_a_character_dresses_the_player() -> void:
 	assert_eq(Game.play.player_view.colour, Characters.by_id("monkey").colour)
 
 
+func test_the_gallery_opens_from_the_menu_and_leads_back() -> void:
+	Game.open_menu()
+	(Game.screen as MainMenu).gallery_pressed.emit()
+	assert_true(Game.screen is GalleryScreen)
+	(Game.screen as GalleryScreen).back_pressed.emit()
+	assert_true(Game.screen is MainMenu)
+
+
 func test_settings_are_saved_on_the_device() -> void:
 	Settings.character = "violet"
 	Settings.xp = 1234

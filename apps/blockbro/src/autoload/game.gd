@@ -12,8 +12,8 @@ const NEXT_LEVEL_DELAY := 1.0
 var graph: LevelGraph
 ## The adventure run being played, or null (also in a practice race).
 var run: AdventureRun
-## The screen shown: MainMenu, CharacterSelect, OptionsScreen, Play or ResultsScreen. Null before
-## the first.
+## The screen shown: MainMenu, CharacterSelect, GalleryScreen, OptionsScreen, Play or
+## ResultsScreen. Null before the first.
 var screen: Node
 ## The level being played in the run, or null.
 var play: Play
@@ -57,6 +57,7 @@ func open_menu() -> void:
 	menu.leaderboards_pressed.connect(open_leaderboards)
 	menu.profile_pressed.connect(open_profile)
 	menu.characters_pressed.connect(open_characters)
+	menu.gallery_pressed.connect(open_gallery)
 	menu.options_pressed.connect(open_options)
 	menu.quit_pressed.connect(quit)
 	_show(menu)
@@ -68,6 +69,14 @@ func open_characters() -> void:
 	select.chosen.connect(_choose_character)
 	select.back_pressed.connect(open_menu)
 	_show(select)
+
+
+## The art in the game: characters, level objects and scenery.
+func open_gallery() -> void:
+	_leave_run()
+	var gallery := GalleryScreen.new()
+	gallery.back_pressed.connect(open_menu)
+	_show(gallery)
 
 
 func open_leaderboards() -> void:

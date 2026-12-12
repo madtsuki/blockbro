@@ -49,6 +49,14 @@ func test_jump_rises_and_lands_where_it_started() -> void:
 	assert_true(state.player.on_ground)
 
 
+func test_a_held_jump_clears_one_tile_but_not_two() -> void:
+	# Two tiles need a block to stand on (docs/GDD.md §1: blocks are the toolkit).
+	var sim := Fixtures.make_sim(Fixtures.FLAT)
+	var rise := _jump_rise(sim, sim.new_state(1), 120)
+	assert_gt(rise, SimConst.TILE + SimConst.TILE / 4)
+	assert_lt(rise, 2 * SimConst.TILE)
+
+
 func test_jump_reports_one_jump_and_one_landing() -> void:
 	var sim := Fixtures.make_sim(Fixtures.FLAT)
 	var state := sim.new_state(1)

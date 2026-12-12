@@ -84,7 +84,8 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   player fits through any gap the player alone fits through. Act again lets it go at full size:
   running throws far and flat, in the air throws high, standing still sets it down at the feet in
   front (throws keep the player's own speed). A throw starts above the head, else in front; a drop
-  goes in front, else above the head; where neither has room it stays in hand. A falling block
+  goes in front, else on top of the block or stack in front, else above the head; where none has
+  room it stays in hand. A falling block
   can land on the player's head. A block that falls out of the level comes back where the level
   placed it. Events: `block_picked`, `block_thrown` (`how`: run, jump, drop), `block_landed`,
   `block_respawned`.
@@ -128,6 +129,9 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   Violet, and Stevo (drawn, not yet wired up in Unity). All are available from the start until
   unlocks are decided *(open)*; the choice is kept on the device. Code-drawn placeholders until
   our art is cleared (D3).
+- **Gallery.** The main menu's Gallery shows the game's art: every character playing each of its
+  animations (with and without a block), the level objects, and the scenery tiles, props and skies.
+  Hover, focus or press a tile to see it large. Looking only; it changes nothing.
 - **Free roam.** A mode with no timer or XP, used for testing in Unity. Keep or drop *(open)*.
 
 Dropped from Unity: the request "obfuscation" in `Spaceship.cs` (replaced by server sessions and

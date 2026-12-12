@@ -375,10 +375,14 @@ def frame(o, p):
     cmds += tail(o, world.then(dy=dy), p.get("tail", 0.0))
     cmds += hair_back(o, hp.then(deg=p.get("hair", 0.0), pivot=(-20, -10)))
     cmds += hand(o, Pose(hbx, hby + dy, lean=lean), back=True)
-    cmds += leg(o, hips[0], (bx - 2, by - 4), world, back=True)
-    cmds += boot(o, Pose(bx, by, deg=bd, lean=lean), back=True)
-    cmds += leg(o, hips[1], (fx - 2, fy - 4), world, back=False)
-    cmds += boot(o, Pose(fx, fy, deg=fd, lean=lean), back=False)
+    for (x, y, d), back in (((bx, by, bd), True), ((fx, fy, fd), False)):
+        # Boots are posed on the ground, not in the leaning body: undo the lean for them, so a
+        # planted foot stays flat however far the body leans.
+        x, y = Pose._rot(x, y, -math.radians(lean), FEET)
+        a = math.radians(d - lean)
+        ankle = (x - 2 * math.cos(a) + 4 * math.sin(a), y - 2 * math.sin(a) - 4 * math.cos(a))
+        cmds += leg(o, hips[0] if back else hips[1], ankle, world, back=back)
+        cmds += boot(o, Pose(x, y, deg=d - lean, lean=lean), back=back)
     cmds += torso(o, tp)
     cmds += head(o, hp, p.get("blink", False))
     cmds += headwear(o, hp, p.get("flutter", 0.0), p.get("spin", 0.0))
@@ -421,9 +425,15 @@ def poses(anim):
             t = 2 * math.pi * i / count
 
             def foot(ph):
-                # Planted while it slides back under the body, lifted while it swings forward.
+                # Planted while it slides back under the body, lifted while it swings forward. Flat
+                # on the ground mid-stride; heel first as it lands in front (toe up), rolling onto
+                # the toe as it pushes off behind (heel up). Positive degrees tip the toe down.
                 lift = max(0.0, -math.sin(ph))
-                return (146 + 40 * math.cos(ph), 186 - 26 * lift ** 0.8, 26 * math.sin(ph))
+                deg = -20 * math.cos(ph) ** 3
+                # Keep the lowest corner of the sole (local x -16..16, y 6) on the ground.
+                a = math.radians(deg)
+                sink = max(sx * math.sin(a) + 6 * math.cos(a) for sx in (-16, 16)) - 6
+                return (146 + 40 * math.cos(ph), 186 - 26 * lift ** 0.8 - sink, deg)
 
             high = abs(math.sin(t))  # highest when the feet pass, lowest at contact
             p = dict(body_dy=-6 - 7 * high, lean=10, torso_sy=0.96 + 0.06 * high, torso_sx=1.03 - 0.04 * high,
