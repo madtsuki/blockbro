@@ -1,5 +1,31 @@
 # @blockbro/game
 
+## 0.4.0
+
+### Minor Changes
+
+- [#66](https://github.com/madtsuki/blockbro/pull/66) [`53cd297`](https://github.com/madtsuki/blockbro/commit/53cd297788018a92169dc1c630d4251117e3a027) Thanks [@angelrdavila](https://github.com/angelrdavila)! - A Gallery on the main menu shows the game's art: the characters playing their animations, the
+  level objects, and the scenery.
+
+### Patch Changes
+
+- [#67](https://github.com/madtsuki/blockbro/pull/67) [`e07c901`](https://github.com/madtsuki/blockbro/commit/e07c901d594b47df074c03aa48862c673d8074aa) Thanks [@angelrdavila](https://github.com/angelrdavila)! - A carried block or key is held smaller, out in front at belly height, with the near fist gripping it, instead of covering the character.
+
+- [#64](https://github.com/madtsuki/blockbro/pull/64) [`6a9d184`](https://github.com/madtsuki/blockbro/commit/6a9d184a2babb8aa61a1daf8308ec04948757652) Thanks [@angelrdavila](https://github.com/angelrdavila)! - Dropping a block while facing another block now stacks it on top of that block instead of over
+  the player's head. This changes results, so the sim version goes to 8.
+
+- [#61](https://github.com/madtsuki/blockbro/pull/61) [`03e84ec`](https://github.com/madtsuki/blockbro/commit/03e84ec112655acbf087de851ce58b4af8611bbc) Thanks [@angelrdavila](https://github.com/angelrdavila)! - The characters now blink while standing, breathe a little more, and run with a longer, higher stride that shows their legs; BlockBro wears jeans so his stride stands out from his boots. A carried block or key is held at chest height instead of over the face.
+
+- [#63](https://github.com/madtsuki/blockbro/pull/63) [`5bf3ecf`](https://github.com/madtsuki/blockbro/commit/5bf3ecf26a6282fe46ce11254f0a43dbf244a523) Thanks [@angelrdavila](https://github.com/angelrdavila)! - Lower the jump: a full held jump now peaks at about 49 px instead of 77 px, so it clears one tile
+  but not a two-tile wall, which needs a block to stand on. The playground's ledge is a tile lower
+  to stay in reach of the boosted jump.
+
+- [#68](https://github.com/madtsuki/blockbro/pull/68) [`5f4642b`](https://github.com/madtsuki/blockbro/commit/5f4642b0a9f80787d69e231cced584b8f893c4b4) Thanks [@angelrdavila](https://github.com/angelrdavila)! - The website, its link previews and its icons now show the game's own art everywhere, and the game has a crate icon, a crate splash screen and each character's picture on the character select.
+
+- [#65](https://github.com/madtsuki/blockbro/pull/65) [`be072c5`](https://github.com/madtsuki/blockbro/commit/be072c52dd7810dd1fd945941d7101a34cb87956) Thanks [@angelrdavila](https://github.com/angelrdavila)! - Running characters plant their feet flat instead of running on tiptoe: each foot lands heel first, stays flat as it pushes back and rolls onto its toes as it lifts off.
+
+- [#62](https://github.com/madtsuki/blockbro/pull/62) [`657f355`](https://github.com/madtsuki/blockbro/commit/657f3559f288d033fb25a3a7702467bb48f416c0) Thanks [@angelrdavila](https://github.com/angelrdavila)! - The characters' feet now step forward when they run, instead of sliding backwards.
+
 ## 0.3.0
 
 ### Minor Changes
