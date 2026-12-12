@@ -25,13 +25,13 @@ const HARD_LANDING := 4 * SimConst.SUBPIXEL
 ## teleport (a portal, a fall) that its smoothing must not draw.
 const GHOST_ALPHA := 0.4
 const GHOST_JUMP_PX := 2.0 * SimConst.TILE_PX
-## A carried block or key is drawn this size in the player's hands, in front of the player. The sim
-## holds it centred on the hitbox, where it collides with nothing.
-const CARRIED_SCALE := 0.5
-## How far a carried item is drawn ahead of the hands' middle, toward where the player faces.
-const CARRIED_FORWARD_PX := 4.0
-## How far below the hitbox's middle (where the sim holds it) a carried item is drawn, so it sits
-## in the character's fists at chest height instead of over the face.
+## A carried block or key is drawn this size, held out in front of the player. The sim holds it
+## centred on the hitbox, where it collides with nothing.
+const CARRIED_SCALE := 0.4
+## How far ahead of the hitbox's middle (toward where the player faces) and below it a carried item
+## is drawn, so it sits in the carry frames' fists at belly height. It is drawn behind the player,
+## so the near fist shows over it.
+const CARRIED_FORWARD_PX := 9.0
 const CARRIED_DOWN_PX := 5.0
 
 ## The level played when nothing else is started.
@@ -387,7 +387,8 @@ static func _place_item(view: EntityView, item: SimItem, facing: int) -> void:
 		view.position = at
 		return
 	view.scale = Vector2.ONE * CARRIED_SCALE
-	view.z_index = 1
+	# Item views come before the player's in the tree, so this draws it behind the player.
+	view.z_index = 0
 	var shift := view.size * (1.0 - CARRIED_SCALE) / 2
 	view.position = at + shift + Vector2(CARRIED_FORWARD_PX * facing, CARRIED_DOWN_PX)
 
