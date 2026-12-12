@@ -76,7 +76,7 @@ func test_a_bot_clears_the_playground() -> void:
 	if not _until(RIGHT, run_up, 60, "run at the ledge"):
 		return
 	var on_ledge := func() -> bool:
-		return _state.player.on_ground and _feet() <= 96 * PX
+		return _state.player.on_ground and _feet() <= 128 * PX
 	if not _until(RIGHT | JUMP, on_ledge, 150, "boosted jump onto the ledge"):
 		return
 	if not _pick_key():

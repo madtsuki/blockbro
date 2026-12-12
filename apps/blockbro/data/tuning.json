@@ -10,7 +10,7 @@
   "air_decel": 24,
   "gravity": 64,
   "max_fall_speed": 2048,
-  "jump_speed": 1620,
+  "jump_speed": 1300,
   "jump_cut_pct": 50,
   "coyote_ticks": 6,
   "jump_buffer_ticks": 6,
