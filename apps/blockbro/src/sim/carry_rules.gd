@@ -115,7 +115,8 @@ static func is_free(state: SimState, index: int) -> bool:
 
 ## Throws or drops the carried item. It leaves the hands full size, so it needs room: a throw
 ## starts above the head (centred, else flush with a side of the hitbox), else in front at the
-## feet; a drop goes in front at the feet, else above the head. A key, which stops nothing, may
+## feet; a drop goes in front at the feet, else on top of the block in front, else above the
+## head. A key, which stops nothing, may
 ## also go at the player's feet in the player's own space. Where none fits (a block, facing a wall
 ## under a low ceiling) it stays in hand.
 static func release(
@@ -143,10 +144,17 @@ static func release(
 		Rect2i(body.position.x, top, item.w, item.h),
 		Rect2i(body.end.x - item.w, top, item.w, item.h),
 	]
-	var spots: Array[Rect2i] = []
-	spots.append_array(in_front if how == HOW_DROP else above)
-	spots.append_array(above if how == HOW_DROP else in_front)
 	var solids := SimSpace.item_solids(state, world, tuning, index)
+	var spots: Array[Rect2i] = []
+	if how == HOW_DROP:
+		spots.append_array(in_front)
+		var stack := _on_stack_in_front(state, index, in_front[0])
+		if stack.size != Vector2i.ZERO:
+			spots.append(stack)
+		spots.append_array(above)
+	else:
+		spots.append_array(above)
+		spots.append_array(in_front)
 	if not item.is_solid():
 		# A key stops nothing, so it may also go down into the player's own space, feet level.
 		var feet := body.end.y - item.h
@@ -173,6 +181,39 @@ static func release(
 			_throw(item, player, tuning.throw_run_vx, tuning.throw_run_vy)
 	var data := { "item": index, "how": how }
 	events.append(SimEvent.new(state.tick, SimEvent.item_type(item.kind, "thrown"), data))
+
+
+## Where a drop goes when a solid item fills the spot in front: on top of the stack the player
+## faces, lined up with the item nearest the player, above the highest item resting on it. A zero
+## rect when no item is in front.
+static func _on_stack_in_front(state: SimState, index: int, front: Rect2i) -> Rect2i:
+	var item := state.items[index]
+	var facing := state.player.facing
+	var base := -1
+	for i: int in state.items.size():
+		var other := state.items[i]
+		if i == index or not other.is_solid() or other.carried:
+			continue
+		if not other.rect().intersects(front):
+			continue
+		if base < 0 or (other.x - state.items[base].x) * facing < 0:
+			base = i
+	if base < 0:
+		return Rect2i()
+	var top := state.items[base].rect()
+	var climbed := true
+	while climbed:
+		climbed = false
+		for i: int in state.items.size():
+			var other := state.items[i]
+			if i == index or not other.is_solid() or other.carried:
+				continue
+			if SimSpace.rests_on(other.rect(), top):
+				top = other.rect()
+				climbed = true
+				break
+	var x := top.position.x + Fixed.div_floor(top.size.x - item.w, 2)
+	return Rect2i(x, top.position.y - item.h, item.w, item.h)
 
 
 ## True when a solid tile fills part of the gap between `body` and `item`, so the player cannot

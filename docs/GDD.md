@@ -84,7 +84,8 @@ From the Unity version; rules to be re-stated with tuning keys and events in pha
   player fits through any gap the player alone fits through. Act again lets it go at full size:
   running throws far and flat, in the air throws high, standing still sets it down at the feet in
   front (throws keep the player's own speed). A throw starts above the head, else in front; a drop
-  goes in front, else above the head; where neither has room it stays in hand. A falling block
+  goes in front, else on top of the block or stack in front, else above the head; where none has
+  room it stays in hand. A falling block
   can land on the player's head. A block that falls out of the level comes back where the level
   placed it. Events: `block_picked`, `block_thrown` (`how`: run, jump, drop), `block_landed`,
   `block_respawned`.

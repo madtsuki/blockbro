@@ -56,6 +56,24 @@ func test_standing_act_drops_the_block_at_the_feet_in_front() -> void:
 	assert_eq(block.y, (128 - 32) * PX, "on the floor")
 
 
+func test_dropping_against_a_block_stacks_on_that_block() -> void:
+	var sim := Fixtures.make_sim(
+		["#........#", "#........#", "#........#", "#P.B.B...#", "##########"]
+	)
+	var state := sim.new_state(1)
+	Fixtures.hold(sim, state, RIGHT, 30)
+	Fixtures.hold(sim, state, RIGHT | ACT, 1)
+	Fixtures.hold(sim, state, RIGHT, 40)
+	Fixtures.hold(sim, state, 0, 20)
+	var events := Fixtures.hold(sim, state, ACT, 1)
+	assert_eq(_first(events, SimEvent.BLOCK_THROWN).get("how"), CarryRules.HOW_DROP)
+	var dropped := state.items[0]
+	var under := state.items[1]
+	Fixtures.hold(sim, state, 0, 30)
+	assert_eq(dropped.x, under.x, "on the block in front, not over the player")
+	assert_eq(dropped.y + dropped.h, under.y)
+
+
 func test_running_throw_goes_far() -> void:
 	var sim := Fixtures.make_sim(WIDE)
 	var state := sim.new_state(1)
