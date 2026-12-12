@@ -231,6 +231,16 @@ static func object(name: String) -> ObjectArt:
 	return ObjectArt.new(image, visible)
 
 
+## The level objects' names, in the manifest's order (for the gallery).
+static func object_names() -> Array[String]:
+	return _keys("objects")
+
+
+## The scenery textures' names (tiles, props and skies), in the manifest's order.
+static func texture_names() -> Array[String]:
+	return _keys("textures")
+
+
 ## Sound `name` (music, jump, run), or null.
 static func sound(name: String) -> Sound:
 	if _sounds.has(name):
@@ -288,6 +298,15 @@ static func _get_manifest() -> Dictionary:
 			audio_root = pack
 			_manifest["audio"] = found["audio"]
 	return _manifest
+
+
+static func _keys(entry: String) -> Array[String]:
+	var names: Array[String] = []
+	var found: Variant = _get_manifest().get(entry, { })
+	if found is Dictionary:
+		for key: Variant in (found as Dictionary).keys():
+			names.append(str(key))
+	return names
 
 
 static func _json(pack: String, path: String) -> Dictionary:
