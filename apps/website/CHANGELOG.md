@@ -1,5 +1,11 @@
 # @blockbro/website
 
+## 0.2.2
+
+### Patch Changes
+
+- [#68](https://github.com/madtsuki/blockbro/pull/68) [`5f4642b`](https://github.com/madtsuki/blockbro/commit/5f4642b0a9f80787d69e231cced584b8f893c4b4) Thanks [@angelrdavila](https://github.com/angelrdavila)! - The website, its link previews and its icons now show the game's own art everywhere, and the game has a crate icon, a crate splash screen and each character's picture on the character select.
+
 ## 0.2.1
 
 ### Patch Changes
