@@ -27,7 +27,7 @@
     { "kind": "issues", "url": "https://github.com/madtsuki/blockbro/issues" }
   ],
   "logos": {
-    "icon": { "src": "apps/website/app/icon.svg", "alt": "BlockBro icon", "width": 64, "height": 64 }
+    "icon": { "src": "apps/website/public/art/block.png", "alt": "BlockBro crate icon", "width": 320, "height": 320 }
   },
   "colors": {
     "primary": "#c8231b",
